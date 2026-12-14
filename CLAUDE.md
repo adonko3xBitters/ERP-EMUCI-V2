@@ -193,6 +193,14 @@ Variables CSS globales (définies dans `templates/header.php`) :
 
 ---
 
+## Workflow multi-agents
+
+Pour une demande non triviale : `claude --agent orchestrator` ou `/orchestrate <demande>`
+(architect → designer → developer → qa → reviewer, boucle de correction bornée).
+Fonctionnement, garanties et limites : `.claude/ORCHESTRATION.md`.
+
+---
+
 ## Commandes utiles
 
 ```bash
