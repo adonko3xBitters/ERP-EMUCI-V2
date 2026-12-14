@@ -111,3 +111,27 @@ Difficulté : sous Git Bash, `docker compose exec … psql -f /sql/x.sql` voit s
 chemin réécrit en `C:/Program Files/Git/sql/x.sql`. Contournement : préfixer
 par `MSYS_NO_PATHCONV=1` (ou exporter la variable) et détacher stdin
 (`</dev/null`) dans une boucle.
+
+### Complément du 2026-12-14 — arbitrages du chef de projet et commits locaux
+
+Réponses recueillies par questions interactives (DEC-006) :
+
+1. Le collaborateur web est GayeGuy. Q-003 passe à « Partiellement répondue »
+   (statut ajouté au fichier) ; restent ouverts l'acceptation de PR depuis le
+   fork, la relecture et le report des lots sur la ligne MySQL. Responsable
+   pressenti des fiches WEB à transmettre : GayeGuy (pressenti) ; aucune fiche
+   passée à « Transmis ».
+2. Environnement réel des utilisateurs : inconnu du chef de projet. Q-001 reste
+   « Ouverte », à poser à l'équipe ; la phase 1 mesure la ligne PostgreSQL
+   (`main` de GayeGuy), suffisante pour l'interface (écrans communs aux deux
+   lignes).
+3. DEC-010 reste « Proposée » : décision explicite de différer, à trancher en
+   phase 3 après les mesures de la phase 1.
+4. Enchaînement : le chef de projet ouvre une nouvelle session
+   (`claude --agent orchestrator`) avant MTT-003, pour charger l'agent `scribe`
+   et éprouver la procédure de reprise (README §reprise) : vérifier `scribe` et
+   le refus d'écriture hors de `docs/mobile-tablette/`, `docker compose ps`,
+   128 tables, puis MTT-003.
+
+Commits locaux sur `docs/mobile-tablette`, non poussés : `8946b40` (outillage)
+et `bb0d83d` (documentation) ; `upstream/main` = `954feea`.

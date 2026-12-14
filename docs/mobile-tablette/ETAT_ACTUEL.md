@@ -31,11 +31,18 @@ MTT-003 (matrice de non-régression desktop, captures 1280 et 1440 px avant
 toute modification), puis MTT-002 (mesures à l'écran par rôle). Voir
 `BACKLOG.md` et `HANDOFF.md`.
 
+Prochaine action concrète (arbitrage du 2026-12-14) : dans une nouvelle
+session, suivre la procédure de reprise (README §reprise), vérifier que
+`scribe` figure parmi les agents disponibles et qu'un essai d'écriture hors de
+`docs/mobile-tablette/` est refusé, vérifier que les conteneurs tournent
+(`docker compose ps`) et que la base locale compte 128 tables, puis lancer
+MTT-003.
+
 ## Décisions en attente
 
 | ID | Sujet | Statut |
 |---|---|---|
-| DEC-010 | Pondérations de la matrice de décision d'architecture | Proposée |
+| DEC-010 | Pondérations de la matrice de décision d'architecture | Proposée (différée en phase 3, après mesures de la phase 1 — 2026-12-14) |
 | DEC-011 | Technologie mobile | En attente (phase 3) |
 | DEC-012 | Orientation SGI | En attente (phase 3) |
 | DEC-013 | Moteur de base cible | En attente (phase 3) |
@@ -44,8 +51,12 @@ Détail : `DECISIONS.md`.
 
 ## Questions ouvertes
 
-Huit questions ouvertes (Q-001 à Q-008), dont la plus structurante est Q-001
-(où travaillent réellement les utilisateurs). Détail : `QUESTIONS_OUVERTES.md`.
+Sept questions ouvertes (Q-001, Q-002, Q-004 à Q-008) et une partiellement
+répondue (Q-003 : le collaborateur web est GayeGuy ; circuit de PR et report
+sur la ligne MySQL encore ouverts, 2026-12-14). La plus structurante reste Q-001
+(où travaillent réellement les utilisateurs) : inconnu du chef de projet au
+2026-12-14, à poser à l'équipe ; la phase 1 mesure la ligne PostgreSQL (`main`
+de GayeGuy), suffisante pour l'interface. Détail : `QUESTIONS_OUVERTES.md`.
 
 ## Risques actifs principaux
 
@@ -65,7 +76,8 @@ Huit questions ouvertes (Q-001 à Q-008), dont la plus structurante est Q-001
 ## Outillage
 
 Agent `scribe` (DEC-003) : QA indépendant PASS le 2026-12-14 ; chargement réel
-en session non exécuté (disponible à partir de la prochaine session). Limite
+en session non exécuté (disponible à partir de la prochaine session ; le chef
+de projet ouvre une nouvelle session avant MTT-003 pour le vérifier). Limite
 acceptée : la preuve d'écriture du contrat de sortie est heuristique (voir
 `.claude/ORCHESTRATION.md`).
 
@@ -89,6 +101,7 @@ les phases 2 et 3, pas la phase 1.
 | Élément | Valeur |
 |---|---|
 | Branche de travail | `docs/mobile-tablette` |
+| Commits locaux de la branche (non poussés) | `8946b40` (outillage), `bb0d83d` (documentation) |
 | `upstream/main` (GayeGuy) | `954feea` |
 | `main` du fork (`origin`) | `8b992d3` (= `upstream/main` + 1 commit d'outillage) |
 | Ligne MySQL active | `RUTHAXELLE/stockapp`, branche `vps-mysql` |

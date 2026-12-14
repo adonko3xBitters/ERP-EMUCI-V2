@@ -1,8 +1,13 @@
 # Questions ouvertes
 
-Statuts : Ouverte, Répondue, Sans objet. Les questions sont posées au chef de
-projet par lots, via l'outil de questions interactives (DEC-006). Une réponse
-est consignée dans la fiche avec sa date ; l'identifiant n'est jamais réutilisé.
+Statuts : Ouverte, Partiellement répondue, Répondue, Sans objet. Les questions
+sont posées au chef de projet par lots, via l'outil de questions interactives
+(DEC-006). Une réponse est consignée dans la fiche avec sa date ; l'identifiant
+n'est jamais réutilisé.
+
+Note du 2026-12-14 : statut « Partiellement répondue » ajouté, pour une question
+dont une partie seulement a reçu une réponse ; les parties restantes sont
+listées dans la fiche.
 
 ## Synthèse
 
@@ -10,7 +15,7 @@ est consignée dans la fiche avec sa date ; l'identifiant n'est jamais réutilis
 |---|---|---|---|---|
 | Q-001 | Environnement réel des utilisateurs | Chef de projet | Ouverte | 2026-12-14 |
 | Q-002 | Ligne de production et avenir de PostgreSQL | Chef de projet / collaborateur web | Ouverte | 2026-12-14 |
-| Q-003 | Collaborateur web et circuit de PR | Chef de projet | Ouverte | 2026-12-14 |
+| Q-003 | Collaborateur web et circuit de PR | Chef de projet | Partiellement répondue | 2026-12-14 |
 | Q-004 | État des secrets exposés | Chef de projet / collaborateur web | Ouverte | 2026-12-14 |
 | Q-005 | Double authentification et MDM | Chef de projet | Ouverte | 2026-12-14 |
 | Q-006 | Appareils, réseau et utilisateurs terrain | Chef de projet / métier | Ouverte | 2026-12-14 |
@@ -28,6 +33,10 @@ est consignée dans la fiche avec sa date ; l'identifiant n'est jamais réutilis
 - **Impact sur le chantier** : détermine la ligne sur laquelle livrer en premier,
   la pertinence de TRV-010 (Render free) et les conditions de recette.
 - **Statut** : Ouverte
+- **Historique** : 2026-12-14 — Posée au chef de projet : environnement réel
+  inconnu de lui à ce jour ; reste ouverte, à poser à l'équipe. Sans effet sur
+  la phase 1 : elle mesure la ligne PostgreSQL (`main` de GayeGuy), suffisante
+  pour l'interface puisque les écrans sont communs aux deux lignes.
 
 ## Q-002 — Ligne de production et avenir de PostgreSQL
 
@@ -47,7 +56,13 @@ est consignée dans la fiche avec sa date ; l'identifiant n'est jamais réutilis
 - **Destinataire pressenti** : chef de projet
 - **Impact sur le chantier** : faisabilité de la livraison (RSK-004), stratégie
   de branches (DEC-004), coordination des zones de conflit (TRV-011).
-- **Statut** : Ouverte
+- **Réponse partielle (2026-12-14)** : le collaborateur web est **GayeGuy**.
+  Restent ouverts : accepte-t-il des PR depuis le fork, avec quelle relecture ?
+  Qui reporte nos lots sur la ligne MySQL ?
+- **Statut** : Partiellement répondue
+- **Historique** : 2026-12-14 — Partiellement répondue par le chef de projet
+  (identité du collaborateur web : GayeGuy) ; circuit de PR et report sur la
+  ligne MySQL toujours ouverts.
 
 ## Q-004 — État des secrets exposés
 

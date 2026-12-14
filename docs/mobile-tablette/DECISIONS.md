@@ -17,7 +17,7 @@ fichier avec le statut « Remplacée » et un renvoi vers la nouvelle.
 | DEC-007 | Aucune mention d'outil d'IA dans les commits | Validée | 2026-12-14 | Chef de projet |
 | DEC-008 | Identité Git locale au dépôt | Validée | 2026-12-14 | Chef de projet |
 | DEC-009 | Commit `8b992d3` laissé tel quel | Validée | 2026-12-14 | Chef de projet |
-| DEC-010 | Pondérations de la matrice de décision d'architecture | Proposée | 2026-12-14 | Chef de projet (à valider) |
+| DEC-010 | Pondérations de la matrice de décision d'architecture | Proposée | 2026-12-14 | Chef de projet (phase 3, après mesures de la phase 1) |
 | DEC-011 | Technologie mobile | En attente | 2026-12-14 | Chef de projet (phase 3) |
 | DEC-012 | Orientation SGI | En attente | 2026-12-14 | Chef de projet (phase 3) |
 | DEC-013 | Moteur de base cible | En attente | 2026-12-14 | Chef de projet (phase 3) |
@@ -161,7 +161,10 @@ fichier avec le statut « Remplacée » et un renvoi vers la nouvelle.
   vu la faible charge (21 sites) ; à réévaluer après les mesures de la phase 1.
 - **Alternatives écartées** : À compléter.
 - **Conséquences** : grille utilisée en phase 3 (`ETUDE_COMPARATIVE.md`).
-- **Historique** : 2026-12-14 — Proposée.
+- **Historique** :
+  - 2026-12-14 — Proposée.
+  - 2026-12-14 — Le chef de projet décide explicitement de différer : reste
+    « Proposée », à trancher en phase 3 après les mesures de la phase 1.
 
 ## DEC-011 — Technologie mobile
 

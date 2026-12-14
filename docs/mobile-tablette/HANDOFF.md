@@ -31,16 +31,22 @@ Détail et critères d'acceptation : `BACKLOG.md`.
 
 ## Décisions prises
 
-DEC-001 à DEC-009 validées le 2026-12-14 ; DEC-010 proposée ; DEC-011 à DEC-013
-en attente. Voir `DECISIONS.md`.
+DEC-001 à DEC-009 validées le 2026-12-14 ; DEC-010 proposée (différée en
+phase 3 après les mesures de la phase 1, arbitrage du 2026-12-14) ; DEC-011 à
+DEC-013 en attente. Voir `DECISIONS.md`.
 
 ## Hypothèses de travail
 
-- Hypothèse : le collaborateur web est GayeGuy (propriétaire du dépôt de
-  référence). À vérifier (Q-003).
-- La production réelle est inconnue : Render/Neon est qualifié de recette par le
-  cahier des charges, la production cible est un VPS MySQL (décision D4 en
-  attente). À vérifier (Q-001, Q-002).
+- 2026-12-14 — Confirmé par le chef de projet : le collaborateur web est
+  GayeGuy (Q-003 partiellement répondue). Restent ouverts : acceptation de PR
+  depuis le fork, relecture, report des lots sur la ligne MySQL. Responsable
+  pressenti des fiches WEB à transmettre : GayeGuy (pressenti) ; aucune fiche
+  n'est passée à « Transmis ».
+- La production réelle est inconnue, y compris du chef de projet (2026-12-14) :
+  Render/Neon est qualifié de recette par le cahier des charges, la production
+  cible est un VPS MySQL (décision D4 en attente). À poser à l'équipe (Q-001,
+  Q-002). La phase 1 mesure la ligne PostgreSQL (`main` de GayeGuy), suffisante
+  pour l'interface : les écrans sont communs aux deux lignes.
 
 ## Précautions
 
@@ -113,6 +119,16 @@ Après toute reconstruction de la base locale : nombre de tables et de rôles,
 puis connexion des 7 comptes de test (commandes ci-dessus).
 
 ## Prochaine action concrète
+
+2026-12-14 — Dans une nouvelle session (`claude --agent orchestrator`), suivre
+la procédure de reprise (README §reprise), vérifier que `scribe` figure parmi
+les agents disponibles et qu'un essai d'écriture hors de `docs/mobile-tablette/`
+est refusé, vérifier que les conteneurs tournent (`docker compose ps`) et que la
+base locale compte 128 tables, puis lancer MTT-003.
+
+Références Git : branche `docs/mobile-tablette`, commits locaux `8946b40`
+(outillage) et `bb0d83d` (documentation), non poussés ; `upstream/main` =
+`954feea`.
 
 MTT-003 : établir `MATRICE_NON_REGRESSION.md` et capturer les parcours desktop
 de référence par rôle en 1280 et 1440 px, avant toute modification du code.
