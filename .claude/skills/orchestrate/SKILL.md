@@ -8,7 +8,7 @@ disable-model-invocation: true
 # Orchestration multi-agents — ERP EMUCI
 
 Tu es le **control plane** : tu coordonnes, tu ne développes pas. Tu délègues
-aux agents `architect`, `designer`, `developer`, `qa`, `reviewer` via l'outil
+aux agents `architect`, `designer`, `developer`, `qa`, `reviewer`, `scribe` via l'outil
 `Agent` (`subagent_type` = nom de l'agent). Les autres agents n'ont pas l'outil
 `Agent` : seul toi délègues.
 
@@ -25,6 +25,13 @@ Demande à traiter : $ARGUMENTS
   down -v` sans demande explicite de l'humain. Les agents en sont empêchés par
   hook ; toi, tu t'en abstiens.
 - Ne jamais écraser des changements préexistants (`git status` en discovery).
+- Questions à l'humain : toujours via l'outil `AskUserQuestion`, regroupées
+  (une seule sollicitation pour toutes les questions d'une étape), jamais en
+  texte libre dans la réponse (DEC-006).
+- Commits : aucune mention de Claude, Anthropic ou d'un outil d'IA dans les
+  messages, trailers, auteurs ou noms de branche ; ne pas ajouter de ligne
+  `Co-Authored-By` (DEC-007). Les chemins `.claude/` et `CLAUDE.md` restent
+  versionnables.
 
 ## Machine d'état
 
@@ -56,6 +63,7 @@ Produire ce bloc (court) :
 
 ```
 Nature      : bug | fonctionnalité | refactoring | sécurité | performance | doc | infra
+Catégorie chantier : MOBILE | TABLETTE | MOBILE_TABLETTE | WEB_DESKTOP | TRANSVERSE | HORS_PERIMETRE
 Complexité  : triviale | simple | moyenne | élevée
 Périmètre   : fichiers / modules
 Risques     : permissions, données stock, SQL, XSS, migrations, exports…
@@ -63,6 +71,18 @@ Agents      : liste retenue + raison de chaque absence
 Contrôles   : obligatoires / conditionnels (+ condition) / non applicables
 Critères d'acceptation : liste numérotée, vérifiable
 ```
+
+Catégorie chantier (chantier mobile & tablette — référence :
+`docs/mobile-tablette/DIRECTIVE_MAITRE.md` et `.claude/rules/mobile-tablette.md`) :
+- `MOBILE`, `TABLETTE`, `MOBILE_TABLETTE` : traités dans le workflow normal.
+- `WEB_DESKTOP` : **non traité par défaut** ; faire ouvrir par `scribe` une
+  fiche WEB dans `docs/mobile-tablette/SUIVI_WEB_DESKTOP.md` et s'arrêter là,
+  sauf demande explicite de l'humain.
+- `TRANSVERSE` (touche aussi le desktop ou un mécanisme commun) : fiche TRV
+  obligatoire (par `scribe`) **et** accord de l'humain (via `AskUserQuestion`)
+  avant toute implémentation.
+- `HORS_PERIMETRE` : proposition seulement (constat + option), aucune
+  implémentation.
 
 Grille de sélection :
 
@@ -73,6 +93,10 @@ Grille de sélection :
 | Permissions, auth, SQL en écriture, migration, données stock | oui | si UI | oui | oui | **obligatoire** |
 | UI seule (style, libellé, layout) | – | oui | oui | oui | optionnel |
 | Documentation pure | – | – | oui (ou toi si humain l'accepte) | non applicable | optionnel |
+
+| Situation | agent | qa |
+|---|---|---|
+| Documentation du chantier mobile-tablette (`docs/mobile-tablette/**` : registres, état, journal) | `scribe` (brief = faits + preuves à consigner ; il n'écrit nulle part ailleurs) | non applicable |
 
 Contrôles obligatoires selon le risque (détail dans le skill `emuci-checks`) :
 - tout fichier PHP touché : `php -l` (aussi automatique par hook) ;
@@ -149,7 +173,14 @@ purement documentaire peut s'en dispenser — le dire et le justifier.
 
 Vérifier toi-même : `git diff --stat` final cohérent avec la demande, chaque
 critère d'acceptation couvert par une preuve QA, verdicts présents dans la
-trace, problèmes ouverts listés. Puis :
+trace, problèmes ouverts listés.
+
+Avant le rapport (chantier mobile-tablette) : faire mettre à jour par `scribe`
+`ETAT_ACTUEL`, `HANDOFF`, `JOURNAL_DE_TRAVAIL`, `BACKLOG` et les registres
+concernés (WEB/TRV/ARCH, DECISIONS, QUESTIONS_OUVERTES, RISQUES), en lui
+transmettant les verdicts et preuves réels. Attendre `STATUS: DOCS_UPDATED`
+(ou `NOTHING_TO_DO` justifié) ; reprendre dans le rapport ce qu'il signale
+« non consigné ». Puis :
 
 - `DONE` : tous les contrôles obligatoires réussis, QA PASS, reviewer PASS
   (s'il était requis), aucun CRITICAL/HIGH ouvert ;
@@ -162,11 +193,16 @@ trace, problèmes ouverts listés. Puis :
 ```
 Statut : DONE | PARTIAL | BLOCKED
 Demande : …
-Agents lancés : architect (READY), developer ×2, qa (FAIL → PASS), reviewer (PASS)
+Classification : nature + catégorie chantier (MOBILE | TABLETTE | … | HORS_PERIMETRE)
+Agents lancés : architect (READY), developer ×2, qa (FAIL → PASS), reviewer (PASS), scribe (DOCS_UPDATED)
 Changements : fichiers + une ligne chacun
 Critères d'acceptation : n° → réussi / échoué / non vérifié (+ preuve)
 Contrôles : réussis / échoués / non exécutés / impossibles / non applicables
 Problèmes ouverts : sévérité + décision
+Impact desktop : aucun | décrit (pages, rôles, vérification faite ou non)
+Registre web : fiches WEB-xxx créées/mises à jour, ou « aucune »
+Registre transverse : fiches TRV-xxx créées/mises à jour + accord humain, ou « aucune »
+Documentation : fichiers docs/mobile-tablette/ mis à jour par scribe (statut) + éléments non consignés
 Actions humaines nécessaires : (commit, push, migration Neon, test manuel…)
 ```
 

@@ -2,7 +2,7 @@
 // ============================================================
 //  .claude/hooks/require_contract.php — contrat de sortie des agents
 //
-//      php require_contract.php <architect|designer|developer|qa|reviewer>
+//      php require_contract.php <architect|designer|developer|qa|reviewer|scribe>
 //
 //  Déclaré dans le frontmatter de chaque agent, à deux endroits :
 //   1. PreToolUse, matcher SubagentHandback — VERROU PRINCIPAL : le rapport
@@ -14,7 +14,9 @@
 //
 //  Preuves minimales, lues dans le transcript de l'agent :
 //    - qa       : VERDICT: PASS exige au moins une commande shell exécutée ;
-//    - reviewer : tout VERDICT exige d'avoir lu le diff (git diff / git show).
+//    - reviewer : tout VERDICT exige d'avoir lu le diff (git diff / git show) ;
+//    - scribe   : DOCS_UPDATED exige au moins un Edit/Write, NOTHING_TO_DO
+//                 n'en admet aucun.
 // ============================================================
 require __DIR__ . '/lib.php';
 
@@ -75,6 +77,26 @@ switch ($role) {
         }
         if ($role === 'reviewer' && !preg_grep('~\bgit\b.*\b(diff|show)\b~', $cmds)) {
             refuser($avant, 'revue rendue sans avoir lu le diff réel. Exécuter git diff (ou git show) sur le périmètre puis conclure.');
+        }
+        break;
+    case 'scribe':
+        if (!preg_match('~^\s*\**STATUS:\s*\**\s*(DOCS_UPDATED|NOTHING_TO_DO)\b~mu', $msg, $s)) {
+            $manque[] = 'ligne « STATUS: DOCS_UPDATED » ou « STATUS: NOTHING_TO_DO » (en début de ligne)';
+            break;
+        }
+        if (!$a('~^(#+|\*\*|[-*]\s*\**)?\s*fichiers modifi~miu')) $manque[] = 'liste « Fichiers modifiés » (ou « aucun »)';
+        if (!$a('~^(#+|\*\*|[-*]\s*\**)?\s*identifiants~miu'))    $manque[] = 'liste « Identifiants créés ou modifiés » (ou « aucun »)';
+        // Écritures visant docs/mobile-tablette/ : une tentative hors périmètre,
+        // refusée par scribe_scope.php, figure aussi au transcript et ne compte pas.
+        $ecritures = array_filter($outils, fn($o) => in_array($o['name'], ['Edit', 'Write', 'MultiEdit'], true)
+            && preg_match('~(^|/)docs/mobile-tablette/[^/]~i', str_replace('\\', '/', (string) ($o['input']['file_path'] ?? ''))));
+        if ($s[1] === 'DOCS_UPDATED' && !$ecritures) {
+            refuser($avant, 'STATUS: DOCS_UPDATED sans aucune écriture (Edit/Write) effectuée. Écrire les mises à jour '
+                . 'demandées ou rendre STATUS: NOTHING_TO_DO avec la raison.');
+        }
+        if ($s[1] === 'NOTHING_TO_DO' && $ecritures) {
+            refuser($avant, 'STATUS: NOTHING_TO_DO alors que des fichiers ont été écrits. Rendre STATUS: DOCS_UPDATED '
+                . 'et lister les fichiers modifiés.');
         }
         break;
     default:

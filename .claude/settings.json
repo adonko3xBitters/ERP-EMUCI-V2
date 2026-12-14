@@ -10,7 +10,7 @@
     ],
     "SubagentStart": [
       {
-        "matcher": "^(architect|designer|developer|qa|reviewer)$",
+        "matcher": "^(architect|designer|developer|qa|reviewer|scribe)$",
         "hooks": [
           { "type": "command", "command": "php \"$CLAUDE_PROJECT_DIR/.claude/hooks/trace.php\"", "timeout": 10 }
         ]
@@ -18,7 +18,7 @@
     ],
     "SubagentStop": [
       {
-        "matcher": "^(architect|designer|developer|qa|reviewer)$",
+        "matcher": "^(architect|designer|developer|qa|reviewer|scribe)$",
         "hooks": [
           { "type": "command", "command": "php \"$CLAUDE_PROJECT_DIR/.claude/hooks/trace.php\"", "timeout": 10 }
         ]
