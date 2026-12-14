@@ -50,3 +50,6 @@ Thumbs.db
 # Fichiers de travail temporaires
 .mien_*.tmp
 .di_css.tmp
+
+# Journal local du workflow multi-agents (hooks .claude/hooks/trace.php)
+/.claude/orchestration/
