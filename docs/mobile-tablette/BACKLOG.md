@@ -13,9 +13,10 @@ sans contrôle par un tiers).
 |---|---|---|---|---|---|
 | MTT-001 | Environnement local de diagnostic | 1 | P1 | — | Réalisé |
 | MTT-002 | Mesure à l'écran des écrans prioritaires | 1 | P1 | MTT-001, MTT-003 | À faire |
-| MTT-003 | Matrice de non-régression desktop initiale | 1 | P1 | MTT-001 | À faire |
+| MTT-003 | Matrice de non-régression desktop initiale | 1 | P1 | MTT-001 | Réalisé (QA PASS) |
 | MTT-004 | Confronter l'audit mobile aux mesures | 1 | P2 | MTT-002 | À faire |
 | TAB-001 | Écrans candidats au maître-détail en tablette | 1 | P2 | MTT-002 | À faire |
+| MTT-005 | Écarts mineurs de l'outil de capture (`outils/`) | 1 | P3 | — | À faire |
 
 Références transverses utiles à la phase 1 : TRV-011 (zones de conflit),
 TRV-006 (aucun test automatisé), TRV-013 (`docker/initdb.sh` non à jour),
@@ -23,6 +24,13 @@ TRV-014 (nombre de tables à réconcilier).
 
 Ordre recommandé (2026-12-14) : MTT-003 (captures desktop de référence) avant
 toute modification, puis MTT-002.
+
+Mise à jour du 2026-12-14 : MTT-003 réalisé (QA PASS) ; prochaine tâche :
+MTT-002, après conservation du script de capture (RSK-010).
+
+Mise à jour du 2026-12-14 (suite) : script de capture conservé dans
+`docs/mobile-tablette/outils/` (DEC-017, QA PASS 6/6, RSK-010 maîtrisé) ;
+prochaine tâche : MTT-002, à partir de `outils/capture.js`.
 
 ---
 
@@ -95,11 +103,31 @@ toute modification, puis MTT-002.
 - **Note du 2026-12-14 — outillage** : disponibles sur le poste : Node v26.13.1,
   npx 11.20.0, navigateurs Playwright déjà en cache (chromium-1248). La mesure
   se fera par un script hors du dépôt, sans ajouter de dépendance au projet.
+- **Note du 2026-12-14 — outillage (retour de MTT-003)** : l'installation de
+  Playwright est refusée par le garde-fou d'outillage (« ajout de
+  dépendance ») ; le pilotage direct, par le protocole DevTools, du Chromium
+  déjà en cache (chromium-1248) fonctionne, via un script Node sans dépendance
+  (`capture.js`, utilisé pour MTT-003). Ce script n'existe à ce jour que dans le
+  scratchpad de session, éphémère (RSK-010) : le conserver avant de lancer
+  MTT-002.
+- **Note du 2026-12-14 — outil réutilisable** : le script est désormais
+  conservé dans le dépôt, sous `docs/mobile-tablette/outils/` (DEC-017, QA PASS
+  6/6) ; il est réutilisable pour MTT-002 (mode d'emploi :
+  `outils/README.md`). Il est conçu pour les captures desktop de MTT-003
+  (1280 et 1440 px) : les largeurs mobile/tablette et les relevés propres à
+  MTT-002 restent à mettre en place. Toujours lancer `--a-sec` d'abord et
+  fixer un `CAPTURE_DOSSIER` distinct de `MTT-003_2026-12-14` pour ne pas
+  écraser la référence. Écarts mineurs connus : MTT-005.
 - **Complexité indicative** : moyenne.
-- **Statut** : À faire
+- **Statut** : À faire (prochaine tâche depuis le 2026-12-14)
 - **Tests** : la mesure est elle-même le livrable ; méthode et script décrits dans le rapport.
-- **Références** : `audits/AUDIT_MOBILE_2026-12.md`, Q-006, RSK-009.
+- **Références** : `audits/AUDIT_MOBILE_2026-12.md`, Q-006, RSK-009, RSK-010,
+  `MATRICE_NON_REGRESSION.md`.
 - **Historique** : 2026-12-14 — notes volumétrie et outillage ajoutées ; à réaliser après MTT-003.
+  2026-12-14 — MTT-003 réalisé : MTT-002 devient la prochaine tâche ; note
+  outillage (retour de MTT-003) ajoutée.
+  2026-12-14 — note « outil réutilisable » ajoutée (script conservé dans
+  `outils/`, DEC-017).
 
 ## MTT-003 — Matrice de non-régression desktop initiale
 
@@ -115,9 +143,35 @@ toute modification, puis MTT-002.
   3. Les captures sont réalisées avant toute modification du code.
 - **Risques** : parcours incomplets ; données locales différentes de la réalité.
 - **Complexité indicative** : moyenne.
-- **Statut** : À faire
+- **Statut** : Réalisé (2026-12-14, QA PASS)
 - **Tests** : rejouer la matrice après chaque lot.
-- **Références** : directive §20, RSK-003.
+- **Preuves (2026-12-14)** :
+  1. `MATRICE_NON_REGRESSION.md` créé : 37 parcours prioritaires (NR-001 à
+     NR-037) et 7 lignes de pages de menu (NR-038 à NR-044), 7 rôles
+     (`superadmin` limité à 5 parcours témoins, DEC-015).
+  2. 316 captures à 1280 et 1440 px : 106 versionnées (17,8 Mio) dans
+     `rapports/MTT-003_2026-12-14/`, 210 hors dépôt (DEC-014) ; manifeste
+     `MANIFESTE.csv` (SHA-256, tailles, HTTP, erreurs PHP, débordement).
+  3. Exécution sur le commit `6799951`, code applicatif identique à
+     `upstream/main` `954feea` : captures faites avant toute modification du code.
+  4. 0 erreur PHP, 0 débordement horizontal du document ; 10 requêtes POST
+     bloquées par la garde ; aucune écriture métier en base.
+  5. QA indépendante : VERDICT PASS, 10/10 critères (316 SHA-256 et tailles
+     recalculés conformes au manifeste, aucun orphelin ; 88 + 18 chemins de la
+     matrice existants ; diff `954feea..6799951` sans fichier applicatif ; logs
+     de l'application depuis 17:33Z : 0 fatal/warning/notice, seuls POST =
+     15 `/login.php` ; seules colonnes horodatées modifiées :
+     `audit_log.created_at` (15) et `users.last_login` (7) ; gardes 1 et 2
+     vérifiées dans le script ; aucun secret ; 8 captures ouvertes et conformes).
+     5 écarts mineurs corrigés dans la matrice le 2026-12-14. Reviewer non lancé
+     (optionnel : aucun code, SQL ni droit modifié).
+  6. Anomalies préexistantes consignées : WEB-005 (cause confirmée), WEB-006 ;
+     constat en marge WEB-007 (à qualifier) ; A1 = 403 cohérent avec les droits.
+- **Limites** : voir `MATRICE_NON_REGRESSION.md` (simulation de viewport,
+  données peu volumineuses, POST bloqués, script de capture éphémère — RSK-010).
+- **Références** : directive §20, RSK-003, `MATRICE_NON_REGRESSION.md`,
+  DEC-014 à DEC-016.
+- **Historique** : 2026-12-14 — Réalisé, QA PASS (preuves ci-dessus).
 
 ## MTT-004 — Confronter l'audit mobile aux mesures
 
@@ -150,3 +204,32 @@ toute modification, puis MTT-002.
 - **Statut** : À faire
 - **Tests** : non applicable (analyse).
 - **Références** : directive §6 catégorie B, MTT-002.
+
+## MTT-005 — Écarts mineurs de l'outil de capture (`outils/`)
+
+- **Objectif** : lever les écarts LOW relevés par la QA sur l'outil de capture
+  conservé dans le dépôt (DEC-017).
+- **Contexte** : QA indépendante du 2026-12-14 : VERDICT PASS (6/6) ; trois
+  écarts LOW acceptés par l'orchestrateur, non corrigés. Outillage du chantier :
+  pas de fiche WEB ni TRV.
+- **Périmètre** : `docs/mobile-tablette/outils/` (`capture.js`, `analyse.js`).
+  1. `analyse.js` lancé sans argument s'arrête sur une trace d'erreur brute
+     si `results.json` est absent de l'emplacement par défaut — c'est le cas
+     de la référence actuelle, dont le `results.json` n'a pas été conservé dans
+     le dépôt.
+  2. `DEPOT_DIR` n'est pas contrôlé par la garde 0 (le script y supprime des
+     `NN_*.png` ; motif étroit, risque jugé faible).
+  3. Message git « fatal: not a git repository » sur la sortie d'erreur si
+     `EMUCI_REPO` ne pointe pas vers un dépôt.
+- **Priorité** : P3
+- **Dépendances** : aucune.
+- **Critères d'acceptation** : À compléter (non définis à la création).
+- **Risques** : modifier la logique de capture et rendre le rejeu non
+  comparable à la référence de MTT-003.
+- **Complexité indicative** : faible (estimation).
+- **Statut** : À faire
+- **Tests** : À compléter.
+- **Références** : DEC-017, RSK-010, MTT-002, MTT-003,
+  `MATRICE_NON_REGRESSION.md`, `outils/README.md`.
+- **Historique** : 2026-12-14 — créé (À faire), écarts LOW de la QA de
+  l'outil de capture.

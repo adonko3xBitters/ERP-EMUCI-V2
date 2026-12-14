@@ -16,6 +16,7 @@ mesurée). Statuts : Actif, Maîtrisé, Clos. Un identifiant n'est jamais réuti
 | RSK-007 | Documentation de pilotage inexacte (`CLAUDE.md`) | Élevée | Moyen | Chef de projet | Actif |
 | RSK-008 | Dérive vers une refonte générale | Moyenne | Élevé | Chef de projet | Actif |
 | RSK-009 | Diagnostic sur données peu volumineuses, non représentatives du terrain | Élevée | Moyen | Chef de projet | Actif |
+| RSK-010 | Matrice de non-régression non rejouable : script de capture dans le scratchpad éphémère | À évaluer | À évaluer | Chef de projet | Maîtrisé (2026-12-14) |
 
 ---
 
@@ -108,3 +109,31 @@ mesurée). Statuts : Actif, Maîtrisé, Clos. Un identifiant n'est jamais réuti
   signaler la limite dans chaque rapport de mesure (MTT-002).
 - **Propriétaire** : Chef de projet — **Statut** : Actif
 - **Historique** : 2026-12-14 — créé (Actif).
+
+## RSK-010 — Matrice de non-régression non rejouable
+
+- **Description** : le script de capture `capture.js`, qui a produit la
+  référence de MTT-003 (`MATRICE_NON_REGRESSION.md`), n'existe que dans le
+  répertoire scratchpad de la session, éphémère (effacé par un redémarrage ou un
+  nettoyage). S'il est perdu, la matrice ne peut être rejouée à l'identique
+  après chaque lot ; il faudrait le reconstituer d'après la description de la
+  matrice (en-tête, Sûreté, procédure de rejeu), avec un risque d'écart de
+  méthode. La même méthode d'outillage est signalée pour MTT-002 (note
+  outillage de `BACKLOG.md`).
+- **Probabilité** : À évaluer — **Impact** : À évaluer (non estimés à la création)
+- **Mesure** : conserver le script hors du scratchpad, hors code applicatif ;
+  emplacement de conservation à décider par le chef de projet (décision
+  attendue). À faire avant MTT-002.
+- **Mesure prise (2026-12-14)** : le script est conservé dans le dépôt, sous
+  `docs/mobile-tablette/outils/` (`capture.js`, `analyse.js`, `README.md`),
+  décision du chef de projet DEC-017. Chemins propres au poste retirés
+  (variables d'environnement, défauts relatifs au dépôt), garde 0 et option
+  `--a-sec` ajoutées, logique de capture inchangée ; QA indépendante : VERDICT
+  PASS (6/6). Procédure de rejeu mise à jour dans `MATRICE_NON_REGRESSION.md`.
+- **Risque résiduel** : écarts LOW acceptés, non corrigés (MTT-005) ; dont
+  l'absence du `results.json` de l'exécution de référence dans le dépôt. Le
+  rejeu effectif de la matrice avec le script conservé n'a pas encore été fait.
+- **Propriétaire** : Chef de projet — **Statut** : Maîtrisé
+- **Historique** : 2026-12-14 — créé (Actif), à la clôture de MTT-003.
+  2026-12-14 — Actif → Maîtrisé : script conservé dans le dépôt (DEC-017),
+  QA PASS 6/6.

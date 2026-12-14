@@ -21,6 +21,10 @@ fichier avec le statut « Remplacée » et un renvoi vers la nouvelle.
 | DEC-011 | Technologie mobile | En attente | 2026-12-14 | Chef de projet (phase 3) |
 | DEC-012 | Orientation SGI | En attente | 2026-12-14 | Chef de projet (phase 3) |
 | DEC-013 | Moteur de base cible | En attente | 2026-12-14 | Chef de projet (phase 3) |
+| DEC-014 | Stockage des captures de MTT-003 | Validée | 2026-12-14 | Chef de projet |
+| DEC-015 | `superadmin` limité à 5 parcours témoins dans MTT-003 | Validée | 2026-12-14 | Chef de projet |
+| DEC-016 | Vue des corrections du coordinateur acceptée vide dans MTT-003 | Validée | 2026-12-14 | Chef de projet |
+| DEC-017 | Script de capture conservé dans le dépôt (`outils/`) | Validée | 2026-12-14 | Chef de projet |
 
 ---
 
@@ -193,3 +197,61 @@ fichier avec le statut « Remplacée » et un renvoi vers la nouvelle.
 - **Alternatives écartées** : À compléter.
 - **Conséquences** : dépend de Q-002 ; conditionne ARCH-005.
 - **Historique** : 2026-12-14 — En attente.
+
+## DEC-014 — Stockage des captures de MTT-003
+
+- **Contexte** : la matrice de non-régression desktop (MTT-003) a produit 316
+  captures PNG ; il fallait décider lesquelles versionner.
+- **Décision** : les captures des parcours prioritaires sont versionnées dans
+  `docs/mobile-tablette/rapports/MTT-003_2026-12-14/` (106 PNG, 17,8 Mio) ; les
+  captures des pages de menu (210 PNG) sont conservées hors dépôt, dans le
+  dossier local `../captures/MTT-003_2026-12-14/` (dossier frère du dépôt). Le
+  manifeste versionné référence les deux emplacements (colonne `emplacement`).
+- **Alternatives écartées** : À compléter.
+- **Conséquences** : les preuves des pages de menu ne sont pas disponibles
+  depuis le dépôt ; leur intégrité se contrôle par les SHA-256 du manifeste.
+- **Historique** : 2026-12-14 — Validée par le chef de projet.
+
+## DEC-015 — `superadmin` limité à 5 parcours témoins dans MTT-003
+
+- **Contexte** : périmètre des captures du rôle `superadmin` dans le plan de
+  MTT-003. Motif détaillé : À compléter.
+- **Décision** : pour MTT-003, le `superadmin` est limité à 5 parcours témoins
+  (accueil et tableau de bord, utilisateurs, modale « Nouvel utilisateur »,
+  permissions, journal d'audit) ; pas de capture de ses pages de menu.
+- **Alternatives écartées** : À compléter.
+- **Conséquences** : `MATRICE_NON_REGRESSION.md`, lignes NR-033 à NR-037 ;
+  NR-044 « non exécuté ».
+- **Historique** : 2026-12-14 — Validée par le chef de projet.
+
+## DEC-016 — Vue des corrections du coordinateur acceptée vide dans MTT-003
+
+- **Contexte** : dans les données locales, la vue des corrections côté
+  coordinateur de site ne contient aucun élément.
+- **Décision** : la vue des corrections du coordinateur est acceptée vide comme
+  référence pour MTT-003.
+- **Alternatives écartées** : À compléter.
+- **Conséquences** : le rendu de cette vue avec des corrections n'est pas
+  couvert par la référence (limite consignée dans `MATRICE_NON_REGRESSION.md`).
+- **Historique** : 2026-12-14 — Validée par le chef de projet.
+
+## DEC-017 — Script de capture conservé dans le dépôt (`outils/`)
+
+- **Contexte** : le script de capture qui a produit la référence de MTT-003
+  n'existait que dans le scratchpad de session, éphémère (RSK-010) ;
+  l'emplacement de conservation était à décider par le chef de projet.
+- **Décision** : le script est conservé dans le dépôt, sous
+  `docs/mobile-tablette/outils/` (`capture.js`, `analyse.js`, `README.md`).
+  Commit local autorisé sur `docs/mobile-tablette`, sans push (2026-12-14).
+- **Alternatives écartées** : À compléter.
+- **Conséquences** : avant conservation, le developer a retiré les chemins
+  propres au poste (variables d'environnement, défauts relatifs au dépôt),
+  ajouté une garde 0 (refus si l'hôte de `BASE_URL` n'est pas
+  `localhost`/`127.0.0.1`, refus si les sorties non versionnées sont dans le
+  dépôt) et une option `--a-sec` (démarrage à sec) ; logique de capture
+  inchangée ; la colonne `commit` du manifeste suit désormais `HEAD`
+  (forçable par `COMMIT`). QA indépendante : VERDICT PASS (6/6). RSK-010 passe
+  à Maîtrisé ; procédure de rejeu de `MATRICE_NON_REGRESSION.md` renvoyée à
+  `outils/README.md` ; écarts LOW consignés dans MTT-005 ; l'outil est
+  réutilisable pour MTT-002.
+- **Historique** : 2026-12-14 — Validée par le chef de projet.

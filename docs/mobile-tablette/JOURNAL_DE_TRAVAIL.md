@@ -4,6 +4,158 @@ Entrées datées, de la plus récente à la plus ancienne.
 
 ---
 
+## 2026-12-14 — Conservation de l'outil de capture (RSK-010, DEC-017)
+
+### Objectif
+
+Rendre la matrice de non-régression rejouable en conservant hors du
+scratchpad le script de capture utilisé pour MTT-003.
+
+### Travaux réalisés
+
+- Décision du chef de projet (DEC-017, 2026-12-14) : script conservé dans le
+  dépôt, sous `docs/mobile-tablette/outils/` (`capture.js`, `analyse.js`,
+  `README.md`) ; commit local autorisé, sans push.
+- Developer : retrait des chemins propres au poste (variables
+  d'environnement, défauts relatifs au dépôt) ; ajout d'une garde 0 (refus si
+  l'hôte de `BASE_URL` n'est pas `localhost`/`127.0.0.1` ; refus si les
+  sorties non versionnées sont dans le dépôt) et d'une option `--a-sec`
+  (démarrage à sec, sans navigateur ni écriture). Logique de capture inchangée.
+- Écart de comportement voulu : la colonne `commit` du manifeste suit
+  désormais `HEAD` (forçable par la variable `COMMIT`).
+
+### Résultats
+
+- QA indépendante : VERDICT PASS (6/6). Preuves : diff avec l'original limité
+  à l'en-tête de configuration et à une ligne `mkdirSync` ; gardes 1 et 2,
+  parcours, largeurs, nommage et manifeste inchangés ; `analyse.js` produit
+  une sortie identique à l'original (diff vide, 380 lignes) ; aucun chemin du
+  poste ni mot de passe ; `--a-sec` : rc=0, sans écriture ; garde 0 : refus
+  (rc=3) de `example.com`, `localhost.example.com`, `localhost@example.com`,
+  `file://`, `[::1]`, et d'un `HORS_DEPOT_DIR`/`TRAVAIL_DIR` dans le dépôt ;
+  aucune capture complète relancée ; référence intacte (66 SHA-256
+  recontrôlés).
+- Écarts LOW acceptés par l'orchestrateur, non corrigés, consignés dans
+  MTT-005 (P3) : `analyse.js` sans argument plante sur une trace brute si
+  `results.json` est absent de l'emplacement par défaut (cas de la référence
+  actuelle) ; `DEPOT_DIR` non contrôlé par la garde 0 ; message git « fatal:
+  not a git repository » si `EMUCI_REPO` ne pointe pas vers un dépôt.
+
+### Documentation mise à jour
+
+- `DECISIONS.md` : DEC-017 (Validée).
+- `RISQUES.md` : RSK-010 Actif → Maîtrisé.
+- `MATRICE_NON_REGRESSION.md` : procédure de rejeu renvoyée à
+  `outils/README.md` ; limite « script éphémère » levée (texte barré conservé).
+- `BACKLOG.md` : MTT-005 créé ; note « outil réutilisable » dans MTT-002.
+- `ETAT_ACTUEL.md`, `HANDOFF.md`, ce journal.
+
+### Git
+
+Fichiers de la session (documentation, `MATRICE_NON_REGRESSION.md`,
+`rapports/MTT-003_2026-12-14/`, `outils/`) committés sur `docs/mobile-tablette` :
+commit local du 2026-12-14, non poussé (autorisé par DEC-017).
+
+### Suites
+
+1. MTT-002 : mesures à l'écran par rôle en viewport mobile et tablette, à
+   partir de `outils/capture.js`.
+2. MTT-005 (P3, non bloquant).
+
+---
+
+## 2026-12-14 — MTT-003 : matrice de non-régression desktop
+
+### Objectif
+
+Figer le comportement desktop de référence (1280 et 1440 px) avant toute
+modification du code, par rôle, et le faire contrôler par une QA indépendante.
+
+### Travaux réalisés
+
+- Reprise en nouvelle session ; contrôle d'outillage (voir ci-dessous).
+- Capture des parcours prioritaires et des pages de menu de 7 rôles sur
+  l'application Docker locale (commit `6799951`, code applicatif identique à
+  `upstream/main` `954feea`), par un script Node sans dépendance pilotant le
+  Chromium en cache par le protocole DevTools.
+- Rédaction de `MATRICE_NON_REGRESSION.md` et du manifeste
+  `rapports/MTT-003_2026-12-14/MANIFESTE.csv`.
+- Arbitrages du chef de projet : DEC-014 (stockage des captures), DEC-015
+  (`superadmin` limité à 5 parcours témoins), DEC-016 (vue des corrections du
+  coordinateur acceptée vide).
+- QA indépendante, puis correction des 5 écarts mineurs relevés dans la matrice.
+
+### Résultats
+
+- 316 captures : 106 versionnées (17,8 Mio), 210 hors dépôt ; 0 erreur PHP ;
+  0 débordement horizontal du document ; 10 requêtes POST bloquées par la
+  garde ; aucune écriture métier en base.
+- QA indépendante : VERDICT PASS, 10/10 critères. Preuves : 316 SHA-256 et
+  tailles recalculés conformes au manifeste, liste du manifeste = disque (aucun
+  orphelin) ; 88 + 18 chemins de la matrice existants ; diff
+  `954feea..6799951` sans fichier applicatif ; logs de l'application depuis
+  17:33Z : 0 fatal/warning/notice, seuls POST = 15 `/login.php` ; requête sur
+  toutes les colonnes horodatées : seules `audit_log.created_at` (15) et
+  `users.last_login` (7), aucune écriture métier ; gardes 1 et 2 vérifiées
+  dans le script ; aucun secret dans les fichiers ; 8 captures ouvertes et
+  conformes à la matrice.
+- Reviewer non lancé (optionnel : aucun code, SQL ni droit modifié).
+- Écarts mineurs de la QA corrigés dans la matrice : décompte du manifeste
+  (353 lignes de données = 316 captures + 37 `non_execute`) ; intervalle des
+  compteurs 17:33Z → 17:55Z (première exécution remplacée terminée à
+  17:47:11Z, connexion d'essai à 17:35:59Z, exécution retenue ; 15 LOGIN =
+  7 + 7 + 1) ; dépendance de la barre latérale à l'ordre de parcours
+  (`accueil.php?set_groupe=…`, navigations absentes du manifeste) ;
+  `inventaire_export.php` sans `export=` = simple formulaire ; mentions de
+  statut QA mises à jour.
+
+### Constats
+
+- A2 / WEB-005 : cause confirmée par la QA dans `pages/equipements.php` —
+  `<select id="eNom_id">` (l. 1193) dans le bloc `if($can_create || $can_update)`
+  (l. 1172-1272), script l. 1385 non conditionné → TypeError pour les rôles
+  sans création ni modification sur les équipements. Préexistante.
+- A3 / WEB-006 : contrôlée par la QA sur `05_reception_site_liste_1440.png`.
+- A1 : 403 de `magasinier_entrepot` cohérent avec les droits en base
+  (`commandes` `can_read` 1, `pdg_overview` `can_read` 0 ; `articles.php`
+  exige `consommables`/`can_read`) — pas une anomalie.
+- Constat en marge de la QA, non analysé : `pdg_overview` en `can_read = 0`
+  pour `magasinier_entrepot`, mais présent dans son menu et en HTTP 200 →
+  WEB-007, À qualifier, non transmis (habilitations : accord du chef de projet
+  requis pour toute correction).
+
+### Outillage
+
+- Installation de Playwright refusée par le garde-fou dépendances ; pilotage
+  DevTools direct du Chromium en cache fonctionnel (`capture.js`).
+- `capture.js` n'existe que dans le scratchpad de session, éphémère : RSK-010,
+  emplacement de conservation à décider par le chef de projet.
+- Garde-fou Bash du `scribe` vu en action en session réelle (refus d'une
+  redirection hors périmètre) ; hook d'écriture vérifié par exécution manuelle
+  du script avec des entrées JSON (refus `docs/` et `CLAUDE.md`, autorisation
+  `docs/mobile-tablette/`) ; limite connue : le `scribe` ne peut pas supprimer
+  de fichier (`rm` refusé).
+
+### Fichiers
+
+- Créés (non suivis) : `MATRICE_NON_REGRESSION.md`,
+  `rapports/MTT-003_2026-12-14/` (106 PNG et `MANIFESTE.csv`).
+- Modifiés : `DECISIONS.md`, `SUIVI_WEB_DESKTOP.md`, `BACKLOG.md`,
+  `RISQUES.md`, `ETAT_ACTUEL.md`, `HANDOFF.md`, `JOURNAL_DE_TRAVAIL.md`.
+- Aucun fichier applicatif modifié.
+
+### Git
+
+Rien commité ni poussé pour MTT-003. HEAD `6799951` ; commits locaux non
+poussés : `8946b40`, `bb0d83d`, `6799951`.
+
+### Suites
+
+1. Conserver `capture.js` hors du scratchpad (décision du chef de projet).
+2. MTT-002 (mesures à l'écran).
+
+---
+
 ## 2026-12-14 — Prise en main et mise en place de la documentation
 
 ### Objectif
