@@ -213,3 +213,10 @@ git push origin main
 # Charger le schéma PostgreSQL sur Neon
 psql "<connection string Neon>" < sql/stockapp_pg.sql
 ```
+
+## Chantier mobile & tablette
+
+Chantier piloté par le chef de projet IT/DevOps depuis le 2026-12-14 (fork adonko3xBitters, branches `docs/mobile-tablette`, `feature/mobile-*`).
+Point d'entrée : `docs/mobile-tablette/README.md` ; état courant : `docs/mobile-tablette/ETAT_ACTUEL.md`.
+Règles du chantier (classification, registres, autonomie, Git) : `.claude/rules/mobile-tablette.md`.
+Attention : certaines informations de ce fichier sont inexactes (voir TRV-009 dans `docs/mobile-tablette/SUIVI_TRANSVERSE.md`).
