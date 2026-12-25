@@ -18,13 +18,22 @@ fichier avec le statut « Remplacée » et un renvoi vers la nouvelle.
 | DEC-008 | Identité Git locale au dépôt | Validée | 2026-12-14 | Chef de projet |
 | DEC-009 | Commit `8b992d3` laissé tel quel | Validée | 2026-12-14 | Chef de projet |
 | DEC-010 | Pondérations de la matrice de décision d'architecture | Proposée | 2026-12-14 | Chef de projet (phase 3, après mesures de la phase 1) |
-| DEC-011 | Technologie mobile | En attente | 2026-12-14 | Chef de projet (phase 3) |
+| DEC-011 | Technologie mobile | Validée — application native en **Flutter** (2026-12-25) | 2026-12-14 (mises à jour 2026-12-24, 2026-12-25) | Donneur d'ordre (orientation) ; chef de projet (choix technologique) |
 | DEC-012 | Orientation SGI | En attente | 2026-12-14 | Chef de projet (phase 3) |
 | DEC-013 | Moteur de base cible | En attente | 2026-12-14 | Chef de projet (phase 3) |
 | DEC-014 | Stockage des captures de MTT-003 | Validée | 2026-12-14 | Chef de projet |
 | DEC-015 | `superadmin` limité à 5 parcours témoins dans MTT-003 | Validée | 2026-12-14 | Chef de projet |
 | DEC-016 | Vue des corrections du coordinateur acceptée vide dans MTT-003 | Validée | 2026-12-14 | Chef de projet |
 | DEC-017 | Script de capture conservé dans le dépôt (`outils/`) | Validée | 2026-12-14 | Chef de projet |
+| DEC-018 | Branche locale rebasée sur `upstream/main` : rien poussé, fork laissé à `983a96b` | Validée | 2026-12-24 | Chef de projet |
+| DEC-019 | Plan « Mesurer l'existant » : full focus mobile et tablette, étapes 0 à 6 | Validée (étapes 0 à 3 lancées ; étape 3 = cadrage natif et MTT-002 allégé confirmés le 2026-12-25) | 2026-12-24 (mise à jour 2026-12-25) | Chef de projet |
+| DEC-020 | Stockage du rejeu MTT-006 : captures, manifeste et comparaison versionnés ; images de différence hors dépôt ; commit local autorisé | Validée | 2026-12-25 | Chef de projet |
+| DEC-021 | Script de comparaison `compare.js` conservé dans `outils/` | Validée | 2026-12-25 | Chef de projet |
+| DEC-022 | Application native : avancer sans confirmation écrite préalable du donneur d'ordre ; échéance V1 au 2027-01-04 | Validée | 2026-12-25 | Chef de projet |
+| DEC-023 | Périmètre V1 de l'application : coordinateur de site, livreur, magasinier | Validée | 2026-12-25 | Chef de projet |
+| DEC-024 | Application développée par le chantier ; Android d'abord (téléphone et tablette) | Validée | 2026-12-25 | Chef de projet |
+| DEC-025 | Code de l'application dans un dépôt séparé `emuci-mobile` | Validée | 2026-12-25 | Chef de projet |
+| DEC-026 | Démarche : écrans d'abord sur données simulées, derrière une couche d'accès conforme au futur `/api/v1` | Validée | 2026-12-25 | Chef de projet |
 
 ---
 
@@ -138,6 +147,9 @@ fichier avec le statut « Remplacée » et un renvoi vers la nouvelle.
 - **Conséquences** : les branches de PR étant tirées de `upstream/main`
   (DEC-004), ce commit n'est pas embarqué par défaut.
 - **Historique** : 2026-12-14 — Validée par le chef de projet.
+  2026-12-24 — Note : sur la branche locale `docs/mobile-tablette`, rebasée le
+  2026-12-24 sur `upstream/main` (DEC-018), ce commit porte désormais
+  l'identifiant `5575ee3` ; l'identifiant `8b992d3` reste celui du fork.
 
 ## DEC-010 — Pondérations de la matrice de décision d'architecture
 
@@ -175,9 +187,35 @@ fichier avec le statut « Remplacée » et un renvoi vers la nouvelle.
 - **Contexte** : options envisagées (PWA, React Native, Flutter, front web
   dédié) ; l'application native est hors périmètre du cahier des charges v3.0 (§11).
 - **Décision** : À trancher en phase 3.
-- **Alternatives écartées** : À compléter.
+  - **Mise à jour du 2026-12-24 — orientation** : le chef de projet a reçu
+    l'instruction de faire un « full focus sur l'app mobile et tablette » ; il
+    précise que « app » signifie, pour le donneur d'ordre, une **application
+    native**. L'orientation « application native » est donc retenue.
+  - **Restent à décider** (note de cadrage à produire, étape 3 de DEC-019 ;
+    BACKLOG MTT-007) : la technologie précise (Flutter, React Native, natif
+    Kotlin + Swift, …) ; l'architecture de l'API côté ERP (lien DEC-012, SGI ;
+    ARCH-002 ; TRV-015) ; l'authentification par jeton ; le besoin hors ligne
+    (Q-009). Aucun choix technologique n'est fait à ce jour.
+- **Alternatives écartées** : À compléter (le web adaptatif et la PWA ne sont
+  pas formellement écartés : le web adapté reste le repli mesuré par MTT-002).
 - **Conséquences** : prérequis commun probable : ARCH-002 (API v1). Hypothèse.
+  Depuis le 2026-12-24 : une application native suppose une API côté ERP
+  (backend commun, authentification, sécurité : sujet transverse TRV-015,
+  accord requis). Point d'attention : le cahier des charges v3.0 (§11) range
+  l'application native hors périmètre ; l'alignement est à confirmer (Q-009).
 - **Historique** : 2026-12-14 — En attente.
+  2026-12-24 — Orientation « application native » donnée par le donneur
+  d'ordre, transmise par le chef de projet ; statut : En attente (orientation
+  validée, choix technologique en attente).
+  2026-12-25 — Note de cadrage MTT-007 produite (`NOTE_CADRAGE_APP_NATIVE.md`,
+  grille comparative Flutter / React Native / natif). **Choix technologique
+  tranché par le chef de projet : Flutter** (question posée via l'outil de
+  questions, échéance au 2027-01-04, aucun SDK Android sur le poste à la date
+  de la question). Statut : En attente → **Validée**. Décisions associées du
+  même jour : DEC-022 (avancer sans confirmation écrite, échéance), DEC-023
+  (périmètre V1), DEC-024 (équipe, Android d'abord), DEC-025 (dépôt séparé),
+  DEC-026 (données simulées). Restent ouverts : architecture de l'API côté ERP
+  (TRV-015, ARCH-002, DEC-012), hors ligne (Q-009), distribution (Q-009).
 
 ## DEC-012 — Orientation SGI
 
@@ -255,3 +293,182 @@ fichier avec le statut « Remplacée » et un renvoi vers la nouvelle.
   `outils/README.md` ; écarts LOW consignés dans MTT-005 ; l'outil est
   réutilisable pour MTT-002.
 - **Historique** : 2026-12-14 — Validée par le chef de projet.
+
+## DEC-018 — Branche locale rebasée sur `upstream/main` : rien poussé, fork laissé à `983a96b`
+
+- **Contexte** : le 2026-12-24 à 13:07 UTC, hors session d'orchestration, la
+  branche locale `docs/mobile-tablette` a été rebasée par
+  `git pull --rebase upstream main` (constaté dans le reflog). Nouvelle base :
+  `upstream/main` = `6c580ef` (39 commits de plus que `954feea` ; 71 fichiers
+  modifiés, +4286/-1320). Les 5 commits locaux ont changé d'identifiant :
+  `5575ee3` (système multi-agents, ex-`8b992d3`), `7d241ba` (outillage
+  `scribe`, ex-`8946b40`), `4b55655` (documentation phase 0, ex-`bb0d83d`),
+  `2f96c20` (arbitrages du 14/12, ex-`6799951`), `6eea562` (MTT-003,
+  ex-`983a96b`). La branche du fork (`origin/docs/mobile-tablette`) est restée à
+  `983a96b` (poussée le 2026-12-14 avec accord) : la branche locale a divergé
+  du fork.
+- **Décision** : ne rien pousser pour l'instant, en particulier pas de force
+  push ; la branche du fork reste à `983a96b`. Le sort de la branche sera
+  décidé au moment d'une PR (DEC-004).
+- **Alternatives écartées** : force push de la branche rebasée vers le fork
+  (interdit par DEC-004 sans accord).
+- **Conséquences** : la branche locale et celle du fork divergent tant qu'aucune
+  décision n'est prise ; toute référence Git de la documentation utilise
+  désormais les nouveaux identifiants locaux.
+- **Historique** : 2026-12-24 — Validée par le chef de projet.
+
+## DEC-019 — Plan « Mesurer l'existant » : full focus mobile et tablette
+
+- **Contexte** : GayeGuy a poussé dans `upstream/main`, les 21 et 23/12, une
+  adaptation téléphone de l'ERP (menu en tiroir, listes en cartes, fenêtres
+  adaptées ; `templates/header.php` et une vingtaine de pages ; tablette non
+  visée explicitement). Le chef de projet a reçu l'instruction d'un « full
+  focus sur l'app mobile et tablette », au sens d'une application native
+  (DEC-011, 2026-12-24).
+- **Décision** : plan « Mesurer l'existant » validé par le chef de projet le
+  2026-12-24 ; étapes 0 à 3 lancées, en local, sans modification du code de
+  l'application :
+  - étape 0 — remise à niveau de la documentation et de l'environnement local
+    (reconstruction Docker, 5 nouvelles migrations sur la base locale,
+    comptes) : en cours ;
+  - étape 1 — rejouer la matrice MTT-003 sur le nouveau code (nouvelle
+    référence desktop, détection de régressions amont) : MTT-006 ;
+  - étape 2 — MTT-002 allégé : mesures mobile et tablette des écrans terrain,
+    pour qualifier le repli web (le web adapté de GayeGuy) ;
+  - étape 3 — réorientée par l'orchestrateur à la suite du choix natif :
+    cadrage de l'application native en lecture seule (parcours terrain à
+    couvrir, endpoints existants de `api/`, authentification, besoin hors
+    ligne), aboutissant à une note de décision au chef de projet : MTT-007.
+  Étapes suivantes prévues : étape 4 — coordination avec GayeGuy (Q-003 :
+  partage des rôles, PR depuis le fork, conflits `header.php` /
+  `groupes_config.php`, report MySQL) ; étape 5 — décisions DEC-010 à
+  DEC-013 ; étape 6 — implémentation par lots.
+- **Alternatives écartées** : À compléter.
+- **Conséquences** : MTT-002 est allégé (écrans terrain, repli web) ; la
+  référence MTT-003 du 2026-12-14 devient la référence « avant
+  GayeGuy-téléphone » (RSK-012) ; risques RSK-011 et RSK-013 ouverts ; étapes 4
+  à 6 non engagées.
+- **Historique** : 2026-12-24 — Validée par le chef de projet (étapes 0 à 3) ;
+  réorientation de l'étape 3 par l'orchestrateur consignée le même jour.
+  2026-12-25 — Le chef de projet confirme, via l'outil de questions, la
+  réorientation : étape 3 = cadrage de l'application native (MTT-007, réalisé
+  le même jour : `NOTE_CADRAGE_APP_NATIVE.md`) ; MTT-002 allégé (repli web),
+  désormais en basse priorité vu l'échéance du 2027-01-04 (DEC-022). Le
+  développement de l'application Flutter est engagé (DEC-011, DEC-022 à
+  DEC-026) ; le devenir des étapes 4 à 6 n'a pas été redéfini (non arbitré).
+
+## DEC-020 — Stockage du rejeu MTT-006 : images de différence hors dépôt
+
+- **Contexte** : le rejeu MTT-006 (QA PASS 8/8) ajoutait environ 29 Mo au
+  dépôt : 106 captures prioritaires (17,9 Mo) et 66 images de différence
+  prioritaires (11,4 Mo).
+- **Décision** : les captures prioritaires, `MANIFESTE.csv` et
+  `COMPARAISON.csv` sont versionnés dans `rapports/MTT-006_2026-12-24/` ; les
+  images de différence sont conservées hors dépôt, dans
+  `../captures/MTT-006_2026-12-24/diff/` (relatif à la racine du dépôt).
+  Commit local autorisé sur `docs/mobile-tablette` pour la documentation des
+  24-25/12 et le rejeu MTT-006, sans push (DEC-018).
+- **Alternatives écartées** : versionner aussi les images de différence.
+- **Conséquences** (exécution du 2026-12-25) : les 66 images de différence
+  prioritaires ont été copiées hors dépôt (174 images au total dans
+  `../captures/MTT-006_2026-12-24/diff/`, avec celles du menu) ; SHA-256
+  vérifiés 66/66 par le developer, puis revérifiés par l'orchestrateur (0
+  écart) avant suppression. Le garde-fou a refusé au developer la suppression
+  récursive ; le dossier `rapports/MTT-006_2026-12-24/diff/` a été supprimé
+  par l'orchestrateur sur autorisation explicite du chef de projet.
+  `COMPARAISON.csv` : colonne `image_diff` réécrite (174 cellules) avec des
+  chemins `../captures/MTT-006_2026-12-24/diff/...` relatifs à la racine du
+  dépôt ; aucune autre colonne modifiée. Dossier MTT-006 dans le dépôt :
+  environ 19 Mo. Les preuves visuelles de différence ne sont plus disponibles
+  depuis le dépôt (même logique que DEC-014).
+- **Historique** : 2026-12-25 — Validée par le chef de projet (outil de
+  questions) ; exécutée le même jour.
+
+## DEC-021 — Script de comparaison `compare.js` conservé dans `outils/`
+
+- **Contexte** : le script de comparaison d'images utilisé pour MTT-006 (sans
+  dépendance, Chromium / canvas) n'existait que dans le scratchpad éphémère de
+  session (MTT-005, point 5).
+- **Décision** : le script est conservé dans `docs/mobile-tablette/outils/`
+  (`compare.js`).
+- **Alternatives écartées** : le laisser dans le scratchpad.
+- **Conséquences** : le developer l'a créé dans `outils/`, paramétré, avec
+  gardes et option `--a-sec` ; essai de non-régression : `COMPARAISON.csv`
+  identique hormis `image_diff`, 174 images identiques ; `outils/README.md`
+  complété. **QA de `compare.js` en cours** à la date de consignation : pas de
+  verdict consigné.
+- **Historique** : 2026-12-25 — Validée par le chef de projet (outil de
+  questions).
+
+## DEC-022 — Application native : avancer sans confirmation écrite ; échéance V1 au 2027-01-04
+
+- **Contexte** : le cahier des charges v3.0 (§11) classe l'application native
+  hors périmètre. Question posée au chef de projet le 2026-12-25 : faut-il une
+  confirmation écrite du donneur d'ordre (avenant ou ordre de service) avant
+  d'engager du code ?
+- **Décision** : réponse du chef de projet : « Commence déjà par les écrans et
+  quand les API seront disponibles, on les implémentera. Il n'y a pas de temps
+  à perdre. J'ai une deadline pour le 4 janvier 2027. » Le chantier avance
+  **sans confirmation écrite préalable** ; **échéance V1 : 2027-01-04**.
+- **Alternatives écartées** : attendre un avenant ou un ordre de service.
+- **Conséquences** : risque contractuel accepté par le chef de projet, à
+  garder visible (RSK-014) ; risque d'échéance (RSK-015) ; démarche
+  « écrans d'abord » (DEC-026). Q-009 (point 5) reste ouverte côté donneur
+  d'ordre.
+- **Historique** : 2026-12-25 — Validée par le chef de projet (outil de
+  questions).
+
+## DEC-023 — Périmètre V1 de l'application : coordinateur de site, livreur, magasinier
+
+- **Contexte** : la proposition initiale limitait la V1 au coordinateur de
+  site ; le chef de projet a répondu « V1 plus large ».
+- **Décision** : V1 = coordinateur de site + livreur + magasinier
+  (préparation, scan, livraison). Superviseur, GSB et PDG restent sur le web.
+- **Alternatives écartées** : V1 limitée au coordinateur de site.
+- **Conséquences** : écrans du coordinateur (MTT-012) et du livreur /
+  magasinier (MTT-013, MTT-014) ; contrat `/api/v1` à étendre aux commandes
+  (préparation, expédition, livraison) — l'ébauche de la note de cadrage ne
+  liste pas encore ces endpoints.
+- **Historique** : 2026-12-25 — Validée par le chef de projet (outil de
+  questions).
+
+## DEC-024 — Application développée par le chantier ; Android d'abord
+
+- **Contexte** : le choix de technologie dépendait de l'équipe qui
+  développera et maintiendra l'application, et des plateformes visées.
+- **Décision** : l'application est développée et maintenue par notre chantier ;
+  plateforme : **Android d'abord** (téléphone et tablette).
+- **Alternatives écartées** : équipe tierce ; Android et iOS simultanément.
+- **Conséquences** : iOS non visé en V1 (risque R8 de la note de cadrage
+  atténué) ; outillage Android nécessaire sur le poste (RSK-016).
+- **Historique** : 2026-12-25 — Validée par le chef de projet (outil de
+  questions).
+
+## DEC-025 — Code de l'application dans un dépôt séparé `emuci-mobile`
+
+- **Contexte** : emplacement du code de l'application Flutter.
+- **Décision** : nouveau dépôt séparé `emuci-mobile`, à côté du dépôt ERP.
+- **Alternatives écartées** : code dans le dépôt ERP.
+- **Conséquences** : aucune modification du dépôt ERP pour l'application ;
+  l'API côté ERP reste un sujet transverse (TRV-015). Le SDK Flutter est
+  installé dans le profil utilisateur du poste (installation en cours au
+  2026-12-25). Initialisation du projet : le chef de projet a répondu « Vous
+  ajustez le garde-fou » ; d'après l'orchestrateur, aucun ajustement n'est
+  nécessaire (le garde-fou bloque `npm`, `composer` et `pip`, pas `flutter`).
+  Règles Git du nouveau dépôt (remote, branches, DEC-007) : À compléter.
+- **Historique** : 2026-12-25 — Validée par le chef de projet (outil de
+  questions).
+
+## DEC-026 — Démarche : écrans d'abord sur données simulées
+
+- **Contexte** : l'API côté ERP n'existe pas (aucune API métier, voir
+  `NOTE_CADRAGE_APP_NATIVE.md`) ; échéance au 2027-01-04 (DEC-022).
+- **Décision** : développer d'abord les écrans sur des données simulées,
+  derrière une couche d'accès conforme au futur contrat `/api/v1` ; brancher
+  l'API quand elle existera. L'API dans l'ERP reste TRV-015 (transverse, à
+  réaliser, accord requis).
+- **Alternatives écartées** : attendre l'API avant les écrans.
+- **Conséquences** : tant que l'API n'existe pas, la V1 au 2027-01-04 est une
+  démonstration sur données simulées (RSK-015) ; la couche d'accès doit suivre
+  le contrat pour limiter le coût du branchement (MTT-011).
+- **Historique** : 2026-12-25 — Validée par le chef de projet.

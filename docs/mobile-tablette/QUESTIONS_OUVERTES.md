@@ -21,6 +21,9 @@ listées dans la fiche.
 | Q-006 | Appareils, réseau et utilisateurs terrain | Chef de projet / métier | Ouverte | 2026-12-14 |
 | Q-007 | Modules SGI à venir | Chef de projet / direction | Ouverte | 2026-12-14 |
 | Q-008 | État des intégrations | Chef de projet / responsables des intégrations | Ouverte | 2026-12-14 |
+| Q-009 | Application native : technologie, plateformes, hors ligne et périmètre | Chef de projet / donneur d'ordre | Partiellement répondue (2026-12-25) | 2026-12-24 |
+| Q-010 | Rôle de GayeGuy dans l'extraction des services et l'API `/api/v1` | Chef de projet / collaborateur web | Ouverte | 2026-12-25 |
+| Q-011 | Budget de l'application native | Chef de projet / donneur d'ordre | Ouverte | 2026-12-25 |
 
 ---
 
@@ -37,6 +40,13 @@ listées dans la fiche.
   inconnu de lui à ce jour ; reste ouverte, à poser à l'équipe. Sans effet sur
   la phase 1 : elle mesure la ligne PostgreSQL (`main` de GayeGuy), suffisante
   pour l'interface puisque les écrans sont communs aux deux lignes.
+  2026-12-24 — Impact élargi par l'orientation « application native »
+  (DEC-011) : une application native doit appeler une API sur un serveur
+  désigné ; l'environnement réel conditionne donc aussi la cible de l'API
+  (TRV-015, Q-009). Toujours ouverte.
+  2026-12-25 — Reprise par la note de cadrage MTT-007 (serveur cible de l'API :
+  Render/PostgreSQL ou VPS MySQL ; ligne de l'API) ; à traiter avec Q-009.
+  Toujours ouverte.
 
 ## Q-002 — Ligne de production et avenir de PostgreSQL
 
@@ -63,6 +73,15 @@ listées dans la fiche.
 - **Historique** : 2026-12-14 — Partiellement répondue par le chef de projet
   (identité du collaborateur web : GayeGuy) ; circuit de PR et report sur la
   ligne MySQL toujours ouverts.
+  2026-12-24 — Coordination devenue nécessaire : GayeGuy a poussé dans
+  `upstream/main`, les 21 et 23/12, une adaptation téléphone (menu en tiroir,
+  listes en cartes, fenêtres adaptées ; `templates/header.php`,
+  `includes/groupes_config.php` et une vingtaine de pages modifiés ; tablette
+  non visée explicitement). Points à traiter avec lui (étape 4 de DEC-019) :
+  partage des rôles entre son adaptation web et le chantier (application
+  native, DEC-011) ; acceptation de PR depuis le fork et relecture ; conflits
+  sur `header.php` et `groupes_config.php` (TRV-011) ; report sur la ligne
+  MySQL. Risque associé : RSK-011. Statut inchangé : Partiellement répondue.
 
 ## Q-004 — État des secrets exposés
 
@@ -83,6 +102,10 @@ listées dans la fiche.
 - **Impact sur le chantier** : cadrage de TRV-012, délai d'inactivité (TRV-007),
   choix de technologie mobile (DEC-011).
 - **Statut** : Ouverte
+- **Historique** : 2026-12-25 — Reprise par la note de cadrage MTT-007 :
+  distribution par MDM, verrouillage local de l'application, double
+  authentification ; la technologie est désormais tranchée (Flutter,
+  DEC-011). Toujours ouverte.
 
 ## Q-006 — Appareils, réseau et utilisateurs terrain
 
@@ -93,6 +116,12 @@ listées dans la fiche.
 - **Impact sur le chantier** : largeurs prioritaires de MTT-002, besoin de mode
   hors ligne, poids des pages (TRV-008), choix DEC-011.
 - **Statut** : Ouverte
+- **Historique** : 2026-12-24 — Avec l'orientation « application native »
+  (DEC-011), la répartition Android / iOS du parc devient déterminante pour le
+  choix technologique ; volet traité avec Q-009. Toujours ouverte.
+  2026-12-25 — Plateforme fixée sans attendre le parc réel : Android d'abord
+  (DEC-024). Parc d'appareils et réseau terrain des 21 sites restent à
+  connaître (note de cadrage MTT-007, besoin hors ligne). Toujours ouverte.
 
 ## Q-007 — Modules SGI à venir
 
@@ -111,3 +140,78 @@ listées dans la fiche.
 - **Destinataire pressenti** : chef de projet, responsables des intégrations
 - **Impact sur le chantier** : ARCH-006, contraintes de l'API (ARCH-002).
 - **Statut** : Ouverte
+
+## Q-009 — Application native : technologie, plateformes, hors ligne et périmètre
+
+- **Question** : pour l'application native demandée par le donneur d'ordre
+  (DEC-011, 2026-12-24) :
+  1. quelle technologie (Flutter, React Native, natif Kotlin + Swift, …) et
+     avec quelles compétences disponibles pour la maintenir ?
+  2. quelles plateformes cibles (Android, iOS, les deux), d'après le parc réel
+     (Q-006) ; téléphones et tablettes ?
+  3. quel besoin hors ligne (consultation seule, saisie différée du point
+     journalier ou de la réception, aucun) ?
+  4. quel mode de distribution (magasins d'applications, MDM — Q-005) ?
+  5. le cahier des charges v3.0 (§11) range l'application native hors
+     périmètre : l'orientation du donneur d'ordre vaut-elle avenant au
+     périmètre ?
+- **Date** : 2026-12-24
+- **Destinataire pressenti** : chef de projet, donneur d'ordre
+- **Impact sur le chantier** : DEC-011 (choix technologique), TRV-015 (API pour
+  l'application native, authentification par jeton), ARCH-002, RSK-013,
+  cadrage MTT-007. Liens : Q-001 (serveur cible de l'API), Q-005, Q-006.
+- **Réponses partielles (2026-12-25, chef de projet, outil de questions)** :
+  - point 1 : technologie **Flutter** (DEC-011) ; développement et maintenance
+    par notre chantier (DEC-024) ;
+  - point 2 : **Android d'abord**, téléphone et tablette (DEC-024) ;
+  - périmètre V1 : élargi au coordinateur de site, au livreur et au magasinier
+    (DEC-023) ;
+  - point 5 : pas de réponse sur la valeur d'avenant ; le chef de projet
+    décide d'avancer sans confirmation écrite préalable, échéance V1 au
+    2027-01-04 (DEC-022, risque RSK-014).
+- **Parties restantes** (reprises de la note de cadrage
+  `NOTE_CADRAGE_APP_NATIVE.md`, § 12) :
+  - point 3 : hors ligne requis ? (la note propose pour la V1 le niveau 1 +
+    brouillon local : proposition, non validée) ;
+  - point 4 : distribution (Play Store, distribution privée, MDM — Q-005) ;
+  - point 5 : confirmation du changement de périmètre par le donneur d'ordre ;
+  - parc d'appareils et réseau terrain des 21 sites (Q-006) ;
+  - serveur cible de l'API (Render/PostgreSQL ou VPS MySQL) et ligne de l'API
+    (Q-001, Q-002) ;
+  - sécurité : verrouillage local de l'application, double authentification
+    (Q-005) ;
+  - rôle de GayeGuy dans l'extraction (Q-010) ; budget (Q-011).
+- **Statut** : Partiellement répondue
+- **Historique** : 2026-12-24 — créée ; à poser par lot via l'outil de
+  questions interactives (DEC-006), de préférence après la note de cadrage
+  (MTT-007).
+  2026-12-25 — Ouverte → Partiellement répondue (réponses ci-dessus) ; note de
+  cadrage MTT-007 produite ; Q-010 et Q-011 créées pour les questions
+  restantes sans fiche existante.
+
+## Q-010 — Rôle de GayeGuy dans l'extraction des services et l'API `/api/v1`
+
+- **Question** : quel rôle le collaborateur web (GayeGuy) prend-il dans
+  l'extraction des services métier (point journalier, réception, commandes)
+  et dans la réalisation de l'API `/api/v1` côté ERP (TRV-015) : réalisation,
+  relecture, simple information ?
+- **Date** : 2026-12-25
+- **Destinataire pressenti** : chef de projet, collaborateur web
+- **Impact sur le chantier** : faisabilité et délai de l'API (TRV-015,
+  RSK-015), conflits sur les zones très retouchées (TRV-011, RSK-002,
+  RSK-011), circuit de PR (Q-003, RSK-004).
+- **Statut** : Ouverte
+- **Historique** : 2026-12-25 — créée (question restante de la note de
+  cadrage MTT-007).
+
+## Q-011 — Budget de l'application native
+
+- **Question** : quel budget est prévu pour l'application native ?
+- **Date** : 2026-12-25
+- **Destinataire pressenti** : chef de projet, donneur d'ordre
+- **Impact sur le chantier** : distribution (Q-009, point 4), appareils de
+  test, hébergement de l'API (Q-001, RSK-006). Postes de dépense précis : À
+  compléter.
+- **Statut** : Ouverte
+- **Historique** : 2026-12-25 — créée (question restante de la note de
+  cadrage MTT-007).

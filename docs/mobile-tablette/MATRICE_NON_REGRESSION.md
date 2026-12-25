@@ -10,6 +10,12 @@ doit être rejouée après chaque lot.
 > applicatif modifié, journaux de l'application, absence d'écriture métier,
 > gardes, absence de secret, contrôle visuel de 8 captures). Les 5 écarts
 > mineurs relevés par la QA sont corrigés dans ce document (2026-12-14).
+>
+> **Mise à jour du 2026-12-25** : matrice rejouée le 2026-12-24 sur `6eea562`
+> (MTT-006, QA indépendante PASS 8/8 le 2026-12-25). **Référence desktop
+> courante pour les futurs lots : MTT-006** (voir la section « Rejeu du
+> 2026-12-24 (MTT-006) » en fin de document). Les tableaux ci-dessous restent
+> ceux de la référence MTT-003, état avant les commits amont du 15 au 23/12.
 
 ## En-tête
 
@@ -216,3 +222,96 @@ Artefact de capture, **non retenu comme anomalie** : la barre latérale fixe
   non analysé : `magasinier_entrepot` a `pdg_overview` en `can_read = 0` en
   base, mais la page figure dans son menu et répond HTTP 200 (capture M02, hors
   dépôt) — à qualifier (WEB-007).
+
+## Rejeu du 2026-12-24 (MTT-006)
+
+### En-tête du rejeu
+
+| Élément | Valeur |
+|---|---|
+| Lot | MTT-006 — rejeu de la matrice MTT-003 sur le code actuel |
+| Date d'exécution | 2026-12-24, de 13:23:34Z à 13:31:19Z (UTC) |
+| Commit | `6eea562` (branche `docs/mobile-tablette`) = `upstream/main` `6c580ef` + 5 commits de documentation |
+| Environnement | application Docker locale, base locale remise à niveau (étape 0 : 5 migrations, 132 tables, 18 rôles, permissions inchangées) ; ni Neon ni production |
+| Outil | `docs/mobile-tablette/outils/capture.js` (largeurs 1280 et 1440 px) |
+| Captures versionnées | `docs/mobile-tablette/rapports/MTT-006_2026-12-24/<rôle>/` — 106 PNG prioritaires, 17,86 Mio |
+| Captures hors dépôt | `../captures/MTT-006_2026-12-24/<rôle>/` — 208 PNG (pages de menu) |
+| Manifeste | `rapports/MTT-006_2026-12-24/MANIFESTE.csv` (commit `6eea562`) |
+| Comparaison | `rapports/MTT-006_2026-12-24/COMPARAISON.csv` (320 lignes) ; images de différence : 174 (66 prioritaires, 11,39 Mio, et 108 de menu), **toutes hors dépôt** dans `../captures/MTT-006_2026-12-24/diff/` depuis le 2026-12-25 (DEC-020 ; les 66 prioritaires étaient d'abord dans `rapports/MTT-006_2026-12-24/diff/`, SHA-256 vérifiés 66/66 avant suppression ; colonne `image_diff` du CSV réécrite) |
+| Contrôle | QA indépendante, VERDICT PASS 8/8 (2026-12-25) |
+
+### Méthode de comparaison
+
+Comparaison image par image avec la capture de référence MTT-003 de même nom,
+sans dépendance (Chromium / canvas), tolérance 16/255 par canal. Classes :
+**identique** = 0 pixel différent ; **mineure** = moins de 1 % des pixels
+différents et Δhauteur ≤ 2 % ; **importante** sinon. Intégrité de la
+référence MTT-003 recontrôlée par la QA : 106 SHA-256 conformes. QA : 10
+paires recalculées pixel à l'identique ; cohérence classe ↔ SHA-256 sur
+314/314.
+
+### Résultat
+
+| Ensemble | Identiques | Mineures | Importantes | Autres |
+|---|---|---|---|---|
+| Parcours prioritaires | 40 | 59 | 7 | 4 non comparées (non exécutées dans les deux passes) |
+| Pages de menu | 100 | 78 | 30 | 2 disparues : `interventions.php` retiré du menu du superviseur par le commit amont `0e0357c` (passage à GLPI, voulu) |
+
+- Aucun changement de code HTTP, aucune erreur PHP, aucun débordement
+  horizontal, aucune exception JS nouvelle.
+- Différences expliquées par la date (24/12 contre 14/12), les données
+  (journal de connexions) et des évolutions fonctionnelles amont (GLPI, bons
+  de sortie, textes d'aide, tableaux « à la hauteur de l'écran »).
+- Commits « Téléphone » de GayeGuy : aucun effet visible à 1280 et 1440 px
+  (pas de ☰, pas de cartes). Marqueurs ajoutés en desktop aux tableaux par
+  `templates/footer.php`, sans effet visible : TRV-011 (LOW ; non détectable
+  par une matrice purement visuelle).
+- Détail ligne à ligne : `COMPARAISON.csv`.
+
+### Constats
+
+| Réf. | Constat | Classification | Suite |
+|---|---|---|---|
+| B1 | `pages/equipements.php` à 1280 px : libellé de tuile « OPÉRATIONNELS » qui franchit la bordure de sa tuile (8 tuiles sur une ligne au lieu de 6 + 2) ; correct à 1440. Cause : `.equip-kpis` `minmax(140px→108px)` (l. 843), commit amont `72bc228` du 18/12. | **Régression desktop amont**, préexistante pour le chantier (confirmée par la QA) | WEB-008 |
+| B2 | `pages/commandes.php` : document de 805 px pour une fenêtre de 800 (et 905 pour 900 à 1440, superviseur) : 5 px de défilement vertical (coordinateur, superviseur, GSB, magasinier). Hypothèse non vérifiée : `data-remplir-ecran="24"` (commit `e499d63`). | À qualifier | WEB-009 |
+| B3 | `magasinier_entrepot` : 6 commandes (datées de juin) visibles sur `commandes.php` au lieu de « Aucune commande ». | À qualifier (règle métier) | WEB-010 |
+| A2 | Exception JS au chargement d'`equipements.php` toujours présente. | Préexistante | WEB-005 |
+| A3 | Tableau de `reception_site.php` coupé à droite, rendu identique à la référence. | Préexistante | WEB-006 |
+| — | `agents.php` et `inventaire_sessions.php` : absents du menu des 6 rôles non admin, aucune ligne de permissions, 403 en accès direct (relevé du developer, non revérifié par la QA). | Cohérent, pas une anomalie | aucune |
+
+### Sûreté du rejeu
+
+- Base locale : +13 LOGIN (7 par la capture, 6 par des contrôles `curl`),
+  `sessions` +13, `users.last_login` ; aucune écriture métier (contrôle QA en
+  lecture seule).
+- Environnement du poste : l'antivirus (Kaspersky) injecte un script dans les
+  pages HTTP ; 1013 POST vers un hôte Kaspersky ont été bloqués par la garde 1
+  (tous hors `localhost`, vérifié par la QA), sans effet visible. Différence
+  d'environnement à prendre en compte dans les rejeux (filtrage prévu :
+  MTT-005).
+
+### Nouvelle référence
+
+- **Référence desktop courante pour les futurs lots : MTT-006**
+  (`rapports/MTT-006_2026-12-24/`, commit `6eea562`). Un lot du chantier se
+  compare désormais à MTT-006 (procédure de rejeu ci-dessus inchangée, avec un
+  `CAPTURE_DOSSIER` distinct de `MTT-003_2026-12-14` et de
+  `MTT-006_2026-12-24`).
+- La référence MTT-003 (`6799951`, code `954feea`) est conservée : elle
+  documente l'état avant les commits amont du 15 au 23/12.
+
+### Limites du rejeu
+
+- Exceptions JS de la référence reconstituées depuis ce document (le
+  `results.json` de MTT-003 n'a pas été conservé).
+- Script de comparaison `compare.js` resté dans le scratchpad éphémère de
+  session ; conservation en attente de décision du chef de projet (MTT-005).
+  Mise à jour du 2026-12-25 : conservé dans `outils/compare.js` (DEC-021) ;
+  QA en cours.
+- `rapports/MTT-006_2026-12-24/` non suivi par Git à la date de cette
+  section (environ 29 Mio) ; commit en attente de décision du chef de projet.
+  Mise à jour du 2026-12-25 : images de différence déplacées hors dépôt,
+  dossier ramené à environ 19 Mo ; commit local autorisé, sans push
+  (DEC-020).
+- Simulation de viewport, pas d'appareil réel ; données peu volumineuses
+  (RSK-009).

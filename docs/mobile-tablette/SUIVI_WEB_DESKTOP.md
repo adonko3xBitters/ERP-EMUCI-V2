@@ -24,6 +24,9 @@ confirmation du chef de projet ; aucun secret ni donnée personnelle.
 | WEB-005 | Équipements | Exception JS au chargement de `equipements.php` (catégories informatique et opérationnel) | Anomalie préexistante | À définir | Identifié | Non attribué | 2026-12-14 |
 | WEB-006 | Réceptions | Tableau de `reception_site.php` coupé à droite (colonne Actions) en desktop | Anomalie préexistante | À définir | Identifié | Non attribué | 2026-12-14 |
 | WEB-007 | Permissions / Supervision | `magasinier_entrepot` : `pdg_overview` en `can_read = 0` en base, mais présent dans le menu et accessible (HTTP 200) | Anomalie possible (à qualifier) | À définir | À qualifier | Non attribué | 2026-12-14 |
+| WEB-008 | Équipements | Tuiles KPI de `equipements.php` à 1280 px : libellé « OPÉRATIONNELS » qui franchit la bordure de sa tuile (régression amont, commit `72bc228`) | Régression desktop amont (préexistante pour le chantier) | À définir | Identifié | Non attribué | 2026-12-25 |
+| WEB-009 | Commandes | `commandes.php` : page plus haute que la fenêtre de 5 px (défilement vertical résiduel) | Anomalie possible (à qualifier) | À définir | À qualifier | Non attribué | 2026-12-25 |
+| WEB-010 | Commandes / Règle métier | `magasinier_entrepot` voit désormais 6 commandes (datées de juin) sur `commandes.php` au lieu de « Aucune commande » | Changement de règle de visibilité (à qualifier) | À définir | À qualifier | Non attribué | 2026-12-25 |
 
 ---
 
@@ -207,11 +210,20 @@ confirmation du chef de projet ; aucun secret ni donnée personnelle.
 - **Statut** : Identifié (non transmis)
 - **Historique des actions** : 2026-12-14 — Identifié (source : MTT-003).
   2026-12-14 — cause confirmée dans le code par la QA indépendante de MTT-003.
+  2026-12-24 — toujours présente au rejeu MTT-006 (code `6eea562` =
+  `upstream/main` `6c580ef` + 5 commits de documentation ; QA indépendante
+  PASS le 2026-12-25). Numéros de ligne à jour dans `pages/equipements.php` :
+  bloc `if($can_create || $can_update)` à partir de la l. 1416, `<select
+  id="eNom_id">` l. 1437, appel non conditionné
+  `document.getElementById('eNom_id').addEventListener(...)` l. 1629. Statut
+  inchangé.
 - **Référence commit / PR** : aucune.
 - **Résultat des vérifications** : constat par capture automatisée (Chromium,
   simulation de viewport) le 2026-12-14 ; cause confirmée par la QA dans le
   code le 2026-12-14 (lignes ci-dessus). Aucune correction ; conséquence
-  fonctionnelle non vérifiée.
+  fonctionnelle non vérifiée. Rejeu MTT-006 du 2026-12-24 : exception toujours
+  levée (aucune exception JS nouvelle ; voir
+  `rapports/MTT-006_2026-12-24/COMPARAISON.csv`).
 
 ## WEB-006 — Tableau de `reception_site.php` coupé à droite en desktop
 
@@ -252,10 +264,16 @@ confirmation du chef de projet ; aucun secret ni donnée personnelle.
 - **Statut** : Identifié (non transmis)
 - **Historique des actions** : 2026-12-14 — Identifié (source : MTT-003).
   2026-12-14 — constat contrôlé par la QA indépendante de MTT-003.
+  2026-12-24 — toujours présente au rejeu MTT-006 (code `6eea562`) : rendu
+  identique à la référence (même SHA-256), QA indépendante PASS le
+  2026-12-25. Statut inchangé.
 - **Référence commit / PR** : aucune.
 - **Résultat des vérifications** : constat par capture automatisée (Chromium,
   simulation de viewport) le 2026-12-14 ; contrôlé par la QA le 2026-12-14 sur
   `05_reception_site_liste_1440.png`. Mécanisme du rognage non analysé.
+  Rejeu MTT-006 du 2026-12-24 : captures identiques
+  (`rapports/MTT-006_2026-12-24/coordinateur_site/05_reception_site_liste_{1280,1440}.png`,
+  `COMPARAISON.csv`).
 
 ## WEB-007 — `pdg_overview` accessible à `magasinier_entrepot` malgré `can_read = 0`
 
@@ -308,3 +326,161 @@ confirmation du chef de projet ; aucun secret ni donnée personnelle.
 - **Résultat des vérifications** : lecture de la table `permissions` en base
   locale et code HTTP relevé par l'outil de capture (2026-12-14) ; cause non
   analysée.
+
+## WEB-008 — Tuiles KPI de `equipements.php` : libellé qui déborde de sa tuile à 1280 px
+
+- **Identifiant** : WEB-008
+- **Titre** : tuiles KPI de `equipements.php` à 1280 px : libellé
+  « OPÉRATIONNELS » qui franchit la bordure de sa tuile
+- **Date d'identification** : 2026-12-24 (rejeu MTT-006) ; confirmé par la QA
+  indépendante le 2026-12-25
+- **Module concerné** : équipements
+- **Écran ou fonctionnalité** : `pages/equipements.php` (catégories
+  informatique et opérationnel), rangée de tuiles KPI en tête de page
+- **Nature** : régression desktop **amont**, préexistante pour le chantier
+  (non introduite par le chantier mobile & tablette)
+- **Description du constat** : à 1280 px, les 8 tuiles KPI tiennent sur une
+  seule ligne (au lieu de 6 + 2 dans la référence MTT-003) ; le libellé
+  « OPÉRATIONNELS » franchit la bordure de sa tuile jusqu'au bord de la tuile
+  suivante. Rendu correct à 1440 px.
+- **Comportement actuel** : libellé qui déborde de sa tuile à 1280 px.
+- **Comportement attendu** : chaque libellé contenu dans sa tuile à toutes les
+  largeurs desktop (comme dans la référence MTT-003).
+- **Étapes de reproduction** : se connecter (par ex. gestionnaire stock
+  bobines ou coordinateur de site) sur l'application locale ; ouvrir
+  `/pages/equipements.php?categorie=informatique` ou `?categorie=operationnel`
+  à 1280 px de large.
+- **Fichiers et fonctions concernés** : `pages/equipements.php`, l. 843 :
+  `.equip-kpis` passé de `minmax(140px,1fr)` à `minmax(108px,1fr)` par le
+  commit `72bc228` de GayeGuy du 2026-12-18 « Équipements : tableau à la
+  hauteur de l'écran » (pas un commit de l'adaptation « Téléphone »).
+- **Éléments de preuve** : captures hors dépôt
+  `../captures/MTT-006_2026-12-24/gestionnaire_stock_bobines/M07_equipements_categorie-informatique_1280.png`,
+  `../captures/MTT-006_2026-12-24/coordinateur_site/M06_equipements_categorie-operationnel_1280.png` ;
+  captures de référence correspondantes `../captures/MTT-003_2026-12-14/…`
+  (mêmes noms) ; `rapports/MTT-006_2026-12-24/COMPARAISON.csv` (lignes
+  `equipements.php`, classe « importante ») ; `MATRICE_NON_REGRESSION.md`
+  (section « Rejeu du 2026-12-24 (MTT-006) »).
+- **Impact fonctionnel** : faible (lisibilité d'un libellé).
+- **Impact technique** : faible (une règle CSS locale).
+- **Impact mobile et tablette** : à vérifier aux largeurs tablette (MTT-002) ;
+  la même grille s'applique sous 1280 px (hypothèse, non mesurée).
+- **Gravité** : faible
+- **Priorité** : À définir
+- **Recommandation** : transmettre au collaborateur web après arbitrage du
+  chef de projet ; ne pas corriger dans le chantier sans accord (sujet
+  WEB_DESKTOP).
+- **Dépendances éventuelles** : WEB-005 (même page, sujet distinct).
+- **Responsable pressenti** : Non attribué
+- **Statut** : Identifié (non transmis)
+- **Historique des actions** : 2026-12-25 — Identifié (source : MTT-006,
+  rejeu du 2026-12-24 ; régression confirmée par la QA indépendante, VERDICT
+  PASS 8/8, le 2026-12-25).
+- **Référence commit / PR** : commit amont en cause `72bc228` ; aucune
+  correction.
+- **Résultat des vérifications** : comparaison des captures MTT-006 / MTT-003
+  (Chromium, simulation de viewport) ; constat confirmé par la QA le
+  2026-12-25 ; cause relevée dans le code (l. 843) et l'historique Git.
+  Aucun essai sur appareil réel.
+
+## WEB-009 — `commandes.php` : page plus haute que la fenêtre de 5 px
+
+- **Identifiant** : WEB-009
+- **Titre** : `commandes.php` : page plus haute que la fenêtre de 5 px
+  (défilement vertical résiduel)
+- **Date d'identification** : 2026-12-24 (rejeu MTT-006)
+- **Module concerné** : commandes
+- **Écran ou fonctionnalité** : `pages/commandes.php`, liste des commandes
+- **Nature** : anomalie possible (à qualifier) ; origine amont présumée,
+  préexistante pour le chantier
+- **Description du constat** : la page mesure 805 px pour une fenêtre de
+  800 px à 1280 px (rôles coordinateur de site, superviseur opération,
+  gestionnaire stock bobines, magasinier entrepôt), et 905 px pour 900 px à
+  1440 px (superviseur opération) : 5 px de défilement vertical. Ni débordement
+  horizontal ni erreur.
+- **Comportement actuel** : 5 px de défilement vertical résiduel.
+- **Comportement attendu** : À qualifier (page ajustée à la hauteur de
+  l'écran sans défilement résiduel, si c'est l'intention du commit amont).
+- **Étapes de reproduction** : ouvrir `/pages/commandes.php` avec l'un des
+  rôles cités, fenêtre 1280×800 ; comparer la hauteur du document à celle de
+  la fenêtre.
+- **Fichiers et fonctions concernés** : `pages/commandes.php` ; hypothèse
+  **non vérifiée** : attribut `data-remplir-ecran="24"` (l. 3604), introduit
+  par le commit `e499d63` du 2026-12-21 « Commandes : liste à la hauteur de
+  l'écran ».
+- **Éléments de preuve** : `rapports/MTT-006_2026-12-24/COMPARAISON.csv`
+  (colonnes `hauteur_ref` / `hauteur_new` / `delta_hauteur` des lignes
+  `commandes.php`) ; image de différence
+  `../captures/MTT-006_2026-12-24/diff/magasinier_entrepot/01_commandes_1280_diff.png`
+  (hors dépôt, relatif à la racine du dépôt ; chemin corrigé le 2026-12-25,
+  DEC-020).
+- **Impact fonctionnel** : négligeable (hypothèse).
+- **Impact technique** : faible.
+- **Impact mobile et tablette** : à vérifier dans MTT-002 (écran terrain).
+- **Gravité** : faible (à qualifier)
+- **Priorité** : À définir
+- **Recommandation** : qualifier la cause ; transmettre au collaborateur web
+  après arbitrage du chef de projet.
+- **Dépendances éventuelles** : TRV-011 (zone de conflit `commandes.php`).
+- **Responsable pressenti** : Non attribué
+- **Statut** : À qualifier (non transmis)
+- **Historique des actions** : 2026-12-25 — À qualifier (source : MTT-006,
+  rejeu du 2026-12-24 ; QA indépendante PASS 8/8 le 2026-12-25).
+- **Référence commit / PR** : `e499d63` (hypothèse non vérifiée) ; aucune
+  correction.
+- **Résultat des vérifications** : hauteurs relevées par l'outil de capture
+  (Chromium, simulation de viewport) ; cause non vérifiée.
+
+## WEB-010 — `magasinier_entrepot` : changement de visibilité des commandes
+
+- **Identifiant** : WEB-010
+- **Titre** : `magasinier_entrepot` voit désormais 6 commandes (datées de
+  juin) sur `commandes.php` au lieu de « Aucune commande »
+- **Date d'identification** : 2026-12-24 (rejeu MTT-006)
+- **Module concerné** : commandes ; règle métier de visibilité
+- **Écran ou fonctionnalité** : `pages/commandes.php`, vue préparation du rôle
+  `magasinier_entrepot`
+- **Nature** : changement de règle de visibilité en amont (à qualifier) ;
+  touche une **règle métier** — toute action exige l'accord du chef de projet
+- **Description du constat** : dans la référence MTT-003 (2026-12-14), la page
+  affichait « Aucune commande » pour le rôle ; au rejeu MTT-006 (code
+  `6eea562`, base locale complétée par les 5 migrations de l'étape 0), elle
+  affiche 6 commandes datées de juin. Cause
+  non vérifiée (changement de règle de visibilité en amont présumé).
+- **Comportement actuel** : 6 commandes visibles pour le rôle.
+- **Comportement attendu** : À qualifier — selon la règle métier voulue par
+  l'amont. Aucune hypothèse retenue.
+- **Étapes de reproduction** : se connecter avec le compte de test
+  `magasinier_entrepot` sur l'application locale ; ouvrir
+  `/pages/commandes.php` ; comparer avec la capture de référence MTT-003.
+- **Fichiers et fonctions concernés** : `pages/commandes.php` (requête de
+  liste : À vérifier) ; commits amont entre `954feea` et `6c580ef` : À
+  identifier.
+- **Éléments de preuve** :
+  `rapports/MTT-006_2026-12-24/magasinier_entrepot/01_commandes_{1280,1440}.png`
+  contre `rapports/MTT-003_2026-12-14/magasinier_entrepot/01_commandes_{1280,1440}.png` ;
+  images de différence
+  `../captures/MTT-006_2026-12-24/diff/magasinier_entrepot/01_commandes_{1280,1440}_diff.png`
+  (hors dépôt, relatif à la racine du dépôt ; chemin corrigé le 2026-12-25,
+  DEC-020) ;
+  `COMPARAISON.csv` (classe « importante »).
+- **Impact fonctionnel** : À vérifier (périmètre de visibilité des commandes
+  du rôle).
+- **Impact technique** : À vérifier.
+- **Impact mobile et tablette** : écran de préparation, potentiellement dans
+  le périmètre du repli web (MTT-002) ; la règle de visibilité s'applique à
+  toutes les largeurs.
+- **Gravité** : à qualifier
+- **Priorité** : À définir
+- **Recommandation** : faire confirmer la règle de visibilité par le
+  collaborateur web (via le chef de projet) ; ne rien modifier dans le
+  chantier (règle métier).
+- **Dépendances éventuelles** : WEB-007 (autre sujet d'habilitation du même
+  rôle, non identique) ; TRV-011 (`commandes.php`).
+- **Responsable pressenti** : Non attribué
+- **Statut** : À qualifier (non transmis)
+- **Historique des actions** : 2026-12-25 — À qualifier (source : MTT-006,
+  rejeu du 2026-12-24 ; QA indépendante PASS 8/8 le 2026-12-25).
+- **Référence commit / PR** : aucune (commit en cause non identifié).
+- **Résultat des vérifications** : comparaison des captures (Chromium,
+  simulation de viewport) ; cause non vérifiée.

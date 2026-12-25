@@ -1,6 +1,101 @@
 # État actuel du chantier
 
-Dernière mise à jour : 2026-12-14.
+Dernière mise à jour : 2026-12-25.
+
+## Situation au 2026-12-25 (suite) — bascule vers l'application native Flutter
+
+- **Échéance V1 de l'application : 2027-01-04** (DEC-022).
+- **Risque contractuel accepté, à garder visible** : le cahier des charges
+  v3.0 (§11) classe l'application native hors périmètre ; le chef de projet
+  décide d'avancer **sans confirmation écrite préalable** du donneur d'ordre
+  (DEC-022, RSK-014).
+- **MTT-007 réalisé** : note de cadrage `NOTE_CADRAGE_APP_NATIVE.md`
+  (architecte, READY) — aucune API métier dans l'ERP, actions AJAX couplées à
+  la session ; option backend proposée : `/api/v1` dans le monolithe avec
+  extraction de services (conditionnelle) ; authentification par jetons ;
+  hors ligne V1 proposé : niveau 1 + brouillon local ; risques R1 à R10.
+- **Décisions du chef de projet (2026-12-25)** : technologie **Flutter**
+  (DEC-011 → Validée) ; V1 = coordinateur de site + livreur + magasinier
+  (DEC-023) ; développée par notre chantier, **Android d'abord**, téléphone
+  et tablette (DEC-024) ; code dans le **dépôt séparé `emuci-mobile`**, à
+  côté du dépôt ERP (DEC-025) ; **écrans d'abord sur données simulées**
+  derrière une couche d'accès conforme au futur `/api/v1`, API branchée quand
+  elle existera (DEC-026 ; l'API côté ERP reste TRV-015, transverse, à
+  réaliser, accord requis).
+- **Travaux lancés** : installation du SDK Flutter (en cours) et squelette
+  `emuci-mobile` + architecture de l'application (MTT-008) ; spécification UX
+  des écrans V1 (MTT-009). Tâches suivantes : MTT-010 à MTT-016.
+- **Conséquence d'échéance** : sans API côté ERP au 2027-01-04, la V1 sera une
+  démonstration sur données simulées (RSK-015). Aucun SDK Android sur le
+  poste : APK non productible en l'état (RSK-016).
+- **MTT-002** allégé confirmé (repli web), passé en **basse priorité (P3)**.
+- **MTT-006 — stockage** (DEC-020) : captures prioritaires, `MANIFESTE.csv`
+  et `COMPARAISON.csv` versionnés ; les 174 images de différence sont hors
+  dépôt (`../captures/MTT-006_2026-12-24/diff/`, SHA-256 66/66 vérifiés avant
+  suppression de `rapports/MTT-006_2026-12-24/diff/` sur autorisation du chef
+  de projet) ; dossier MTT-006 du dépôt : environ 19 Mo. `compare.js`
+  conservé dans `outils/` (DEC-021) ; **QA en cours**.
+- **Git** : commit local autorisé (documentation des 24-25/12 et rejeu
+  MTT-006), sans push (DEC-018) ; non réalisé à la date de cette mise à jour.
+- Questions : Q-009 partiellement répondue ; Q-010 (rôle de GayeGuy dans
+  l'extraction), Q-011 (budget) créées.
+
+## Situation au 2026-12-25
+
+- **Étape 0 réalisée** (2026-12-24) : 5 migrations amont jouées sur la base
+  locale uniquement (132 tables, 18 rôles ; permissions inchangées : 60
+  modules, 556 lignes) ; dépendances à jour (PHPMailer 7.5.0,
+  masterminds/html5 2.13.0) ; 7 comptes de test OK. Piège : le volume Docker
+  `vendor` n'est pas repeuplé par `docker compose up --build` (relancer
+  `composer install` dans le conteneur `app` après tout changement de
+  `composer.lock`) ; `DEV_LOCAL.md` à compléter (hors périmètre de la
+  documentation du chantier, signalé).
+- **Étape 1 réalisée** : MTT-006, rejeu de la matrice MTT-003 sur `6eea562`
+  (= `upstream/main` `6c580ef` + 5 commits de documentation), exécuté le
+  2026-12-24 ; **QA indépendante PASS 8/8 le 2026-12-25**. Aucun changement
+  HTTP, aucune erreur PHP, aucun débordement horizontal, aucune exception JS
+  nouvelle. **Nouvelle référence desktop courante : MTT-006**
+  (`rapports/MTT-006_2026-12-24/`) ; MTT-003 conservée comme état avant les
+  commits amont du 15 au 23/12. RSK-012 atténué.
+- **Une régression desktop amont** confirmée par la QA : tuiles KPI
+  d'`equipements.php` à 1280 px (commit `72bc228`, GayeGuy, 18/12) —
+  préexistante pour le chantier (WEB-008). Deux constats à qualifier :
+  WEB-009 (5 px de défilement sur `commandes.php`), WEB-010 (visibilité des
+  commandes du magasinier, règle métier). TRV-011 complété :
+  `templates/footer.php` marque les tableaux en desktop aussi (LOW).
+- **Git** : rien commité depuis `6eea562` ; documentation modifiée non
+  committée ; `rapports/MTT-006_2026-12-24/` non suivi (environ 29 Mio),
+  commit en attente de décision du chef de projet. Rien poussé (DEC-018).
+
+## Situation au 2026-12-24
+
+- **Branche locale rebasée** le 2026-12-24 à 13:07 UTC, hors session
+  d'orchestration (`git pull --rebase upstream main`, constaté dans le reflog),
+  sur `upstream/main` = `6c580ef` (39 commits de plus que `954feea` ; 71
+  fichiers modifiés, +4286/-1320). Les 5 commits locaux ont changé
+  d'identifiant (voir « Références Git »). La branche du fork est restée à
+  `983a96b` : branches locale et fork divergentes. Arbitrage du chef de
+  projet : **ne rien pousser**, pas de force push ; à décider au moment d'une
+  PR (DEC-018).
+- **Adaptation téléphone de GayeGuy** dans `upstream/main` (21 et 23/12) :
+  menu en tiroir, listes en cartes, fenêtres adaptées ; `templates/header.php`,
+  `includes/groupes_config.php` et une vingtaine de pages (TRV-011) ; tablette
+  non visée explicitement. Également en amont : 5 nouvelles migrations SQL,
+  `composer.json` / `composer.lock` (PHPMailer 7.5.0, masterminds/html5
+  2.13.0).
+- **Conséquence** : la référence desktop MTT-003 (sur `954feea`) ne correspond
+  plus au code actuel ; elle reste la référence « avant GayeGuy-téléphone »
+  (RSK-012) ; nouvelle référence à établir (MTT-006).
+- **Full focus mobile et tablette** : instruction reçue par le chef de projet ;
+  « app » = **application native** pour le donneur d'ordre (DEC-011 :
+  orientation validée, choix technologique en attente).
+- **Plan « Mesurer l'existant »** validé le 2026-12-24 (DEC-019), étapes 0 à 3
+  lancées : 0 remise à niveau (en cours) ; 1 rejeu MTT-003 sur `6c580ef`
+  (MTT-006) ; 2 MTT-002 allégé (écrans terrain, repli web) ; 3 cadrage de
+  l'application native en lecture seule (MTT-007). Puis 4 coordination avec
+  GayeGuy (Q-003), 5 décisions DEC-010 à DEC-013, 6 implémentation par lots.
+- Fichier non suivi `Logo EMUCI.png` apparu à la racine du dépôt, d'origine
+  inconnue (pas de la session d'orchestration) : signalé, non traité.
 
 ## Phase
 
@@ -12,7 +107,27 @@ Dernière mise à jour : 2026-12-14.
 
 ## Dernière tâche réalisée
 
-Conservation de l'outil de capture (2026-12-14, DEC-017) : `capture.js`,
+Mise à jour du 2026-12-25 (suite) : **MTT-007** (cadrage de l'application
+native, lecture seule), « Réalisé » le 2026-12-25 : note
+`NOTE_CADRAGE_APP_NATIVE.md` (architecte, READY ; pas de contrôle par un
+tiers). Suivie des décisions DEC-011 (Flutter) et DEC-020 à DEC-026.
+
+Tâche précédente : MTT-006 (rejeu de la matrice de non-régression desktop, étape 1 de DEC-019),
+« Réalisé » le 2026-12-25, **QA indépendante PASS (8/8)**. Exécution le
+2026-12-24 (13:23:34Z → 13:31:19Z) sur `6eea562` : 314 captures (106
+prioritaires versionnées, 17,86 Mio ; 208 de menu hors dépôt) ;
+`MANIFESTE.csv`, `COMPARAISON.csv` (320 lignes), 66 images de différence
+versionnées (11,39 Mio ; 108 hors dépôt). Prioritaires : 40 identiques / 59
+mineures / 7 importantes / 4 non comparées ; menu : 100 / 78 / 30 / 2
+disparues (`interventions.php`, passage à GLPI, voulu). Référence MTT-003
+intacte (106 SHA-256 conformes). Aucune écriture métier (+13 LOGIN). Détail :
+`MATRICE_NON_REGRESSION.md` (section « Rejeu du 2026-12-24 (MTT-006) »),
+`BACKLOG.md`.
+
+Tâche précédente : étape 0 de DEC-019 (remise à niveau de l'environnement
+local, 2026-12-24) — voir « Situation au 2026-12-25 » et MTT-001.
+
+Tâche antérieure : conservation de l'outil de capture (2026-12-14, DEC-017) : `capture.js`,
 `analyse.js` et `README.md` conservés sous `docs/mobile-tablette/outils/` ;
 chemins propres au poste retirés, garde 0 (`BASE_URL` limité à
 `localhost`/`127.0.0.1`, sorties non versionnées hors dépôt) et option
@@ -47,6 +162,30 @@ d'une section de renvoi à la fin de `CLAUDE.md`.
 
 ## Prochaine tâche
 
+Mise à jour du 2026-12-25 (suite) : poursuivre **MTT-008** (fin de
+l'installation du SDK Flutter, squelette du dépôt `emuci-mobile`,
+architecture de l'application) et **MTT-009** (spécification UX des écrans
+V1), puis MTT-010 (thème) et MTT-011 (couche d'accès sur données simulées,
+authentification simulée), en visant l'échéance du **2027-01-04**. En
+parallèle : verdict de la QA de `compare.js` (DEC-021) ; commit local
+autorisé (DEC-020) ; outillage Android du poste (RSK-016). MTT-002 passe en
+P3. Le texte ci-dessous est conservé pour l'historique.
+
+Mise à jour du 2026-12-25 : étapes 0 et 1 réalisées. Prochaine tâche :
+**MTT-002 allégé** (étape 2 : écrans terrain, qualification du repli web, sur
+le code `6eea562`, en comparant le desktop à la référence MTT-006), puis
+**MTT-007** (étape 3 : cadrage de l'application native). Décisions à
+demander au chef de projet : commit de `rapports/MTT-006_2026-12-24/`
+(environ 29 Mio) et de la documentation ; conservation de `compare.js`
+(MTT-005) ; transmission éventuelle de WEB-008 à WEB-010.
+
+Mise à jour du 2026-12-24 (DEC-019) : terminer l'**étape 0** (reconstruction
+Docker, 5 nouvelles migrations sur la base locale uniquement, contrôle des
+comptes de test ; documentation remise à niveau ce jour), puis **MTT-006**
+(rejeu de la matrice sur `6c580ef`), puis **MTT-002 allégé**, puis
+**MTT-007** (cadrage de l'application native). Voir `BACKLOG.md` et
+`HANDOFF.md`. Le texte ci-dessous est conservé pour l'historique.
+
 Mise à jour du 2026-12-14 (après conservation de l'outil de capture, DEC-017) :
 **MTT-002** — mesures à l'écran par rôle en viewport mobile et tablette, à
 partir de `docs/mobile-tablette/outils/capture.js` (mode d'emploi :
@@ -72,13 +211,36 @@ menée le 2026-12-14.
 | ID | Sujet | Statut |
 |---|---|---|
 | DEC-010 | Pondérations de la matrice de décision d'architecture | Proposée (différée en phase 3, après mesures de la phase 1 — 2026-12-14) |
-| DEC-011 | Technologie mobile | En attente (phase 3) |
 | DEC-012 | Orientation SGI | En attente (phase 3) |
 | DEC-013 | Moteur de base cible | En attente (phase 3) |
+
+DEC-011 (technologie mobile) n'est plus en attente : **Validée le
+2026-12-25 — Flutter** (elle figurait ici « En attente » depuis le
+2026-12-14). Décisions validées le 2026-12-25 : DEC-020 (stockage MTT-006,
+commit local autorisé), DEC-021 (`compare.js` dans `outils/`), DEC-022
+(avancer sans confirmation écrite, échéance 2027-01-04), DEC-023 (périmètre
+V1), DEC-024 (notre chantier, Android d'abord), DEC-025 (dépôt séparé
+`emuci-mobile`), DEC-026 (écrans d'abord sur données simulées) ; DEC-019
+complétée (étape 3 et MTT-002 allégé confirmés).
+
+Décisions validées le 2026-12-24 : DEC-018 (ne rien pousser, fork laissé à
+`983a96b`), DEC-019 (plan « Mesurer l'existant », étapes 0 à 3 lancées).
 
 Détail : `DECISIONS.md`.
 
 ## Questions ouvertes
+
+Mise à jour du 2026-12-25 : Q-009 → Partiellement répondue (Flutter, notre
+chantier, Android d'abord, V1 élargie ; restent hors ligne, distribution,
+confirmation du périmètre par le donneur d'ordre) ; Q-010 (rôle de GayeGuy
+dans l'extraction et l'API) et Q-011 (budget) créées ; Q-001, Q-005, Q-006
+complétées.
+
+Mise à jour du 2026-12-24 : Q-009 créée (application native : technologie,
+plateformes Android / iOS, hors ligne, distribution, alignement avec le cahier
+des charges §11) ; Q-003 enrichie (coordination nécessaire avec GayeGuy vu son
+adaptation téléphone) ; Q-001 et Q-006 complétées (impact sur l'application
+native).
 
 Sept questions ouvertes (Q-001, Q-002, Q-004 à Q-008) et une partiellement
 répondue (Q-003 : le collaborateur web est GayeGuy ; circuit de PR et report
@@ -97,6 +259,42 @@ de GayeGuy), suffisante pour l'interface. Détail : `QUESTIONS_OUVERTES.md`.
 - RSK-010 matrice de non-régression non rejouable (script de capture
   éphémère) : **Maîtrisé le 2026-12-14** — script conservé dans
   `outils/` (DEC-017, QA PASS 6/6) ; écarts LOW résiduels : MTT-005.
+- RSK-011 double travail et conflits avec l'adaptation téléphone de GayeGuy
+  (créé le 2026-12-24).
+- RSK-012 référence desktop MTT-003 obsolète par rapport au code actuel
+  (créé le 2026-12-24 ; atténuation : MTT-006). **Atténué le 2026-12-25**
+  (MTT-006 réalisé, QA PASS) ; statut du registre maintenu à Actif, risque
+  résiduel dans `RISQUES.md`.
+- RSK-013 périmètre majeur : API côté ERP + application native (créé le
+  2026-12-24) ; complété le 2026-12-25 (risques R1 à R10 de la note de
+  cadrage).
+- **RSK-014 application native sans confirmation écrite du donneur d'ordre —
+  accepté par le chef de projet, à garder visible** (créé le 2026-12-25).
+- RSK-015 échéance V1 au 2027-01-04 sans API : V1 = démonstration sur données
+  simulées tant que l'API n'existe pas (créé le 2026-12-25).
+- RSK-016 chaîne de construction Android absente du poste : APK non
+  productible en l'état (créé le 2026-12-25).
+
+## Nouveaux sujets web desktop et transverses (2026-12-25, MTT-006)
+
+- WEB-008 tuiles KPI d'`equipements.php` à 1280 px (régression amont, commit
+  `72bc228`) — Identifié, non transmis.
+- WEB-009 `commandes.php` : 5 px de défilement vertical — À qualifier.
+- WEB-010 `magasinier_entrepot` : 6 commandes visibles au lieu d'aucune —
+  À qualifier ; règle métier, toute action exige l'accord du chef de projet.
+- WEB-005 et WEB-006 toujours présentes au 2026-12-24.
+- TRV-011 complété : `templates/footer.php` (composant partagé) ajoute en
+  desktop des marqueurs aux tableaux et un `MutationObserver` — LOW.
+
+Aucune fiche transmise.
+
+## Nouveaux sujets transverses (2026-12-24)
+
+- TRV-015 API pour l'application native (backend commun, authentification,
+  sécurité) — Identifié, priorité non fixée ; accord requis avant toute
+  intervention.
+- TRV-011 complété : `header.php` et `groupes_config.php` modifiés en amont
+  les 21-23/12.
 
 ## Nouveaux sujets transverses (2026-12-14)
 
@@ -149,6 +347,8 @@ Détail : `RISQUES.md`.
   de test et accueil en HTTP 200 pour chacun.
 - Matrice de non-régression desktop établie le 2026-12-14 (MTT-003, QA PASS) :
   référence à rejouer après chaque lot (`MATRICE_NON_REGRESSION.md`).
+- Matrice rejouée le 2026-12-24 sur `6eea562` (MTT-006, QA PASS 8/8 le
+  2026-12-25) : nouvelle référence desktop courante pour les futurs lots.
 - Aucune mesure mobile ou tablette réalisée à ce jour : les chiffres de
   `audits/AUDIT_MOBILE_2026-12.md` proviennent d'une analyse statique du code
   (MTT-002 à faire).
@@ -167,6 +367,25 @@ les phases 2 et 3, pas la phase 1.
 | Commits locaux de la branche (non poussés) | `8946b40` (outillage), `bb0d83d` (documentation), `6799951` (arbitrages du 14/12 et préparation de la reprise) |
 | Non commité au 2026-12-14 (rien commité ni poussé pour MTT-003) | modifiés : `DECISIONS.md`, `SUIVI_WEB_DESKTOP.md` et les autres fichiers de documentation mis à jour à la clôture de MTT-003 ; non suivis à committer : `MATRICE_NON_REGRESSION.md`, `rapports/MTT-003_2026-12-14/` |
 | Mise à jour du 2026-12-14 (fin de session) | fichiers de la session (documentation, `MATRICE_NON_REGRESSION.md`, `rapports/MTT-003_2026-12-14/`, `outils/`) committés sur `docs/mobile-tablette` : commit local du 2026-12-14, non poussé (DEC-017) ; hash non consigné ici |
-| `upstream/main` (GayeGuy) | `954feea` |
+| `upstream/main` (GayeGuy) | `954feea` (au 2026-12-14) |
 | `main` du fork (`origin`) | `8b992d3` (= `upstream/main` + 1 commit d'outillage) |
 | Ligne MySQL active | `RUTHAXELLE/stockapp`, branche `vps-mysql` |
+
+Références Git au 2026-12-24 (les lignes ci-dessus sont conservées pour
+l'historique ; elles sont périmées depuis le rebase, DEC-018) :
+
+| Élément | Valeur |
+|---|---|
+| Branche de travail | `docs/mobile-tablette` (rebasée le 2026-12-24 à 13:07 UTC sur `upstream/main`, hors session d'orchestration) |
+| HEAD | `6eea562` |
+| Commits locaux de la branche (nouveaux identifiants) | `5575ee3` (système multi-agents, ex-`8b992d3`), `7d241ba` (outillage `scribe`, ex-`8946b40`), `4b55655` (documentation phase 0, ex-`bb0d83d`), `2f96c20` (arbitrages du 14/12, ex-`6799951`), `6eea562` (MTT-003, ex-`983a96b`) |
+| `upstream/main` (GayeGuy) | `6c580ef` (39 commits de plus que `954feea`) |
+| Branche du fork `origin/docs/mobile-tablette` | `983a96b` (poussée le 2026-12-14 avec accord) : divergente de la branche locale |
+| Poussé depuis le 2026-12-14 | rien (DEC-018 : ne rien pousser, pas de force push) |
+| Non suivi à la racine | `Logo EMUCI.png`, origine inconnue (signalé) |
+| Ligne MySQL active | `RUTHAXELLE/stockapp`, branche `vps-mysql` |
+
+Complément du 2026-12-25 : HEAD toujours `6eea562` ; rien commité depuis.
+Modifiés non committés : documentation de `docs/mobile-tablette/`. Non
+suivis : `rapports/MTT-006_2026-12-24/` (environ 29 Mio ; commit en attente de
+décision du chef de projet) et `Logo EMUCI.png`. Rien poussé (DEC-018).

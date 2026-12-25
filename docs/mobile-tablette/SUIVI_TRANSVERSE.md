@@ -30,6 +30,7 @@ Les secrets ne sont jamais recopiés dans ce registre.
 | TRV-012 | Authentification à deux facteurs (Google Authenticator) | Authentification | P2 | À qualifier | 2026-12-14 |
 | TRV-013 | `docker/initdb.sh` : liste de migrations en dur, non à jour (53 chargées, 69 PostgreSQL manquantes) | Environnement local / base de données | P1 | Identifié | 2026-12-14 |
 | TRV-014 | Nombre de tables : cahier des charges (114 / 133) contre base locale (103 / 128) | Documentation / base de données | P3 | À qualifier | 2026-12-14 |
+| TRV-015 | API pour l'application native (backend commun, authentification, sécurité) | API / authentification / sécurité | Non fixée (à arbitrer) | Identifié | 2026-12-24 |
 
 ---
 
@@ -223,6 +224,30 @@ Les secrets ne sont jamais recopiés dans ce registre.
 - **Arbitrages nécessaires** : coordination avec le collaborateur web (Q-003).
 - **Statut de coordination** : non engagé.
 - **Priorité** : P1 — **Statut** : Identifié — **Historique** : 2026-12-14 — Identifié.
+  2026-12-24 — Constat (lecture Git) : `templates/header.php` et
+  `includes/groupes_config.php` ont été modifiés en amont dans
+  `upstream/main` (base `6c580ef`). Les 21 et 23/12, GayeGuy a poussé une
+  adaptation téléphone : `032acf4` « menu en tiroir et pages sans
+  débordement » (`templates/header.php` +46 lignes et 16 pages), `7e64342`
+  « listes en cartes (Commandes, Bobines, Validation du stock, Point
+  journalier) », `96cda5f` « Équipements, PMMA et Articles », `800d23e`
+  « toutes les listes en cartes », `03dcf80` « fenêtres (popups) adaptées »,
+  `e8cb6f0` « Mouvements d'équipements : boutons visibles sur téléphone ». Les
+  zones de conflit sont donc activement retouchées pour le mobile par le
+  collaborateur web ; coordination à mener à l'étape 4 de DEC-019 (Q-003,
+  RSK-011). Statut inchangé.
+  2026-12-25 — Constat du rejeu MTT-006 (QA indépendante PASS 8/8), gravité
+  LOW : les commits « Téléphone » n'ont aucun effet visible en 1280 et
+  1440 px (pas de ☰, pas de cartes) ; le tiroir et les cartes sont sous
+  `@media (max-width:768px)` dans `templates/header.php`, mais quelques règles
+  CSS sont hors media query (neutres). Surtout, `templates/footer.php`
+  (l. 216-275), **composant partagé**, ajoute aussi en desktop une classe et
+  des attributs (`cartes-tel`, `data-carte`, `data-label`, `data-tel`) à tous
+  les tableaux d'au moins 4 colonnes, et installe un `MutationObserver` sur
+  tout le document. Sans effet visible aujourd'hui (aucune règle desktop ne
+  cible ces marqueurs) ; une future régression sur ce point ne serait pas vue
+  par la matrice visuelle (captures seules). Pas de nouvelle fiche ; statut
+  inchangé.
 
 ## TRV-012 — Authentification à deux facteurs
 
@@ -294,3 +319,49 @@ Les secrets ne sont jamais recopiés dans ce registre.
 - **Arbitrages nécessaires** : source du chiffre du cahier des charges (À vérifier).
 - **Statut de coordination** : non engagé.
 - **Priorité** : P3 — **Statut** : À qualifier — **Historique** : 2026-12-14 — À qualifier.
+
+## TRV-015 — API pour l'application native
+
+- **Pourquoi** : le donneur d'ordre oriente le chantier vers une application
+  native (DEC-011, 2026-12-24). Une application native ne peut pas réutiliser
+  les pages PHP ni les actions AJAX par session : elle suppose une API côté
+  ERP, avec authentification par jeton, contrats et versionnage. Ce socle
+  touche le backend commun, l'authentification et la sécurité : ce n'est pas
+  une simple modification mobile, l'accord du chef de projet est requis avant
+  toute intervention.
+- **Modules concernés** : `api/` (endpoints existants, à inventorier en lecture
+  seule par MTT-007) ; `includes/session.php` (authentification) ; logique
+  métier des pages concernées par les parcours terrain. Liste exacte : À
+  établir par le cadrage.
+- **Parcours impactés** : parcours terrain à couvrir par l'application (à
+  définir par MTT-007) ; potentiellement l'ensemble des parcours si la
+  logique métier est extraite (ARCH-001).
+- **Risques de régression** : modification de la logique commune au web ;
+  nouvelle surface d'attaque (jetons, CORS) ; divergence avec la ligne MySQL
+  (TRV-004).
+- **Alternatives étudiées** : À étudier (ARCH-002 API v1 versionnée ; réutilisation
+  éventuelle des endpoints existants de `api/` : à vérifier).
+- **Stratégie de compatibilité** : À étudier.
+- **Stratégie de tests** : À étudier (aucun test automatisé, TRV-006).
+- **Stratégie de déploiement** : À étudier.
+- **Stratégie de retour arrière** : À étudier.
+- **Arbitrages nécessaires** : DEC-011 (technologie), DEC-012 (orientation
+  SGI), Q-009 (hors ligne, plateformes, périmètre), Q-001 (serveur cible),
+  Q-005 (double authentification), coordination avec le collaborateur web
+  (Q-003).
+- **Statut de coordination** : non engagé.
+- **Priorité** : non fixée (à arbitrer) — **Statut** : Identifié —
+  **Historique** : 2026-12-24 — Identifié (orientation « application native »,
+  DEC-011 ; cadrage prévu par MTT-007, étape 3 de DEC-019 ; risque RSK-013).
+  2026-12-25 — Cadrage réalisé (MTT-007, `NOTE_CADRAGE_APP_NATIVE.md`) :
+  aucune API métier existante ; options étudiées (a) `/api/v1` dans le
+  monolithe avec extraction de services (proposée, conditionnelle), (b) BFF
+  séparé, (c) réutilisation des actions AJAX (POC jetable seulement) ;
+  authentification par jetons (accès 15 min, rafraîchissement opaque avec
+  rotation, `Bearer`) ; ébauche d'endpoints ; tables supposées `api_tokens` et
+  `api_idempotence` (schéma : transverse). Décisions du chef de projet :
+  application Flutter (DEC-011) développée d'abord sur données simulées,
+  l'API étant branchée quand elle existera (DEC-026) ; l'API reste à réaliser
+  dans ce sujet, accord requis avant toute intervention. Arbitrages encore
+  nécessaires : option backend, serveur cible (Q-001), rôle de GayeGuy
+  (Q-010). Statut et priorité inchangés : Identifié, non fixée.

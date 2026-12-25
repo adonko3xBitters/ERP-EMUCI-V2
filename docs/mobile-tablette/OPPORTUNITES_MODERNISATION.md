@@ -97,6 +97,14 @@ Aucun gain n'est inscrit sans mesure. Un champ inconnu porte « À étudier ».
 - **Statut** : En cours d'étude
 - **Décision associée** : DEC-011.
 - **Historique** : 2026-12-14 — En cours d'étude.
+  2026-12-24 — Orientation « application native » donnée par le donneur
+  d'ordre (DEC-011) : l'API devient un prérequis de l'application ; sujet
+  transverse ouvert : TRV-015 ; cadrage en lecture seule : MTT-007. Statut
+  inchangé.
+  2026-12-25 — Cadrage MTT-007 produit (`NOTE_CADRAGE_APP_NATIVE.md`, ébauche
+  d'endpoints `/api/v1`) ; client retenu : application Flutter (DEC-011),
+  écrans d'abord sur données simulées conformes au futur contrat (DEC-026).
+  Statut inchangé.
 
 ## ARCH-003 — Outillage de migrations avec table de suivi
 

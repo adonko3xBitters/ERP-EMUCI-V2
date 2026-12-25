@@ -1,6 +1,6 @@
 # Chantier mobile & tablette — ERP EMUCI
 
-Point d'entrée de la documentation permanente du chantier. Dernière mise à jour : 2026-12-14.
+Point d'entrée de la documentation permanente du chantier. Dernière mise à jour : 2026-12-25.
 
 ## Objectif du chantier
 
@@ -46,6 +46,7 @@ Un document n'est créé que lorsque sa phase arrive (DEC-001).
 | `audits/` | Audits de départ (existant général, mobile) | Existant |
 | `MATRICE_NON_REGRESSION.md` | Parcours desktop de référence par rôle | Créé en phase 1 |
 | `rapports/` | Rapports de mesure et captures | Créé en phase 1 |
+| `NOTE_CADRAGE_APP_NATIVE.md` | Note de cadrage de l'application native (MTT-007) | Créé le 2026-12-25 |
 | `CONTEXTE_ET_CADRAGE.md` | Cadrage fonctionnel | Créé en phase 2 |
 | `PARCOURS_UTILISATEURS.md` | Parcours par rôle et par appareil | Créé en phase 2 |
 | `ETUDE_COMPARATIVE.md` | Comparaison des scénarios d'architecture A à F | Créé en phase 3 |
