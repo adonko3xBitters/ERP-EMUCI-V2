@@ -25,6 +25,7 @@ listées dans la fiche.
 | Q-010 | Rôle de GayeGuy dans l'extraction des services et l'API `/api/v1` | Chef de projet / collaborateur web | Ouverte | 2026-12-25 |
 | Q-011 | Budget de l'application native | Chef de projet / donneur d'ordre | Ouverte | 2026-12-25 |
 | Q-012 | Ordre 9h → 13h → 18h imposé dans la saisie du point du jour ? | Chef de projet | Ouverte | 2026-12-26 |
+| Q-013 | API `/api/v1` : décisions de la feuille de route `ROADMAP_API_V1.md` (§ 6) | Chef de projet / mainteneur de l'ERP | Ouverte | 2026-12-26 |
 
 ---
 
@@ -48,6 +49,9 @@ listées dans la fiche.
   2026-12-25 — Reprise par la note de cadrage MTT-007 (serveur cible de l'API :
   Render/PostgreSQL ou VPS MySQL ; ligne de l'API) ; à traiter avec Q-009.
   Toujours ouverte.
+  2026-12-26 — Reprise par la feuille de route `ROADMAP_API_V1.md` (§ 6,
+  point 10 ; Q-013) : environnement de recette de l'API au-delà du Docker
+  local, et qui déploie. Toujours ouverte.
 
 ## Q-002 — Ligne de production et avenir de PostgreSQL
 
@@ -204,6 +208,11 @@ listées dans la fiche.
 - **Statut** : Ouverte
 - **Historique** : 2026-12-25 — créée (question restante de la note de
   cadrage MTT-007).
+  2026-12-26 — Feuille de route `ROADMAP_API_V1.md` rédigée pour être
+  partagée avec le mainteneur de l'ERP (hypothèse de calendrier : relecture
+  de chaque PR par le mainteneur sous 2–3 jours ouvrés) ; décisions
+  techniques à arbitrer avec lui regroupées en Q-013. Non transmise ;
+  toujours ouverte.
 
 ## Q-011 — Budget de l'application native
 
@@ -230,3 +239,45 @@ listées dans la fiche.
   `/api/v1` (TRV-015). Comportement de l'ERP sur ce point : À vérifier.
 - **Statut** : Ouverte
 - **Historique** : 2026-12-26 — créée.
+  2026-12-26 — Complétée par la feuille de route `ROADMAP_API_V1.md` (§ 6,
+  point 7 ; Q-013) : selon l'analyse de l'architect, l'ordre 9h → 13h → 18h
+  et la journée sans production bloquant 9h/13h sont absents de l'ERP.
+  Question complémentaire, côté serveur : règle placée dans la fonction
+  partagée, donc aussi sur le web (change le desktop : accord requis,
+  recommandation de l'architect), ou dans l'API seule (écart web/app
+  accepté) ? Toujours ouverte.
+
+## Q-013 — API `/api/v1` : décisions de la feuille de route (§ 6)
+
+- **Question** : arbitrer les décisions du § 6 de `ROADMAP_API_V1.md`
+  (recommandations de l'architect entre parenthèses ; aucune n'est prise) :
+  1. routage (contrôleur unique `api/v1/index.php`, sans toucher Dockerfile ni
+     serveur web ; alternative : script de routage + règle Nginx) ;
+  2. mode API sans session (constante `API_MODE` avant `session.php` :
+     composant partagé modifié) ;
+  3. extraction des règles métier des pages vers `includes/` (une action à la
+     fois, la page web garde messages et format) ;
+  4. authentification (option B : jeton d'accès 15 min + jeton de
+     rafraîchissement opaque avec rotation ; table `api_tokens` : schéma) ;
+  5. idempotence (table `api_idempotence`, purge 48 h : schéma) ;
+  6. point rejeté : l'ERP bloque les autres points du site tant qu'un point
+     rejeté n'est pas corrigé et validé, l'app le considère « fait »
+     (recommandation de l'architect : garder la règle ERP et aligner l'app).
+     **À réarbitrer** : le chef de projet avait décidé « rejeté = fait » côté
+     app le 26/12/2026 ;
+  7. ordre des créneaux et journée sans production côté serveur : web aussi ou
+     API seule (détail en Q-012) ;
+  8. écarts commandes (`notes_livraison` : oui, colonne existante ;
+     « signaler » une bobine : notification au GSB ; PEC : hors V1 ;
+     MTT-017 à MTT-022) ;
+  9. rôles API V1 (coordinateur de site, magasinier d'entrepôt, livreur,
+     admin pour les tests ; les autres renvoyés vers le web) ;
+  10. environnement de recette au-delà du Docker local et qui déploie (Q-001).
+- **Date** : 2026-12-26
+- **Destinataire pressenti** : chef de projet, mainteneur de l'ERP
+- **Impact sur le chantier** : démarrage du lot L0 (décisions 1 à 5) et du lot
+  L2 (décisions 6 et 7) de la feuille de route ; TRV-015 ; règles métier
+  partagées web/app ; Q-010 (rôle du mainteneur), Q-012, Q-001.
+- **Statut** : Ouverte
+- **Historique** : 2026-12-26 — créée à partir du § 6 de `ROADMAP_API_V1.md`
+  (architect : STATUS READY) ; non transmise.

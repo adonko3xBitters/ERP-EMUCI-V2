@@ -27,6 +27,7 @@ confirmation du chef de projet ; aucun secret ni donnée personnelle.
 | WEB-008 | Équipements | Tuiles KPI de `equipements.php` à 1280 px : libellé « OPÉRATIONNELS » qui franchit la bordure de sa tuile (régression amont, commit `72bc228`) | Régression desktop amont (préexistante pour le chantier) | À définir | Identifié | Non attribué | 2026-12-25 |
 | WEB-009 | Commandes | `commandes.php` : page plus haute que la fenêtre de 5 px (défilement vertical résiduel) | Anomalie possible (à qualifier) | À définir | À qualifier | Non attribué | 2026-12-25 |
 | WEB-010 | Commandes / Règle métier | `magasinier_entrepot` voit désormais 6 commandes (datées de juin) sur `commandes.php` au lieu de « Aucune commande » | Changement de règle de visibilité (à qualifier) | À définir | À qualifier | Non attribué | 2026-12-25 |
+| WEB-011 | Notifications | `notif_mark_read` (`includes/notifications.php:20`) marque lue pour tous les utilisateurs une notification diffusée à tous (`user_id` NULL) | Anomalie (constatée en lecture de code) | À définir | Identifié | Non attribué | 2026-12-26 |
 
 ---
 
@@ -484,3 +485,52 @@ confirmation du chef de projet ; aucun secret ni donnée personnelle.
 - **Référence commit / PR** : aucune (commit en cause non identifié).
 - **Résultat des vérifications** : comparaison des captures (Chromium,
   simulation de viewport) ; cause non vérifiée.
+
+## WEB-011 — Notification diffusée à tous marquée lue pour tous
+
+- **Identifiant** : WEB-011
+- **Titre** : `notif_mark_read` (`includes/notifications.php:20`) marque lue
+  pour tous les utilisateurs une notification diffusée à tous (`user_id` NULL)
+- **Date d'identification** : 2026-12-26 (rédaction de la feuille de route
+  `ROADMAP_API_V1.md`, inventaire des notifications)
+- **Module concerné** : notifications in-app
+- **Écran ou fonctionnalité** : marquage « lu » des notifications
+- **Nature** : anomalie constatée en lecture de code (non reproduite en
+  exécution)
+- **Description du constat** : la requête de `notif_mark_read` est
+  `UPDATE notifications SET lu = 1 WHERE id = ? AND (user_id = ? OR user_id IS
+  NULL)`. L'état « lu » est une colonne de la notification elle-même : une
+  notification diffusée à tous (`user_id` NULL) lue par un utilisateur devient
+  lue pour tous les autres. Même construction constatée dans
+  `notif_mark_all_read` (ligne 23 du même fichier).
+- **Comportement actuel** : d'après le code, un seul utilisateur qui lit une
+  notification diffusée la fait disparaître des non lues de tous
+  (`notif_get_unread` filtre sur `lu = 0`).
+- **Comportement attendu** : À qualifier par le mainteneur de l'ERP (état
+  « lu » propre à chaque utilisateur, probablement).
+- **Étapes de reproduction** : non exécutées (constat en lecture seule).
+- **Fichiers et fonctions concernés** : `includes/notifications.php` :
+  `notif_mark_read` (ligne 20), `notif_mark_all_read` (ligne 23),
+  `notif_get_unread`.
+- **Éléments de preuve** : lecture du fichier sur la branche
+  `docs/mobile-tablette` (dernier commit touchant le fichier : `e180ce1`).
+- **Impact fonctionnel** : notifications diffusées potentiellement non vues
+  par une partie des destinataires.
+- **Impact technique** : une correction propre supposerait probablement un
+  état de lecture par utilisateur (schéma : transverse, accord requis) — À
+  vérifier.
+- **Impact mobile et tablette** : l'endpoint `POST /notifications/{id}/lue`
+  de la feuille de route (lot L1) réutiliserait cette fonction et hériterait
+  du défaut.
+- **Gravité** : à qualifier
+- **Priorité** : À définir
+- **Recommandation** : signaler au mainteneur de l'ERP via le chef de
+  projet ; ne rien modifier dans le chantier.
+- **Dépendances éventuelles** : TRV-015 (API, lot L1).
+- **Responsable pressenti** : Non attribué
+- **Statut** : Identifié (non corrigé, non transmis)
+- **Historique des actions** : 2026-12-26 — Identifié (constat en lecture de
+  code lors de la feuille de route de l'API).
+- **Référence commit / PR** : aucune.
+- **Résultat des vérifications** : lecture du code uniquement ; aucun test
+  d'exécution.

@@ -376,3 +376,7 @@ Les secrets ne sont jamais recopiés dans ce registre.
   Suite envisagée : API sur une branche `feature/mobile-api` tirée de
   `upstream/main`, en coordination avec GayeGuy ; aucune intervention
   engagée. Statut et priorité inchangés : Identifié, non fixée.
+  26/12/2026 : feuille de route `ROADMAP_API_V1.md` rédigée (lots L0–L6,
+  10 décisions à arbitrer, reprises en Q-013), à partager avec le mainteneur
+  de l'ERP — non transmise. Statut et priorité inchangés : Identifié, non
+  fixée.

@@ -37,6 +37,7 @@ fichier avec le statut « Remplacée » et un renvoi vers la nouvelle.
 | DEC-027 | Application : barre du bas du coordinateur réduite à 4 entrées sous 412 dp | Validée (décision d'implémentation, non structurante) | 2026-12-26 | Orchestrateur |
 | DEC-028 | Application : dépendances `image_picker` et `mobile_scanner`, permission Android CAMERA, canal d'ouverture des réglages | Validée (2026-12-26, en attendant l'essai sur téléphone réel ; Proposée auparavant) | 2026-12-26 | Chef de projet |
 | DEC-029 | Mise à jour de la branche du fork `docs/mobile-tablette` par force push `--force-with-lease` : exception explicitement autorisée à « jamais de force push » | Validée | 2026-12-26 | Chef de projet |
+| DEC-030 | Application : déverrouillage par le moyen du téléphone (`local_auth`) | Validée | 2026-12-26 | Chef de projet |
 
 ---
 
@@ -553,3 +554,28 @@ fichier avec le statut « Remplacée » et un renvoi vers la nouvelle.
   date de cette fiche (à compléter après exécution).
 - **Historique** : 2026-12-26 — Validée par le chef de projet (demande de
   mise à jour du fork).
+
+## DEC-030 — Déverrouillage de l'app mobile par le moyen du téléphone (`local_auth`)
+
+- **Contexte** : le chef de projet demande de prévoir le déverrouillage de
+  l'application `emuci-mobile` par empreinte digitale, par code, etc. Sujet
+  d'authentification/sécurité et nouvelle dépendance : accord du chef de
+  projet requis. Arbitrage obtenu par l'outil de questions interactives
+  (DEC-006) le 2026-12-26.
+- **Décision** (chef de projet, 2026-12-26) :
+  - méthode : celle du téléphone (empreinte, visage, code ou schéma de
+    l'appareil) ; aucun code n'est créé ni stocké par l'application ;
+  - verrouillage : à l'ouverture de l'application et après 5 min en
+    arrière-plan ; le brouillon en cours est conservé ;
+  - caractère : proposé après la première connexion, activable dans le
+    Profil, non obligatoire ;
+  - échéance : avant la démonstration (APK v6) ;
+  - dépendance `local_auth` validée.
+- **Alternatives écartées** : les options non retenues de l'outil de
+  questions ne sont pas consignées : À compléter.
+- **Conséquences** : déverrouillage local, sans appel à l'ERP ; protège
+  l'accès à l'application et aux jetons (voir `ROADMAP_API_V1.md`, § 2 et
+  § 7). Implémentation en cours à la date de la fiche ; aucun essai sur
+  appareil réel consigné (RSK-017).
+- **Historique** : 2026-12-26 — Validée par le chef de projet (outil de
+  questions).

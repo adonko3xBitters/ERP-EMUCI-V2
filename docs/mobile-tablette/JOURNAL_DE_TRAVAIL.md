@@ -4,6 +4,50 @@ Entrées datées, de la plus récente à la plus ancienne.
 
 ---
 
+## 2026-12-26 — Feuille de route de l'API, icônes adaptatives, déverrouillage, tablette
+
+### Objectif
+
+Répondre à la demande du chef de projet du jour : « commence par faire une
+roadmap pour l'api partageable a mon collaborateur mais qui sera
+principalement notre feuille de route a nous afin de dynamiser l'app
+mobile » ; poursuivre la préparation de la démonstration.
+
+### Réalisé
+
+- Feuille de route `ROADMAP_API_V1.md` (architect : STATUS READY) : principes,
+  authentification (option B recommandée), inventaire des endpoints, règles
+  transverses, lots L0 à L6 et jalons hypothétiques à partir du 2027-01-05,
+  10 décisions à arbitrer avec le mainteneur de l'ERP (Q-013), changements
+  côté application. Statut : proposition, rien n'est engagé ; non transmise.
+  TRV-015 complété ; Q-001, Q-010 et Q-012 complétées.
+- Constat en lecture de code : WEB-011 (`notif_mark_read` marque lue pour
+  tous une notification diffusée à tous) — non corrigé, non transmis.
+- Déverrouillage de l'application par le moyen du téléphone : DEC-030
+  validée par le chef de projet (outil de questions) ; implémentation en
+  cours (APK v6 visé avant la démonstration).
+- Icônes adaptatives de l'application : monogramme « Ei » tiré du logo, sur
+  fond bleu nuit (le mot complet ne ferait que 11 dp sur l'icône). Vérification
+  sur appareil réel : non consignée.
+
+### Tests
+
+Aucun test consigné pour cette entrée (feuille de route documentaire ;
+déverrouillage en cours).
+
+### Suites
+
+- Tablette : pas d'appareil disponible ; vérification sur émulateur demandée
+  par le chef de projet, à venir.
+- Arbitrer Q-013 avec le chef de projet et le mainteneur de l'ERP ;
+  réarbitrer le point rejeté (« rejeté = fait » décidé côté app le
+  2026-12-26, contre la recommandation de l'architect d'aligner l'app sur
+  l'ERP).
+- Partager `ROADMAP_API_V1.md` avec le mainteneur de l'ERP sur accord du chef
+  de projet.
+
+---
+
 ## 2026-12-26 — Libellé « Système », DEC-028 validée, dépôt distant `emuci-mobile`, mise à jour du fork
 
 ### Objectif
