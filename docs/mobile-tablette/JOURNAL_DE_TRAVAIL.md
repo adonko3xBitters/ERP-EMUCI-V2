@@ -29,16 +29,56 @@ mobile » ; poursuivre la préparation de la démonstration.
 - Icônes adaptatives de l'application : monogramme « Ei » tiré du logo, sur
   fond bleu nuit (le mot complet ne ferait que 11 dp sur l'icône). Vérification
   sur appareil réel : non consignée.
+- Complément (fin de journée) — `emuci-mobile`, branche `main`, commits
+  locaux non poussés après `d836fe5` :
+  - `85b0275` : palette du logo, persona, aides, icône recadrée ;
+  - `8ba80a6` : application vivante (animations utiles, retours d'action,
+    alertes, catalogue de messages au vouvoiement, bip au scan, rappels du
+    coordinateur à 12h45 et 17h45) ;
+  - `d5e426c` : icônes tirées du logo (monogramme « Ei », DEC-036) ;
+  - `d566ec9` : déverrouillage par le moyen du téléphone (DEC-030) — QA FAIL
+    puis 2 cycles de correction, revue sécurité PASS, re-QA PASS ;
+  - `6cdea1f` : session de démonstration conservée au redémarrage, version
+    fixée à la construction (`APP_VERSION`).
+- Complément (2026-12-26, après l'entrée ci-dessus) — push normal (sans
+  force) de `emuci-mobile` `main`, sur demande explicite du chef de projet
+  (« Faisons un push ») : `d836fe5..6cdea1f`, 7 commits (`ce815d7`,
+  `e0a69a9`, `85b0275`, `8ba80a6`, `d5e426c`, `d566ec9`, `6cdea1f`) ; aucun
+  ne mentionne d'outil d'IA. Les commits listés ci-dessus ne sont donc plus
+  locaux seulement (RSK-018). Push de la branche ERP `docs/mobile-tablette`
+  prévu juste après le commit de documentation : résultat non consigné ici.
+- Décisions du chef de projet (outil de questions) : DEC-031 (animations
+  utiles, messages écrits, vouvoiement), DEC-032 (rappels locaux et bip
+  avant la démonstration), DEC-033 (dépendances), DEC-034 (palette du logo,
+  web non concerné), DEC-035 (règles du point du jour, Q-012 répondue) ;
+  icône proposée DEC-036 (à confirmer) ; décision de l'orchestrateur
+  DEC-037 (réglage du verrou conservé à la déconnexion).
+- Livrables hors dépôt : APK v4, v5, v6 debug et APK de test release
+  `EMUCI-test-1.0.0-test.6.apk` (empreintes dans MTT-016). Le chef de projet
+  prévoit de le diffuser au groupe IT pour tests et retours (diffusion non
+  confirmée à la date de l'entrée).
+- Fork ERP : branche `docs/mobile-tablette` poussée (`99c8026`, résultat
+  consigné dans DEC-029) ; `d07e209` local, non poussé.
+- Backlog : MTT-024 à MTT-032 créés ; risques RSK-019 et RSK-020 créés ;
+  RSK-017 atténué.
 
 ### Tests
 
-Aucun test consigné pour cette entrée (feuille de route documentaire ;
-déverrouillage en cours).
+Aucun test consigné pour la feuille de route (documentaire).
+`emuci-mobile` (`6cdea1f`) : 481 tests verts, `flutter analyze` 0.
+Essais sur appareil réel (Samsung S23 Ultra, Android 17, navigation par
+gestes) : APK v6 PASS ; APK de test PASS (détail dans MTT-016). Non
+vérifiés : son du bip, code de bobine valide, aperçu caméra, écran de
+démarrage, icône dans le tiroir, « utiliser le code », aperçu des
+applications récentes. Aucune tablette essayée.
 
 ### Suites
 
+- Recueillir les retours du groupe IT sur l'APK de test.
+- Push des commits `emuci-mobile` et de la documentation : seulement sur
+  accord du chef de projet.
 - Tablette : pas d'appareil disponible ; vérification sur émulateur demandée
-  par le chef de projet, à venir.
+  par le chef de projet, à venir (MTT-024).
 - Arbitrer Q-013 avec le chef de projet et le mainteneur de l'ERP ;
   réarbitrer le point rejeté (« rejeté = fait » décidé côté app le
   2026-12-26, contre la recommandation de l'architect d'aligner l'app sur

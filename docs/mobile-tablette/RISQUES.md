@@ -23,8 +23,10 @@ mesurée). Statuts : Actif, Maîtrisé, Clos. Un identifiant n'est jamais réuti
 | RSK-014 | Développement de l'application native sans confirmation écrite du donneur d'ordre (cahier des charges §11) | À évaluer | À évaluer | Chef de projet | Actif — accepté par le chef de projet (2026-12-25) |
 | RSK-015 | Échéance V1 au 2027-01-04 : sans API côté ERP, V1 réduite à une démonstration sur données simulées | À évaluer | À évaluer | Chef de projet | Actif |
 | RSK-016 | Chaîne de construction Android absente du poste : APK non productible | À évaluer | À évaluer | Chef de projet | Maîtrisé (2026-12-25 : outillage installé, APK de démonstration produits) |
-| RSK-017 | Aucun essai de l'application sur appareil Android réel avant la démonstration du 2027-01-04 | À évaluer | À évaluer | Chef de projet | Actif |
-| RSK-018 | Dépôt `emuci-mobile` sans sauvegarde distante (aucun remote) | À évaluer | À évaluer | Chef de projet | Maîtrisé (2026-12-26 : dépôt distant privé, `main` poussée) |
+| RSK-017 | Aucun essai de l'application sur appareil Android réel avant la démonstration du 2027-01-04 | À évaluer | À évaluer | Chef de projet | Actif — atténué (2026-12-26 : essais PASS sur téléphone réel ; tablette non essayée, points non vérifiés) |
+| RSK-018 | Dépôt `emuci-mobile` sans sauvegarde distante (aucun remote) | À évaluer | À évaluer | Chef de projet | Maîtrisé (2026-12-26 : dépôt distant privé, `main` poussée ; commits postérieurs à `d836fe5` poussés le 2026-12-26, `d836fe5..6cdea1f`) |
+| RSK-019 | Règles décidées côté application absentes de l'ERP (ordre des créneaux, journée sans production, point rejeté = fait) | À évaluer | À évaluer | Chef de projet | Actif |
+| RSK-020 | APK de test signé avec la clé debug publique | À évaluer | À évaluer | Chef de projet | Actif (diffusion limitée au groupe IT) |
 
 ---
 
@@ -295,8 +297,16 @@ mesurée). Statuts : Actif, Maîtrisé, Clos. Un identifiant n'est jamais réuti
   tablette) avant la démonstration et dérouler les parcours des 3 rôles de la
   V1 (coordinateur de site, magasinier, livreur) ;
   consigner le résultat en distinguant essai réel et simulation.
-- **Propriétaire** : Chef de projet — **Statut** : Actif
+- **Propriétaire** : Chef de projet — **Statut** : Actif — atténué
+  (2026-12-26)
 - **Historique** : 2026-12-26 — créé (Actif).
+  2026-12-26 — Essais sur appareil réel (téléphone Samsung S23 Ultra,
+  Android 17, navigation par gestes) : APK v6 debug PASS et APK de test
+  release PASS (détail dans MTT-016). Restent non vérifiés : son du bip, scan
+  d'un code de bobine valide, aperçu caméra (noir en capture d'écran), écran
+  de démarrage, icône dans le tiroir, « utiliser le code » du verrou, aperçu
+  des applications récentes ; aucune tablette essayée (MTT-024). Statut :
+  Actif — atténué.
 
 ## RSK-018 — Dépôt `emuci-mobile` sans sauvegarde distante
 
@@ -320,3 +330,43 @@ mesurée). Statuts : Actif, Maîtrisé, Clos. Un identifiant n'est jamais réuti
   du poste subsiste dans l'historique Git du README (4 lignes d'un ancien
   commit) ; accepté car dépôt privé, réécriture d'historique non faite
   (opération destructive).
+  2026-12-26 — Les commits `85b0275`, `8ba80a6`, `d5e426c`, `d566ec9` et
+  `6cdea1f` de `main` sont locaux, non poussés (push sur accord du chef de
+  projet). Statut inchangé.
+  2026-12-26 — Push normal (sans force) de `main` vers le dépôt distant
+  privé, sur demande explicite du chef de projet : `d836fe5..6cdea1f`,
+  7 commits (`ce815d7`, `e0a69a9`, `85b0275`, `8ba80a6`, `d5e426c`,
+  `d566ec9`, `6cdea1f`) ; aucun message de commit ne mentionne d'outil d'IA
+  (DEC-007). Plus aucun commit de `main` en attente de push. Statut
+  inchangé (Maîtrisé).
+
+## RSK-019 — Règles décidées côté application absentes de l'ERP
+
+- **Description** : le 2026-12-26, le chef de projet a tranché Q-012 pour
+  l'application (DEC-035) : ordre 9h → 13h → 18h imposé, journée sans
+  production qui bloque ensuite 9h/13h, point rejeté considéré comme fait.
+  Ces règles n'existent pas dans l'ERP web ; tant qu'elles ne sont portées
+  que par l'application, le web et l'application divergent, et un client de
+  l'API pourrait les contourner.
+- **Probabilité** : À évaluer — **Impact** : À évaluer (non estimés à la
+  création)
+- **Mesure** : faire porter ces règles par l'API `/api/v1` (TRV-015) et les
+  arbitrer avec le mainteneur de l'ERP (Q-013), en particulier « rejeté =
+  fait ».
+- **Propriétaire** : Chef de projet — **Statut** : Actif
+- **Historique** : 2026-12-26 — créé (Actif).
+
+## RSK-020 — APK de test signé avec la clé debug publique
+
+- **Description** : l'APK de test release `EMUCI-test-1.0.0-test.6.apk`
+  (2026-12-26) est signé avec la clé debug, dont la partie privée n'est pas
+  secrète : elle n'authentifie pas l'éditeur de l'APK. Données simulées
+  seulement.
+- **Probabilité** : À évaluer — **Impact** : À évaluer (non estimés à la
+  création)
+- **Mesure** : diffusion limitée au groupe IT, usage interne de test
+  uniquement ; clé de signature de publication à décider avant toute
+  diffusion élargie (MTT-025).
+- **Propriétaire** : Chef de projet — **Statut** : Actif (diffusion
+  limitée au groupe IT)
+- **Historique** : 2026-12-26 — créé (Actif).

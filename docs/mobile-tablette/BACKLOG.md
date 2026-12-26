@@ -27,7 +27,7 @@ sans contrôle par un tiers).
 | MTT-013 | Écrans du livreur et du magasinier (préparation, expédition, livraison) | App V1 | À fixer | MTT-009, MTT-010, MTT-011 | Réalisé (QA PASS, simulation ; appareil réel non essayé) |
 | MTT-014 | Scan (bobines, préparation, livraison) | App V1 | À fixer | MTT-013 | À tester (implémenté ; essai sur appareil réel requis) |
 | MTT-015 | Hors ligne niveau 1 et brouillon local | App V1 | À fixer | MTT-011, MTT-012 ; Q-009 | En cours (brouillon local du point du jour réalisé) |
-| MTT-016 | Production de l'APK Android | App V1 | À fixer | MTT-008 ; RSK-016 | À tester (APK v1, v2 et v3 produits ; aucune installation sur appareil réel) |
+| MTT-016 | Production de l'APK Android | App V1 | À fixer | MTT-008 ; RSK-016 | À tester (APK v1 à v6 et APK de test produits ; essais sur téléphone réel PASS v6 et APK de test le 2026-12-26 ; points non vérifiés, tablette non essayée) |
 | MTT-017 | Écart app/ERP — enlèvement : autorisation N+1, photos des bons de sortie, contrôle du scan côté serveur | App V1 / API | À fixer | TRV-015 | À faire |
 | MTT-018 | Écart app/ERP — observations de livraison non enregistrées par l'action `livrer` de l'ERP | App V1 / API | À fixer | TRV-015 | À faire |
 | MTT-019 | Écart app/ERP — « Signaler » une bobine non attendue : local seulement | App V1 / API | À fixer | TRV-015 | À faire |
@@ -35,6 +35,15 @@ sans contrôle par un tiers).
 | MTT-021 | Écart app/ERP — endommagements simplifiés dans le point du jour | App V1 / API | À fixer | TRV-015 | À faire |
 | MTT-022 | Écart app/ERP — prise en charge (PEC) non traitée | App V1 / API | À fixer | TRV-015 ; DEC-023 (périmètre) | À faire |
 | MTT-023 | Branchement de l'application sur `/api/v1` (`HttpRepository` non implémenté) | App V1 / API | À fixer | TRV-015, MTT-011 | À faire |
+| MTT-024 | Vérification tablette sur émulateur Android | App V1 | À fixer | MTT-016 ; licence éventuelle à accepter par le chef de projet | À faire |
+| MTT-025 | Clé de signature de publication de l'APK | App V1 | À fixer | MTT-016 ; RSK-020 ; décision du chef de projet | À faire |
+| MTT-026 | Son, vibration et bip au scan à vérifier à l'oreille sur appareil réel | App V1 | À fixer | MTT-014 ; DEC-032 | À faire |
+| MTT-027 | « 0,1 » affiché « 0, 1 » (police) | App V1 | À fixer (sévérité basse) | MTT-010 | À faire |
+| MTT-028 | Icône du magasinier dupliquée | App V1 | À fixer (sévérité basse) | MTT-013 | À faire |
+| MTT-029 | Écran opaque du verrou visible sur le volet de notifications et en écran partagé | App V1 | À fixer (sévérité basse) | DEC-030 | À faire |
+| MTT-030 | Observateur de navigation absent des branches du shell | App V1 | À fixer (sévérité basse, futur) | MTT-008 | À faire |
+| MTT-031 | Message M20 « le superviseur la confirmera » à revérifier avec l'API réelle | App V1 / API | À fixer | DEC-031 ; MTT-023 | À faire |
+| MTT-032 | Écart mock/ERP (H8) : déduction du stock à la soumission (mock) au lieu de la validation (ERP) | App V1 / API | À fixer (sévérité basse) | MTT-011 ; MTT-023 | À faire |
 
 Références transverses utiles à la phase 1 : TRV-011 (zones de conflit),
 TRV-006 (aucun test automatisé), TRV-013 (`docker/initdb.sh` non à jour),
@@ -101,6 +110,16 @@ non incluse dans l'APK v3 ; empreinte de l'APK v3 consignée (MTT-016, statut
 À tester inchangé) ; DEC-028 → Validée ; dépôt `emuci-mobile` poussé vers un
 dépôt distant privé (RSK-018 → Maîtrisé). Question de règle métier sur
 l'ordre des créneaux du point du jour : Q-012.
+
+Mise à jour du 2026-12-26 (suite 2) — `emuci-mobile`, commits locaux non
+poussés après `d836fe5` : `85b0275`, `8ba80a6`, `d5e426c`, `d566ec9`,
+`6cdea1f` ; 481 tests verts, `flutter analyze` 0. Décisions DEC-031 à
+DEC-037 ; Q-012 répondue (DEC-035). Essais sur téléphone réel PASS (APK v6
+et APK de test, MTT-016). Nouvelles tâches : MTT-024 à MTT-032.
+Complément du 2026-12-26 : ces commits ont ensuite été poussés (push normal,
+sans force, sur demande explicite du chef de projet) : `d836fe5..6cdea1f`,
+7 commits (`ce815d7`, `e0a69a9` et les 5 ci-dessus) ; aucun ne mentionne
+d'outil d'IA (RSK-018).
 
 ---
 
@@ -755,6 +774,29 @@ l'ordre des créneaux du point du jour : Q-012.
   2026-12-26 — À tester (APK v1 et v2 produits ; v3 à compléter).
   2026-12-26 — Empreinte de l'APK v3 consignée (remplace « à compléter ») ;
   statut inchangé (À tester, aucun essai sur appareil réel).
+  2026-12-26 — Nouveaux livrables (dossier `livrables/` hors dépôt) :
+  - v4 debug — SHA-256 `6b7dab63…1704871` ;
+  - v5 debug (`8ba80a6`) — SHA-256
+    `a9d6bbc3663115b0c9b47f4ce3d2fa1c122af244c30323623d41f22150233d61` ;
+  - v6 debug (`d566ec9`) — SHA-256
+    `5982af27e0a4c058f1d3d3e0e38ee4d84f8a9a56e61a38affd811f0f8cd21346` ;
+  - APK de test release `EMUCI-test-1.0.0-test.6.apk` (`6cdea1f`,
+    versionCode 6, 73,7 Mo, R8, données simulées, signé avec la clé debug —
+    usage interne au groupe IT uniquement, RSK-020 ; clé de publication :
+    MTT-025) — SHA-256
+    `7c6974cf9abef825dc336292c8f0d24f0467896606ad7346d06f931ab9b9e91e`.
+  Essais sur appareil réel (Samsung S23 Ultra, Android 17, navigation par
+  gestes) : v6 PASS (connexion, notifications puis proposition du verrou non
+  superposées, accueil, aides, Profil, brouillon, empreinte : activation,
+  verrou après plus de 5 min, annulation sans révéler le contenu,
+  déverrouillage) ; APK de test PASS (version affichée, rappels programmés
+  12h45/17h45 sous R8, session conservée et verrou à l'ouverture, saisie,
+  scanner ouvert et code inconnu refusé, appareil photo du livreur, 0 crash).
+  Non vérifiés : son du bip, code de bobine valide, aperçu caméra (noir en
+  capture), écran de démarrage, icône dans le tiroir, « utiliser le code »,
+  aperçu des applications récentes ; tablette (MTT-024). Statut : À tester
+  (inchangé, points non vérifiés). Diffusion de l'APK de test au groupe IT
+  par le chef de projet : prévue, non confirmée au 2026-12-26.
 
 ## MTT-017 — Écart app/ERP : enlèvement (autorisation N+1, photos des bons de sortie, scan)
 
@@ -881,4 +923,156 @@ l'ordre des créneaux du point du jour : Q-012.
 - **Statut** : À faire
 - **Tests** : À compléter.
 - **Références** : TRV-015, MTT-011, RSK-015, Q-010.
+- **Historique** : 2026-12-26 — créé (À faire).
+
+## MTT-024 — Vérification tablette sur émulateur Android
+
+- **Objectif** : vérifier l'application sur un format tablette.
+- **Contexte** : aucune tablette physique disponible ; vérification sur
+  émulateur demandée par le chef de projet le 2026-12-26. Émulateur et image
+  système non installés au 2026-12-26.
+- **Périmètre** : installation de l'émulateur et d'une image système
+  tablette ; parcours des 3 rôles de la V1. Mémoire du poste à surveiller ;
+  toute licence est à accepter par le chef de projet.
+- **Priorité** : À fixer
+- **Dépendances** : MTT-016.
+- **Critères d'acceptation** : À compléter.
+- **Risques** : RSK-017 ; essai sur émulateur à distinguer d'un essai sur
+  tablette réelle.
+- **Complexité indicative** : À compléter.
+- **Statut** : À faire
+- **Tests** : À compléter.
+- **Références** : DEC-024, RSK-017, TAB-001.
+- **Historique** : 2026-12-26 — créé (À faire).
+
+## MTT-025 — Clé de signature de publication de l'APK
+
+- **Objectif** : signer les APK diffusés avec une clé de publication propre.
+- **Contexte** : l'APK de test du 2026-12-26 est signé avec la clé debug
+  (RSK-020) ; la clé de publication est une décision future du chef de
+  projet.
+- **Périmètre** : À compléter (création, conservation hors dépôt, sans
+  secret dans la documentation).
+- **Priorité** : À fixer
+- **Dépendances** : MTT-016 ; décision du chef de projet.
+- **Critères d'acceptation** : À compléter.
+- **Risques** : RSK-020.
+- **Complexité indicative** : À compléter.
+- **Statut** : À faire
+- **Tests** : À compléter.
+- **Références** : MTT-016, RSK-020.
+- **Historique** : 2026-12-26 — créé (À faire).
+
+## MTT-026 — Son, vibration et bip au scan à vérifier sur appareil réel
+
+- **Objectif** : confirmer à l'oreille le bip au scan, le son et les
+  vibrations.
+- **Contexte** : bip au scan implémenté (`8ba80a6`, DEC-032) ; non vérifié
+  lors des essais réels du 2026-12-26.
+- **Périmètre** : essai sur appareil réel avec un code de bobine valide.
+- **Priorité** : À fixer
+- **Dépendances** : MTT-014 ; DEC-032.
+- **Critères d'acceptation** : À compléter.
+- **Risques** : RSK-017.
+- **Complexité indicative** : À compléter.
+- **Statut** : À faire
+- **Tests** : À compléter.
+- **Références** : MTT-014, DEC-032, DEC-033.
+- **Historique** : 2026-12-26 — créé (À faire).
+
+## MTT-027 — « 0,1 » affiché « 0, 1 »
+
+- **Objectif** : afficher les décimales sans espace parasite.
+- **Contexte** : constat du 2026-12-26 : « 0,1 » apparaît comme « 0, 1 »
+  (cause supposée : police). Sévérité basse.
+- **Périmètre** : À compléter.
+- **Priorité** : À fixer (sévérité basse)
+- **Dépendances** : MTT-010.
+- **Critères d'acceptation** : À compléter.
+- **Risques** : À compléter.
+- **Complexité indicative** : À compléter.
+- **Statut** : À faire
+- **Tests** : À compléter.
+- **Références** : MTT-010.
+- **Historique** : 2026-12-26 — créé (À faire).
+
+## MTT-028 — Icône du magasinier dupliquée
+
+- **Objectif** : supprimer la duplication de l'icône du magasinier.
+- **Contexte** : constat du 2026-12-26 ; détail non fourni. Sévérité basse.
+- **Périmètre** : À compléter.
+- **Priorité** : À fixer (sévérité basse)
+- **Dépendances** : MTT-013.
+- **Critères d'acceptation** : À compléter.
+- **Risques** : À compléter.
+- **Complexité indicative** : À compléter.
+- **Statut** : À faire
+- **Tests** : À compléter.
+- **Références** : MTT-013.
+- **Historique** : 2026-12-26 — créé (À faire).
+
+## MTT-029 — Écran opaque du verrou visible sur le volet de notifications et en écran partagé
+
+- **Objectif** : limiter l'écran opaque au seul aperçu des applications
+  récentes.
+- **Contexte** : effet de bord du correctif de DEC-030 (`d566ec9`) relevé le
+  2026-12-26. Sévérité basse.
+- **Périmètre** : À compléter.
+- **Priorité** : À fixer (sévérité basse)
+- **Dépendances** : DEC-030.
+- **Critères d'acceptation** : À compléter.
+- **Risques** : À compléter.
+- **Complexité indicative** : À compléter.
+- **Statut** : À faire
+- **Tests** : À compléter.
+- **Références** : DEC-030.
+- **Historique** : 2026-12-26 — créé (À faire).
+
+## MTT-030 — Observateur de navigation absent des branches du shell
+
+- **Objectif** : ajouter l'observateur de navigation aux branches du shell.
+- **Contexte** : constat du 2026-12-26 ; sujet futur, sévérité basse.
+- **Périmètre** : À compléter.
+- **Priorité** : À fixer (sévérité basse, futur)
+- **Dépendances** : MTT-008.
+- **Critères d'acceptation** : À compléter.
+- **Risques** : À compléter.
+- **Complexité indicative** : À compléter.
+- **Statut** : À faire
+- **Tests** : À compléter.
+- **Références** : MTT-008.
+- **Historique** : 2026-12-26 — créé (À faire).
+
+## MTT-031 — Message M20 à revérifier avec l'API réelle
+
+- **Objectif** : confirmer que le message M20 « le superviseur la
+  confirmera » correspond au circuit réel de l'ERP.
+- **Contexte** : catalogue de messages (`8ba80a6`, DEC-031) écrit sur
+  données simulées.
+- **Périmètre** : relecture du message au branchement de l'API.
+- **Priorité** : À fixer
+- **Dépendances** : DEC-031 ; MTT-023.
+- **Critères d'acceptation** : À compléter.
+- **Risques** : message trompeur pour l'utilisateur si le circuit diffère.
+- **Complexité indicative** : À compléter.
+- **Statut** : À faire
+- **Tests** : À compléter.
+- **Références** : DEC-031, MTT-023, TRV-015.
+- **Historique** : 2026-12-26 — créé (À faire).
+
+## MTT-032 — Écart mock/ERP (H8) : moment de la déduction du stock
+
+- **Objectif** : aligner les données simulées sur l'ERP.
+- **Contexte** : constat du 2026-12-26 (H8) : le mock déduit le stock à la
+  soumission du point, l'ERP à la validation. Sévérité basse.
+- **Périmètre** : données simulées ; à vérifier au branchement de l'API.
+- **Priorité** : À fixer (sévérité basse)
+- **Dépendances** : MTT-011 ; MTT-023.
+- **Critères d'acceptation** : À compléter.
+- **Risques** : démonstration montrant un comportement de stock différent
+  de l'ERP.
+- **Complexité indicative** : À compléter.
+- **Statut** : À faire
+- **Tests** : À compléter.
+- **Références** : MTT-011, MTT-023, TRV-015.
 - **Historique** : 2026-12-26 — créé (À faire).

@@ -37,7 +37,14 @@ fichier avec le statut « Remplacée » et un renvoi vers la nouvelle.
 | DEC-027 | Application : barre du bas du coordinateur réduite à 4 entrées sous 412 dp | Validée (décision d'implémentation, non structurante) | 2026-12-26 | Orchestrateur |
 | DEC-028 | Application : dépendances `image_picker` et `mobile_scanner`, permission Android CAMERA, canal d'ouverture des réglages | Validée (2026-12-26, en attendant l'essai sur téléphone réel ; Proposée auparavant) | 2026-12-26 | Chef de projet |
 | DEC-029 | Mise à jour de la branche du fork `docs/mobile-tablette` par force push `--force-with-lease` : exception explicitement autorisée à « jamais de force push » | Validée | 2026-12-26 | Chef de projet |
-| DEC-030 | Application : déverrouillage par le moyen du téléphone (`local_auth`) | Validée | 2026-12-26 | Chef de projet |
+| DEC-030 | Application : déverrouillage par le moyen du téléphone (`local_auth`) | Validée (implémentée `d566ec9`, essai réel PASS 2026-12-26) | 2026-12-26 | Chef de projet |
+| DEC-031 | Application : animations riches mais utiles ; messages écrits (pas de synthèse vocale) ; vouvoiement | Validée | 2026-12-26 | Chef de projet |
+| DEC-032 | Application : rappels locaux sur le téléphone et bip au scan avant la démonstration | Validée | 2026-12-26 | Chef de projet |
+| DEC-033 | Application : dépendances `audioplayers`, `flutter_local_notifications`, `timezone` (et version de `local_auth`) | Validée | 2026-12-26 | Chef de projet |
+| DEC-034 | Application : palette du logo (bleu nuit `#131F37`, orange `#EF8506` en accent) ; web non concerné | Validée | 2026-12-26 | Chef de projet |
+| DEC-035 | Application : règles du point du jour (réponse à Q-012) — ordre 9h → 13h → 18h, journée sans production, point rejeté = fait | Validée (à réarbitrer avec l'ERP, Q-013) | 2026-12-26 | Chef de projet |
+| DEC-036 | Application : icône monogramme « Ei » tirée du logo | Proposée (choix de l'agent, à confirmer) | 2026-12-26 | Chef de projet (confirmation attendue) |
+| DEC-037 | Application : réglage du verrou conservé à la déconnexion, remis à faux si le téléphone n'a plus de code | Validée (décision d'implémentation) | 2026-12-26 | Orchestrateur |
 
 ---
 
@@ -552,8 +559,15 @@ fichier avec le statut « Remplacée » et un renvoi vers la nouvelle.
   nom d'un outil, y est publié sous son nouvel identifiant (écart préexistant
   à DEC-007, non réécrit, voir DEC-009). Résultat du push : non consigné à la
   date de cette fiche (à compléter après exécution).
+  Résultat (complété le 2026-12-26) : `git push --force-with-lease` effectué
+  (branche du fork à `99c8026`) ; toutes les anciennes révisions distantes
+  avaient un équivalent local (`git cherry`) : aucun contenu perdu. Un ancien
+  commit antérieur au chantier mentionnant un outil d'IA reste dans
+  l'historique publié (non réécrit). Le commit suivant `d07e209` est local,
+  non poussé.
 - **Historique** : 2026-12-26 — Validée par le chef de projet (demande de
   mise à jour du fork).
+  2026-12-26 — Résultat du push consigné.
 
 ## DEC-030 — Déverrouillage de l'app mobile par le moyen du téléphone (`local_auth`)
 
@@ -579,3 +593,102 @@ fichier avec le statut « Remplacée » et un renvoi vers la nouvelle.
   appareil réel consigné (RSK-017).
 - **Historique** : 2026-12-26 — Validée par le chef de projet (outil de
   questions).
+  2026-12-26 — Implémentée dans `emuci-mobile` (`d566ec9`, `local_auth`
+  3.0.4) : QA FAIL puis 2 cycles de correction (bouton et geste retour
+  prédictif absorbés sous le verrou, réglage conservé à la déconnexion —
+  DEC-037 —, écran opaque dans l'aperçu des applications récentes, horloge
+  reculée, message « Protection toujours active ») ; revue sécurité PASS ;
+  re-QA PASS. Essai sur appareil réel (APK v6) PASS : activation, verrou
+  après plus de 5 min, annulation sans révéler le contenu, déverrouillage.
+  Non vérifiés : « utiliser le code », aperçu des applications récentes.
+
+## DEC-031 — Application : animations utiles, messages écrits, vouvoiement
+
+- **Contexte** : rendre l'application `emuci-mobile` plus vivante avant la
+  démonstration. Arbitrage du chef de projet par l'outil de questions
+  (DEC-006) le 2026-12-26.
+- **Décision** (chef de projet, 2026-12-26) : animations « riches mais
+  utiles » ; l'application « parle » par messages écrits, sans synthèse
+  vocale ; messages au vouvoiement (catalogue de messages).
+- **Alternatives écartées** : synthèse vocale. Autres : À compléter.
+- **Conséquences** : implémenté dans `8ba80a6` (animations utiles, retours
+  d'action, alertes, catalogue de messages). Message M20 « le superviseur la
+  confirmera » à revérifier avec l'API réelle (MTT-031).
+- **Historique** : 2026-12-26 — Validée par le chef de projet (outil de
+  questions).
+
+## DEC-032 — Application : rappels locaux et bip au scan avant la démonstration
+
+- **Contexte** : arbitrage du chef de projet par l'outil de questions le
+  2026-12-26 sur ce qui doit être prêt avant la démonstration.
+- **Décision** (chef de projet, 2026-12-26) : avant la démonstration,
+  rappels locaux programmés sur le téléphone (sans serveur) et bip au scan.
+- **Alternatives écartées** : À compléter.
+- **Conséquences** : implémenté dans `8ba80a6` : rappels du coordinateur à
+  12h45 et 17h45, bip au scan. Rappels programmés constatés sur appareil réel
+  (APK de test, build R8) ; son du bip non vérifié à l'oreille (MTT-026).
+- **Historique** : 2026-12-26 — Validée par le chef de projet (outil de
+  questions).
+
+## DEC-033 — Application : dépendances `audioplayers`, `flutter_local_notifications`, `timezone`
+
+- **Contexte** : DEC-031, DEC-032 et DEC-030 exigent de nouvelles
+  dépendances ; toute dépendance majeure demande l'accord du chef de projet.
+- **Décision** (chef de projet, 2026-12-26) : dépendances validées :
+  `audioplayers` 6.8.1, `flutter_local_notifications` 22.3.3, `timezone`
+  0.11.2, `local_auth` 3.0.4 (principe déjà validé par DEC-030).
+- **Alternatives écartées** : `flutter_local_notifications` 23.x, qui exige
+  `compileSdk` 37 et donc l'acceptation d'une licence.
+- **Conséquences** : À compléter.
+- **Historique** : 2026-12-26 — Validée par le chef de projet (outil de
+  questions).
+
+## DEC-034 — Application : palette du logo ; web non concerné
+
+- **Contexte** : alignement de l'identité visuelle de l'application sur le
+  logo EMUCI (`85b0275`).
+- **Décision** (chef de projet, 2026-12-26) : palette de l'application
+  mobile = bleu du logo (`#131F37`) et orange (`#EF8506`) en accent (badges,
+  pastille « non lu », liseré). Le web n'est pas concerné (« je ne touche pas
+  au web »).
+- **Alternatives écartées** : À compléter.
+- **Conséquences** : aucune modification de l'ERP web.
+- **Historique** : 2026-12-26 — Validée par le chef de projet (outil de
+  questions).
+
+## DEC-035 — Application : règles du point du jour (réponse à Q-012)
+
+- **Contexte** : Q-012 (ordre des créneaux du point du jour) ; l'ERP n'impose
+  pas ces règles (analyse de l'architect, `ROADMAP_API_V1.md`).
+- **Décision** (chef de projet, 2026-12-26) : dans l'application, ordre
+  9h → 13h → 18h imposé ; une journée déclarée sans production bloque ensuite
+  les créneaux 9h et 13h ; un point rejeté est considéré comme fait.
+- **Alternatives écartées** : aligner l'application sur l'ERP (recommandation
+  de l'architect pour le point rejeté).
+- **Conséquences** : règles absentes de l'ERP : l'API devra les porter
+  (TRV-015) ; à réarbitrer avec le mainteneur de l'ERP (Q-013) ; RSK-019.
+- **Historique** : 2026-12-26 — Validée par le chef de projet (outil de
+  questions).
+
+## DEC-036 — Application : icône monogramme « Ei »
+
+- **Contexte** : icônes de l'application tirées du logo (`d5e426c`) ; le mot
+  « EMUCi » complet ne ferait que 11 dp de haut sur l'icône.
+- **Décision** (proposée) : monogramme « Ei » blanc et point orange sur bleu
+  nuit `#131F37` ; icône adaptative, monochrome, web et écran de démarrage.
+  Choix de l'agent, à confirmer par le chef de projet.
+- **Alternatives écartées** : mot « EMUCi » complet (trop petit).
+- **Conséquences** : icône dans le tiroir et écran de démarrage non vérifiés
+  sur appareil réel.
+- **Historique** : 2026-12-26 — consignée (Proposée).
+
+## DEC-037 — Application : réglage du verrou conservé à la déconnexion
+
+- **Contexte** : cycle de correction de DEC-030 (`d566ec9`).
+- **Décision** (orchestrateur, 2026-12-26) : le réglage « déverrouillage par
+  le téléphone » est conservé à la déconnexion ; il est remis à faux si le
+  téléphone n'a plus de code.
+- **Alternatives écartées** : À compléter.
+- **Conséquences** : À compléter.
+- **Historique** : 2026-12-26 — Validée par l'orchestrateur (décision
+  d'implémentation).

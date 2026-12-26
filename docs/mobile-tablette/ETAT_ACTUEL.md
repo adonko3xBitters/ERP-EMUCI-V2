@@ -2,6 +2,46 @@
 
 Dernière mise à jour : 2026-12-26.
 
+## Situation au 2026-12-26 (fin de journée) — application vivante, déverrouillage, essais sur téléphone réel, APK de test
+
+- **`emuci-mobile`, branche `main`** : commits **locaux, non poussés** après
+  `d836fe5` : `85b0275` (palette du logo, persona, aides, icône recadrée),
+  `8ba80a6` (animations utiles, retours d'action, alertes, catalogue de
+  messages au vouvoiement, bip au scan, rappels du coordinateur 12h45 et
+  17h45), `d5e426c` (icônes tirées du logo, monogramme « Ei »), `d566ec9`
+  (déverrouillage par le moyen du téléphone, DEC-030 : QA FAIL, 2 cycles de
+  correction, revue sécurité PASS, re-QA PASS), `6cdea1f` (session de
+  démonstration conservée au redémarrage, version fixée à la construction).
+  **481 tests verts, `flutter analyze` 0.**
+  **Mise à jour 2026-12-26 : poussés** — push normal (sans force) de `main`
+  sur demande explicite du chef de projet, `d836fe5..6cdea1f` (7 commits :
+  `ce815d7`, `e0a69a9`, `85b0275`, `8ba80a6`, `d5e426c`, `d566ec9`,
+  `6cdea1f`), aucun ne mentionne d'outil d'IA ; `main` à jour avec le dépôt
+  distant privé (RSK-018).
+- **Décisions** : DEC-031 (animations riches mais utiles, messages écrits
+  sans synthèse vocale, vouvoiement), DEC-032 (rappels locaux et bip avant la
+  démonstration), DEC-033 (`audioplayers` 6.8.1,
+  `flutter_local_notifications` 22.3.3 — 23.x écartée, `timezone` 0.11.2,
+  `local_auth` 3.0.4), DEC-034 (palette `#131F37` + accent `#EF8506`, web non
+  concerné), DEC-035 (Q-012 répondue : ordre 9h → 13h → 18h, journée sans
+  production, point rejeté = fait — à réarbitrer avec l'ERP, Q-013, RSK-019),
+  DEC-036 (icône « Ei », **Proposée**, à confirmer par le chef de projet),
+  DEC-037 (réglage du verrou conservé à la déconnexion, orchestrateur).
+- **Premiers essais sur appareil réel** (téléphone Samsung S23 Ultra,
+  Android 17, navigation par gestes) : **APK v6 PASS** et **APK de test
+  PASS** (détail dans MTT-016). Non vérifiés : son du bip, code de bobine
+  valide, aperçu caméra, écran de démarrage, icône dans le tiroir, « utiliser
+  le code », aperçu des applications récentes. RSK-017 → Actif, atténué.
+- **APK de test release** `EMUCI-test-1.0.0-test.6.apk` (`6cdea1f`,
+  versionCode 6, R8, données simulées) **signé avec la clé debug** : usage
+  interne au groupe IT uniquement (RSK-020 ; clé de publication : MTT-025).
+  Diffusion au groupe IT par le chef de projet : prévue, **non confirmée**.
+- **Tablette** : aucune tablette physique ; vérification sur émulateur
+  demandée, non faite (émulateur et image système non installés) : MTT-024.
+- **Fork ERP** : push `--force-with-lease` effectué (`99c8026`, DEC-029,
+  aucun contenu perdu) ; `d07e209` local, non poussé.
+- **Nouveau backlog** : MTT-024 à MTT-032 (dont 5 de sévérité basse).
+
 ## Situation au 2026-12-26 (suite) — correction « Système », DEC-028 validée, dépôt distant, fork
 
 - **Libellé « Système » coupé dans Profil > Thème à 360 dp** (LOW de la QA du

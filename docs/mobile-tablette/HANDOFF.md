@@ -2,6 +2,39 @@
 
 Dernière mise à jour : 2026-12-26.
 
+## À lire d'abord (situation au 2026-12-26, fin de journée)
+
+- **`emuci-mobile` `main` à `6cdea1f`** : 5 commits **locaux, non poussés**
+  après `d836fe5` (`85b0275`, `8ba80a6`, `d5e426c`, `d566ec9`, `6cdea1f`) ;
+  481 tests verts, `flutter analyze` 0. Push seulement sur accord du chef de
+  projet. **Mise à jour 2026-12-26 : poussés** sur demande explicite du chef
+  de projet (push normal, sans force, `d836fe5..6cdea1f`, 7 commits dont
+  `ce815d7` et `e0a69a9` ; aucun ne mentionne d'outil d'IA) ; `main` à jour
+  avec le dépôt distant privé.
+- **Fork ERP** : `docs/mobile-tablette` poussée (`99c8026`, DEC-029) ;
+  `d07e209` et la présente mise à jour documentaire locaux, non poussés.
+  Push normal (sans force) de la branche annoncé par l'orchestrateur à la
+  suite du commit de documentation : résultat non consigné à cette mise à
+  jour.
+- **Essais sur téléphone réel faits** : APK v6 et APK de test PASS
+  (MTT-016) ; points non vérifiés listés dans MTT-016 (son du bip : MTT-026).
+- **APK de test** `EMUCI-test-1.0.0-test.6.apk` signé avec la clé debug :
+  groupe IT uniquement (RSK-020, MTT-025). Diffusion par le chef de projet
+  non confirmée.
+- Décisions du jour : DEC-031 à DEC-035 (chef de projet), DEC-036 (icône,
+  Proposée, à confirmer), DEC-037 (orchestrateur). Q-012 répondue pour
+  l'application ; règles absentes de l'ERP (RSK-019).
+
+### Prochaines étapes
+
+1. Recueillir les retours du groupe IT sur l'APK de test.
+2. Vérification tablette sur émulateur (MTT-024) : installer émulateur et
+   image système ; surveiller la mémoire du poste ; toute licence est à
+   accepter par le chef de projet.
+3. Arbitrages Q-013 avec le mainteneur de l'ERP (dont « rejeté = fait »,
+   DEC-035).
+4. Faire confirmer l'icône « Ei » (DEC-036).
+
 ## À lire d'abord (situation au 2026-12-26, suite)
 
 - **`emuci-mobile` a un dépôt distant privé** :

@@ -24,7 +24,7 @@ listées dans la fiche.
 | Q-009 | Application native : technologie, plateformes, hors ligne et périmètre | Chef de projet / donneur d'ordre | Partiellement répondue (2026-12-25) | 2026-12-24 |
 | Q-010 | Rôle de GayeGuy dans l'extraction des services et l'API `/api/v1` | Chef de projet / collaborateur web | Ouverte | 2026-12-25 |
 | Q-011 | Budget de l'application native | Chef de projet / donneur d'ordre | Ouverte | 2026-12-25 |
-| Q-012 | Ordre 9h → 13h → 18h imposé dans la saisie du point du jour ? | Chef de projet | Ouverte | 2026-12-26 |
+| Q-012 | Ordre 9h → 13h → 18h imposé dans la saisie du point du jour ? | Chef de projet | Répondue (2026-12-26, DEC-035 ; côté serveur : Q-013) | 2026-12-26 |
 | Q-013 | API `/api/v1` : décisions de la feuille de route `ROADMAP_API_V1.md` (§ 6) | Chef de projet / mainteneur de l'ERP | Ouverte | 2026-12-26 |
 
 ---
@@ -237,7 +237,7 @@ listées dans la fiche.
 - **Impact sur le chantier** : écran du point du jour du coordinateur
   (MTT-012) ; règle métier à aligner sur l'ERP et sur le futur contrat
   `/api/v1` (TRV-015). Comportement de l'ERP sur ce point : À vérifier.
-- **Statut** : Ouverte
+- **Statut** : Répondue (2026-12-26, pour l'application ; côté serveur : Q-013)
 - **Historique** : 2026-12-26 — créée.
   2026-12-26 — Complétée par la feuille de route `ROADMAP_API_V1.md` (§ 6,
   point 7 ; Q-013) : selon l'analyse de l'architect, l'ordre 9h → 13h → 18h
@@ -246,6 +246,11 @@ listées dans la fiche.
   partagée, donc aussi sur le web (change le desktop : accord requis,
   recommandation de l'architect), ou dans l'API seule (écart web/app
   accepté) ? Toujours ouverte.
+  2026-12-26 — Répondue pour l'application par le chef de projet (outil de
+  questions) : ordre 9h → 13h → 18h imposé dans l'app ; journée sans
+  production qui bloque ensuite 9h/13h ; point rejeté = fait (DEC-035). Le
+  placement côté serveur reste à arbitrer avec le mainteneur de l'ERP
+  (Q-013, RSK-019). Statut → Répondue.
 
 ## Q-013 — API `/api/v1` : décisions de la feuille de route (§ 6)
 
