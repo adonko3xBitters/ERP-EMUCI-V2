@@ -4,6 +4,111 @@ Entrées datées, de la plus récente à la plus ancienne.
 
 ---
 
+## 2026-12-25/26 — Application `emuci-mobile` : lots 1 à 4b, QA d'ensemble, APK de démonstration
+
+### Objectif
+
+Produire la V1 de démonstration de l'application Flutter (coordinateur de
+site, magasinier, livreur) sur données simulées avant l'échéance du
+2027-01-04 (DEC-022, DEC-023, DEC-026).
+
+### Réalisé (dépôt `emuci-mobile`, branche `main`, local, aucun remote)
+
+- `bc65403` squelette ; `586f421` lot 1 (socle, thème, connexion, accueil par
+  rôle, stock, notifications) — QA PASS ; `39605a9` lot 2 (point du jour :
+  saisie en 6 étapes, brouillon local, valider / soumettre, bloqué, sans
+  production) — QA PASS ; `001bd52` lot 3a (réceptions : fiche signée
+  obligatoire comme dans l'ERP, litige, messages) — QA FAIL puis PASS après
+  1 cycle (puce illisible corrigée dans le thème).
+- Développement parallèle par git worktree : `feature/corrections` `3f1041c`
+  (lot 3b, corrections et réajustements), `feature/magasinier` `7b2a03c`
+  (lot 4a, préparation, scanner partagé `mobile_scanner`, expédition,
+  historique), `feature/livreur` `900b679` (lot 4b, enlèvement avec scan,
+  livraison avec photo du bon signé obligatoire comme dans l'ERP) ; fusions
+  `b124e7f`, `80bf207`, `7435c9d`.
+- `c326d14` écarts post-fusion : motif obligatoire par bobine pour les
+  réajustements (comme dans l'ERP), compteurs corrections + réajustements,
+  contraste d'onglet.
+- QA d'ensemble : FAIL cosmétique → 2 cycles → PASS ; `95f3265` finitions :
+  libellés, pluriels, identifiants insécables, messages hors ligne homogènes,
+  bouton désactivé avec raison partout, glyphes présents dans les polices
+  embarquées (test cmap).
+- Rôles : `coordinateur_site`, magasinier, livreur ; autres rôles → écran
+  « utilisez l'application web ».
+
+### Tests
+
+269 tests verts ; `flutter analyze` 0 issue. Rendus vérifiés en simulation
+de viewport (Chromium headless, build web) et tests de widgets. **Aucun essai
+sur appareil réel** (aucun appareil branché) : caméra, lampe, vibrations,
+`image_picker`, ouverture des réglages non vérifiés (RSK-017).
+
+### Environnement et livrables
+
+- Outillage Android installé sur le poste, licences acceptées par le chef de
+  projet le 2026-12-25 : SDK (platform-tools, platforms 35 et 36,
+  build-tools 36.0.0, NDK 28.2.13676358, cmake 3.22.1), JDK 21 ; environ
+  10 Go (RSK-016 → Maîtrisé).
+- APK de démonstration (debug, données simulées, `livrables/` hors dépôt) :
+  v1 du 2026-12-25 (lots 1 et 2, SHA-256 `3d2b03a5…0694f`) ; v2 du
+  2026-12-26 (4 rôles, SHA-256 `4279afd5…670c1a`) ; v3 en construction sur
+  `95f3265` : à compléter.
+- Dépendances ajoutées : `image_picker ^1.2.4`, `mobile_scanner ^7.5.1` ;
+  permission Android `CAMERA` (non obligatoire) ; `MainActivity.kt` : canal
+  pour ouvrir les réglages (DEC-028).
+
+### Décisions
+
+- DEC-027 (orchestrateur, décision d'implémentation) : sous 412 dp, barre du
+  bas du coordinateur « Accueil · Point · Réceptions · Plus » (5 libellés en
+  14 sp impossibles à 360 dp).
+- DEC-028 (Proposée) : dépendances et permission ci-dessus, ajoutées sous
+  l'accord de principe sur Flutter ; confirmation explicite à obtenir.
+
+### Écarts métier connus (à porter au contrat `/api/v1`, TRV-015)
+
+Enlèvement : autorisation N+1 et photos des bons de sortie non modélisées,
+scan contrôlé côté client seulement (MTT-017) ; observations de livraison non
+enregistrées par l'action `livrer` de l'ERP (MTT-018) ; « Signaler » une
+bobine non attendue local seulement (MTT-019) ; préparation partielle par
+ligne non gérée (MTT-020) ; endommagements simplifiés dans le point du jour
+(MTT-021) ; prise en charge non traitée (MTT-022) ; dépôt HTTP entièrement en
+`UnimplementedError`, API absente (MTT-023).
+
+### Dépôt ERP
+
+Le 2026-12-26 : `git pull --rebase` de `upstream/main` sur
+`docs/mobile-tablette` (3 commits amont « Réglages » OptoPlate / Brique :
+`pages/admin/reglages.php`, `includes/brique*.php`), sans conflit ;
+`upstream/main` = `cae0552` ; nos 6 commits réécrits (dernier `c6585bf`).
+`origin/docs/mobile-tablette` a divergé (5 / 48, constaté par le scribe) : un
+push exigerait un force push → accord explicite requis ; rien poussé. Page
+Réglages à ajouter au prochain rejeu de non-régression desktop.
+
+### Difficultés
+
+Le garde-fou empêche les agents developer de commiter et de fusionner : les
+commits locaux de `emuci-mobile` sont faits par l'orchestrateur.
+
+### Documentation mise à jour
+
+- `BACKLOG.md` : MTT-008, MTT-010 à MTT-013 → Réalisé ; MTT-014, MTT-016 →
+  À tester ; MTT-015 → En cours ; MTT-009 complété (statut inchangé) ;
+  MTT-017 à MTT-023 créés.
+- `DECISIONS.md` : DEC-027 et DEC-028 créées.
+- `RISQUES.md` : RSK-016 → Maîtrisé ; RSK-017 et RSK-018 créés.
+- `SUIVI_TRANSVERSE.md` : TRV-015 complété.
+- `ETAT_ACTUEL.md`, `HANDOFF.md`, ce journal.
+
+### Suites
+
+APK v3 ; essai sur appareil réel ; démonstration du 2027-01-04 ; puis API
+`/api/v1` sur `feature/mobile-api` depuis `upstream/main`, en coordination
+avec GayeGuy. En attente : push du fork après rebase ; remote de
+`emuci-mobile` ; confirmation de DEC-028.
+
+---
+
 ## 2026-12-25 — Arbitrages, cadrage de l'application native (MTT-007), bascule vers Flutter
 
 ### Objectif

@@ -34,6 +34,8 @@ fichier avec le statut « Remplacée » et un renvoi vers la nouvelle.
 | DEC-024 | Application développée par le chantier ; Android d'abord (téléphone et tablette) | Validée | 2026-12-25 | Chef de projet |
 | DEC-025 | Code de l'application dans un dépôt séparé `emuci-mobile` | Validée | 2026-12-25 | Chef de projet |
 | DEC-026 | Démarche : écrans d'abord sur données simulées, derrière une couche d'accès conforme au futur `/api/v1` | Validée | 2026-12-25 | Chef de projet |
+| DEC-027 | Application : barre du bas du coordinateur réduite à 4 entrées sous 412 dp | Validée (décision d'implémentation, non structurante) | 2026-12-26 | Orchestrateur |
+| DEC-028 | Application : dépendances `image_picker` et `mobile_scanner`, permission Android CAMERA, canal d'ouverture des réglages | Proposée (ajoutées sous l'accord de principe sur Flutter ; confirmation explicite non consignée) | 2026-12-26 | Chef de projet |
 
 ---
 
@@ -472,3 +474,40 @@ fichier avec le statut « Remplacée » et un renvoi vers la nouvelle.
   démonstration sur données simulées (RSK-015) ; la couche d'accès doit suivre
   le contrat pour limiter le coût du branchement (MTT-011).
 - **Historique** : 2026-12-25 — Validée par le chef de projet.
+
+## DEC-027 — Barre du bas du coordinateur réduite à 4 entrées sous 412 dp
+
+- **Contexte** : dans l'application `emuci-mobile`, la barre de navigation du
+  bas du coordinateur de site compte 5 entrées ; 5 libellés en 14 sp ne
+  tiennent pas sur un écran de 360 dp de large.
+- **Décision** : en dessous de 412 dp de large, la barre du bas du
+  coordinateur affiche « Accueil · Point · Réceptions · Plus » ; les autres
+  écrans sont accessibles par « Plus ». Décision d'implémentation prise par
+  l'orchestrateur, sans incidence structurante (ni règle métier, ni
+  habilitation, ni ERP).
+- **Alternatives écartées** : À compléter (non précisées dans le compte rendu
+  reçu).
+- **Conséquences** : navigation différente selon la largeur de l'écran ;
+  rendu vérifié en simulation de viewport seulement (aucun appareil réel,
+  RSK-017).
+- **Historique** : 2026-12-26 — Validée par l'orchestrateur (décision
+  d'implémentation).
+
+## DEC-028 — Dépendances `image_picker` et `mobile_scanner` de l'application
+
+- **Contexte** : les lots 4a (scan de préparation) et 4b (enlèvement avec scan,
+  photo du bon de livraison signé, obligatoire comme dans l'ERP) de
+  l'application `emuci-mobile` exigent l'appareil photo. Les règles du chantier
+  soumettent toute dépendance majeure à l'accord du chef de projet ; le chef de
+  projet a donné un accord de principe sur Flutter (DEC-011).
+- **Décision** : dépendances ajoutées le 2026-12-25/26 : `image_picker ^1.2.4`
+  et `mobile_scanner ^7.5.1` (scanner partagé) ; permission Android `CAMERA`
+  déclarée non obligatoire ; `MainActivity.kt` : canal pour ouvrir les
+  réglages de l'appareil. Statut « Proposée » : ajout fait sous l'accord de
+  principe sur Flutter, aucune confirmation explicite propre à ces dépendances
+  n'est consignée.
+- **Alternatives écartées** : À compléter.
+- **Conséquences** : caméra, lampe, vibrations, `image_picker` et ouverture des
+  réglages non vérifiés sur appareil réel (RSK-017) ; à confirmer par le chef
+  de projet.
+- **Historique** : 2026-12-26 — consignée (Proposée).

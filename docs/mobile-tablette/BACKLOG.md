@@ -19,15 +19,22 @@ sans contrôle par un tiers).
 | MTT-005 | Écarts mineurs de l'outil de capture (`outils/`) | 1 | P3 | — | À faire |
 | MTT-006 | Rejeu de la matrice MTT-003 sur `upstream/main` `6c580ef` (nouvelle référence desktop) | 1 | P1 | MTT-001 (remise à niveau, étape 0) | Réalisé (QA PASS 2026-12-25) |
 | MTT-007 | Cadrage de l'application native (lecture seule) et note de décision | 1 | P1 | — | Réalisé (2026-12-25, note produite) |
-| MTT-008 | Application Flutter : installation du SDK, squelette du dépôt `emuci-mobile`, architecture de l'application | App V1 | À fixer | DEC-011, DEC-025 | En cours |
-| MTT-009 | Spécification UX des écrans V1 (coordinateur, livreur, magasinier) | App V1 | À fixer | MTT-007, DEC-023 | En cours |
-| MTT-010 | Thème et composants de base de l'application | App V1 | À fixer | MTT-008, MTT-009 | À faire |
-| MTT-011 | Couche d'accès aux données conforme au futur `/api/v1`, données simulées et authentification simulée | App V1 | À fixer | MTT-008 ; TRV-015 (branchement réel) | À faire |
-| MTT-012 | Écrans du coordinateur de site | App V1 | À fixer | MTT-009, MTT-010, MTT-011 | À faire |
-| MTT-013 | Écrans du livreur et du magasinier (préparation, expédition, livraison) | App V1 | À fixer | MTT-009, MTT-010, MTT-011 | À faire |
-| MTT-014 | Scan (bobines, préparation, livraison) | App V1 | À fixer | MTT-013 | À faire |
-| MTT-015 | Hors ligne niveau 1 et brouillon local | App V1 | À fixer | MTT-011, MTT-012 ; Q-009 | À faire |
-| MTT-016 | Production de l'APK Android | App V1 | À fixer | MTT-008 ; RSK-016 | À faire |
+| MTT-008 | Application Flutter : installation du SDK, squelette du dépôt `emuci-mobile`, architecture de l'application | App V1 | À fixer | DEC-011, DEC-025 | Réalisé (2026-12-25/26) |
+| MTT-009 | Spécification UX des écrans V1 (coordinateur, livreur, magasinier) | App V1 | À fixer | MTT-007, DEC-023 | En cours (aucune preuve de clôture consignée) |
+| MTT-010 | Thème et composants de base de l'application | App V1 | À fixer | MTT-008, MTT-009 | Réalisé (QA PASS, lot 1) |
+| MTT-011 | Couche d'accès aux données conforme au futur `/api/v1`, données simulées et authentification simulée | App V1 | À fixer | MTT-008 ; TRV-015 (branchement réel) | Réalisé pour les données simulées (QA PASS, lot 1) ; branchement réel : MTT-023 |
+| MTT-012 | Écrans du coordinateur de site | App V1 | À fixer | MTT-009, MTT-010, MTT-011 | Réalisé (QA PASS, simulation ; appareil réel non essayé) |
+| MTT-013 | Écrans du livreur et du magasinier (préparation, expédition, livraison) | App V1 | À fixer | MTT-009, MTT-010, MTT-011 | Réalisé (QA PASS, simulation ; appareil réel non essayé) |
+| MTT-014 | Scan (bobines, préparation, livraison) | App V1 | À fixer | MTT-013 | À tester (implémenté ; essai sur appareil réel requis) |
+| MTT-015 | Hors ligne niveau 1 et brouillon local | App V1 | À fixer | MTT-011, MTT-012 ; Q-009 | En cours (brouillon local du point du jour réalisé) |
+| MTT-016 | Production de l'APK Android | App V1 | À fixer | MTT-008 ; RSK-016 | À tester (APK v1 et v2 produits ; v3 en construction ; aucune installation sur appareil réel) |
+| MTT-017 | Écart app/ERP — enlèvement : autorisation N+1, photos des bons de sortie, contrôle du scan côté serveur | App V1 / API | À fixer | TRV-015 | À faire |
+| MTT-018 | Écart app/ERP — observations de livraison non enregistrées par l'action `livrer` de l'ERP | App V1 / API | À fixer | TRV-015 | À faire |
+| MTT-019 | Écart app/ERP — « Signaler » une bobine non attendue : local seulement | App V1 / API | À fixer | TRV-015 | À faire |
+| MTT-020 | Écart app/ERP — préparation partielle (préparer par ligne) non gérée | App V1 / API | À fixer | TRV-015 | À faire |
+| MTT-021 | Écart app/ERP — endommagements simplifiés dans le point du jour | App V1 / API | À fixer | TRV-015 | À faire |
+| MTT-022 | Écart app/ERP — prise en charge (PEC) non traitée | App V1 / API | À fixer | TRV-015 ; DEC-023 (périmètre) | À faire |
+| MTT-023 | Branchement de l'application sur `/api/v1` (`HttpRepository` non implémenté) | App V1 / API | À fixer | TRV-015, MTT-011 | À faire |
 
 Références transverses utiles à la phase 1 : TRV-011 (zones de conflit),
 TRV-006 (aucun test automatisé), TRV-013 (`docker/initdb.sh` non à jour),
@@ -76,6 +83,17 @@ accord requis). MTT-002 passe en basse priorité (P3) ; MTT-004 et TAB-001,
 qui en dépendent, sont décalés d'autant. Colonne « Phase » des nouvelles
 tâches : « App V1 », hors du découpage en phases de la directive (à
 réconcilier) ; priorités des nouvelles tâches : À fixer.
+
+Mise à jour du 2026-12-26 — application `emuci-mobile` (dépôt local, non
+poussé, aucun remote ; démonstration sur données simulées) : lots 1 à 4b
+réalisés, fusionnés et contrôlés par une QA d'ensemble (FAIL cosmétique,
+puis PASS après 2 cycles de correction, `95f3265`) ; 269 tests verts,
+`flutter analyze` 0 issue. MTT-008, MTT-010 à MTT-013 → Réalisé ; MTT-014
+et MTT-016 → À tester (essai sur appareil réel non fait, RSK-017) ;
+MTT-015 → En cours ; MTT-009 inchangé (aucune preuve de clôture fournie).
+Écarts métier connus entre l'application et l'ERP, à porter au contrat
+`/api/v1` (TRV-015) : MTT-017 à MTT-022 ; branchement de l'API : MTT-023.
+Le détail des commits figure dans MTT-008.
 
 ---
 
@@ -476,11 +494,43 @@ réconcilier) ; priorités des nouvelles tâches : À fixer.
 - **Critères d'acceptation** : À compléter.
 - **Risques** : RSK-016 (chaîne Android absente).
 - **Complexité indicative** : À compléter.
-- **Statut** : En cours (travaux lancés le 2026-12-25 ; installation du SDK
-  Flutter en cours)
-- **Tests** : À compléter.
-- **Références** : DEC-011, DEC-024, DEC-025, `NOTE_CADRAGE_APP_NATIVE.md`.
+- **Statut** : Réalisé (2026-12-25/26 ; squelette et socle contrôlés par la QA
+  du lot 1 ; documentation d'architecture : non fournie au scribe)
+- **Tests** : au 2026-12-26 (`95f3265`) : 269 tests verts, `flutter analyze`
+  0 issue (résultats rapportés par l'orchestrateur).
+- **Preuves (2026-12-26)** — dépôt `emuci-mobile`, branche `main`, commits
+  locaux (aucun remote, rien poussé ; commits faits par l'orchestrateur, le
+  garde-fou empêchant les agents developer de commiter ou fusionner) :
+  - `bc65403` squelette ;
+  - `586f421` lot 1 : socle, thème, connexion, accueil par rôle, stock,
+    notifications — QA PASS ;
+  - `39605a9` lot 2 : point du jour (saisie en 6 étapes, brouillon local,
+    valider / soumettre, bloqué, sans production) — QA PASS ;
+  - `001bd52` lot 3a : réceptions (fiche signée obligatoire comme dans l'ERP,
+    litige, messages) — QA FAIL puis PASS après 1 cycle (puce illisible
+    corrigée dans le thème) ;
+  - branches parallèles (git worktree) : `feature/corrections` `3f1041c`
+    (lot 3b : corrections et réajustements), `feature/magasinier` `7b2a03c`
+    (lot 4a : préparation, scanner partagé `mobile_scanner`, expédition,
+    historique), `feature/livreur` `900b679` (lot 4b : enlèvement avec scan,
+    livraison avec photo du bon signé obligatoire comme dans l'ERP) ;
+  - fusions `b124e7f`, `80bf207`, `7435c9d` ;
+  - `c326d14` écarts post-fusion : motif obligatoire par bobine pour les
+    réajustements (comme dans l'ERP), compteurs corrections + réajustements,
+    contraste d'onglet ;
+  - `95f3265` finitions après QA d'ensemble (FAIL cosmétique → 2 cycles →
+    PASS) : libellés, pluriels, identifiants insécables, messages hors ligne
+    homogènes, bouton désactivé avec raison partout, glyphes présents dans les
+    polices embarquées (test cmap).
+  Rôles couverts : `coordinateur_site`, magasinier, livreur ; tout autre rôle
+  → écran « utilisez l'application web ». Dépendances : DEC-028. Navigation
+  du coordinateur sous 412 dp : DEC-027.
+- **Limites** : aucun essai sur appareil réel (RSK-017) ; rendus vérifiés en
+  simulation de viewport (build web, Chromium headless) et tests de widgets.
+- **Références** : DEC-011, DEC-024, DEC-025, DEC-027, DEC-028,
+  `NOTE_CADRAGE_APP_NATIVE.md`.
 - **Historique** : 2026-12-25 — créé (En cours).
+  2026-12-26 — Réalisé (preuves ci-dessus).
 
 ## MTT-009 — Spécification UX des écrans V1
 
@@ -500,6 +550,9 @@ réconcilier) ; priorités des nouvelles tâches : À fixer.
 - **Tests** : non applicable (spécification).
 - **Références** : DEC-023, `NOTE_CADRAGE_APP_NATIVE.md`.
 - **Historique** : 2026-12-25 — créé (En cours).
+  2026-12-26 — Les écrans des lots 1 à 4b sont réalisés (MTT-012, MTT-013) ;
+  aucune preuve de clôture de la spécification elle-même (document, emplacement)
+  n'a été fournie : statut laissé En cours, à confirmer.
 
 ## MTT-010 — Thème et composants de base de l'application
 
@@ -512,10 +565,14 @@ réconcilier) ; priorités des nouvelles tâches : À fixer.
 - **Critères d'acceptation** : À compléter.
 - **Risques** : À compléter.
 - **Complexité indicative** : À compléter.
-- **Statut** : À faire
-- **Tests** : À compléter.
-- **Références** : DEC-011.
+- **Statut** : Réalisé (2026-12-25, lot 1, QA PASS)
+- **Tests** : QA du lot 1 PASS ; QA du lot 3a : puce illisible corrigée dans
+  le thème ; `c326d14` : contraste d'onglet ; `95f3265` : glyphes présents
+  dans les polices embarquées (test cmap).
+- **Références** : DEC-011 ; preuves : MTT-008.
 - **Historique** : 2026-12-25 — créé (À faire).
+  2026-12-26 — Réalisé (lot 1 `586f421`, QA PASS ; retouches `001bd52`,
+  `c326d14`, `95f3265`).
 
 ## MTT-011 — Couche d'accès aux données conforme au futur `/api/v1`
 
@@ -532,10 +589,15 @@ réconcilier) ; priorités des nouvelles tâches : À fixer.
 - **Critères d'acceptation** : À compléter.
 - **Risques** : contrat figé trop tôt (ARCH-002) ; RSK-015.
 - **Complexité indicative** : À compléter.
-- **Statut** : À faire
-- **Tests** : À compléter.
-- **Références** : DEC-026, TRV-015, ARCH-002, `NOTE_CADRAGE_APP_NATIVE.md`.
+- **Statut** : Réalisé pour les données simulées et l'authentification
+  simulée (lot 1, QA PASS) ; le dépôt HTTP (`HttpRepository`) lève
+  `UnimplementedError` partout, l'API n'existant pas : branchement réel suivi
+  par MTT-023.
+- **Tests** : QA du lot 1 PASS ; 269 tests verts au 2026-12-26 (`95f3265`).
+- **Références** : DEC-026, TRV-015, ARCH-002, `NOTE_CADRAGE_APP_NATIVE.md` ;
+  preuves : MTT-008.
 - **Historique** : 2026-12-25 — créé (À faire).
+  2026-12-26 — Réalisé pour les données simulées (lot 1 `586f421`).
 
 ## MTT-012 — Écrans du coordinateur de site
 
@@ -549,10 +611,22 @@ réconcilier) ; priorités des nouvelles tâches : À fixer.
 - **Risques** : aucun calcul de stock côté client ; double déduction (note de
   cadrage § 6).
 - **Complexité indicative** : À compléter.
-- **Statut** : À faire
-- **Tests** : À compléter.
-- **Références** : DEC-023, DEC-026.
+- **Statut** : Réalisé (2026-12-26, QA PASS ; démonstration sur données
+  simulées ; appareil réel non essayé)
+- **Tests** : QA PASS des lots 1, 2 et 3a (3a après 1 cycle) ; QA d'ensemble
+  PASS après 2 cycles (`95f3265`) ; tests de widgets et simulation de
+  viewport uniquement (RSK-017).
+- **Réalisé** : accueil par rôle, stock, notifications (lot 1) ; point du jour
+  en 6 étapes avec brouillon local, valider / soumettre, état bloqué, sans
+  production (lot 2) ; réceptions avec fiche signée obligatoire comme dans
+  l'ERP, litige, messages (lot 3a) ; corrections et réajustements avec motif
+  obligatoire par bobine comme dans l'ERP (lot 3b, `c326d14`). Barre du bas
+  sous 412 dp : DEC-027.
+- **Écarts connus** : endommagements simplifiés dans le point du jour
+  (MTT-021) ; prise en charge non traitée (MTT-022).
+- **Références** : DEC-023, DEC-026, DEC-027 ; preuves : MTT-008.
 - **Historique** : 2026-12-25 — créé (À faire).
+  2026-12-26 — Réalisé (lots 2, 3a, 3b).
 
 ## MTT-013 — Écrans du livreur et du magasinier
 
@@ -565,10 +639,19 @@ réconcilier) ; priorités des nouvelles tâches : À fixer.
 - **Critères d'acceptation** : À compléter.
 - **Risques** : À compléter.
 - **Complexité indicative** : À compléter.
-- **Statut** : À faire
-- **Tests** : À compléter.
-- **Références** : DEC-023, WEB-010.
+- **Statut** : Réalisé (2026-12-26, QA d'ensemble PASS ; démonstration sur
+  données simulées ; appareil réel non essayé)
+- **Tests** : QA d'ensemble PASS après 2 cycles (`95f3265`) ; tests de
+  widgets et simulation de viewport uniquement ; photo du bon signé
+  (`image_picker`) non vérifiée sur appareil (RSK-017).
+- **Réalisé** : magasinier (lot 4a, `7b2a03c`) : préparation, scan,
+  expédition, historique ; livreur (lot 4b, `900b679`) : enlèvement avec scan,
+  livraison avec photo du bon signé obligatoire comme dans l'ERP.
+- **Écarts connus** : MTT-017 (enlèvement), MTT-018 (observations de
+  livraison), MTT-019 (« Signaler »), MTT-020 (préparation partielle).
+- **Références** : DEC-023, DEC-028, WEB-010 ; preuves : MTT-008.
 - **Historique** : 2026-12-25 — créé (À faire).
+  2026-12-26 — Réalisé (lots 4a et 4b).
 
 ## MTT-014 — Scan
 
@@ -583,11 +666,16 @@ réconcilier) ; priorités des nouvelles tâches : À fixer.
 - **Risques** : ajout d'une dépendance Flutter de scan (dépendance : accord
   selon les règles du chantier).
 - **Complexité indicative** : À compléter.
-- **Statut** : À faire
+- **Statut** : À tester (implémenté le 2026-12-26 : scanner partagé
+  `mobile_scanner` utilisé par la préparation et l'enlèvement ; aucun essai
+  sur appareil réel)
 - **Tests** : essai sur appareil réel nécessaire (à distinguer d'une
-  simulation).
-- **Références** : DEC-023, `NOTE_CADRAGE_APP_NATIVE.md`.
+  simulation). Au 2026-12-26 : caméra, lampe et vibrations non vérifiées
+  (aucun appareil branché, RSK-017) ; le contrôle du scan d'enlèvement est
+  fait côté client seulement (MTT-017).
+- **Références** : DEC-023, DEC-028, `NOTE_CADRAGE_APP_NATIVE.md`.
 - **Historique** : 2026-12-25 — créé (À faire).
+  2026-12-26 — À tester (lots 4a `7b2a03c` et 4b `900b679`).
 
 ## MTT-015 — Hors ligne niveau 1 et brouillon local
 
@@ -604,10 +692,13 @@ réconcilier) ; priorités des nouvelles tâches : À fixer.
   idempotence côté serveur dépendante de TRV-015 (table `api_idempotence`
   supposée).
 - **Complexité indicative** : À compléter.
-- **Statut** : À faire
-- **Tests** : À compléter.
+- **Statut** : En cours (brouillon local du point du jour réalisé au lot 2 ;
+  messages hors ligne homogénéisés en `95f3265` ; périmètre du hors ligne
+  niveau 1 non confirmé, Q-009)
+- **Tests** : QA du lot 2 PASS (détail du contrôle du brouillon non fourni).
 - **Références** : Q-009, TRV-015, `NOTE_CADRAGE_APP_NATIVE.md`.
 - **Historique** : 2026-12-25 — créé (À faire).
+  2026-12-26 — En cours (brouillon local, lot 2 `39605a9`).
 
 ## MTT-016 — Production de l'APK Android
 
@@ -620,7 +711,143 @@ réconcilier) ; priorités des nouvelles tâches : À fixer.
 - **Critères d'acceptation** : À compléter.
 - **Risques** : RSK-016.
 - **Complexité indicative** : À compléter.
-- **Statut** : À faire
-- **Tests** : installation sur appareil Android réel : À compléter.
-- **Références** : DEC-024, RSK-016, Q-009.
+- **Statut** : À tester (APK de démonstration produits ; aucune installation
+  sur appareil réel)
+- **Tests** : installation sur appareil Android réel : non faite au
+  2026-12-26 (aucun appareil branché, RSK-017).
+- **Preuves** : APK de démonstration en mode debug, sur données simulées,
+  rangés dans `livrables/` hors dépôt :
+  - v1 — 2026-12-25 — lots 1 et 2 — SHA-256 `3d2b03a5…0694f` ;
+  - v2 — 2026-12-26 — 4 rôles — SHA-256 `4279afd5…670c1a` ;
+  - v3 — en cours de construction sur `95f3265` : à compléter.
+  Outillage Android installé le 2026-12-25 (RSK-016 → Maîtrisé).
+- **Références** : DEC-024, RSK-016, RSK-017, Q-009.
 - **Historique** : 2026-12-25 — créé (À faire).
+  2026-12-26 — À tester (APK v1 et v2 produits ; v3 à compléter).
+
+## MTT-017 — Écart app/ERP : enlèvement (autorisation N+1, photos des bons de sortie, scan)
+
+- **Objectif** : aligner l'enlèvement du livreur sur l'ERP.
+- **Contexte** : écart relevé le 2026-12-26 sur le lot 4b de `emuci-mobile`.
+  L'autorisation N+1 et les photos des bons de sortie ne sont pas modélisées
+  dans l'application ; le scan d'enlèvement n'est contrôlé que côté client.
+- **Périmètre** : contrat `/api/v1` (TRV-015) : autorisation N+1, photos des
+  bons de sortie, contrôle serveur des bobines scannées ; écrans à adapter.
+- **Priorité** : À fixer
+- **Dépendances** : TRV-015 (accord requis), MTT-013, MTT-014.
+- **Critères d'acceptation** : À compléter.
+- **Risques** : règle métier contournable tant que le contrôle reste côté
+  client.
+- **Complexité indicative** : À compléter.
+- **Statut** : À faire
+- **Tests** : À compléter.
+- **Références** : TRV-015, MTT-013, MTT-014.
+- **Historique** : 2026-12-26 — créé (À faire).
+
+## MTT-018 — Écart app/ERP : observations de livraison
+
+- **Objectif** : enregistrer les observations saisies à la livraison.
+- **Contexte** : écart relevé le 2026-12-26 : l'action `livrer` de l'ERP
+  n'enregistre pas les observations de livraison ; celles de l'application
+  n'ont donc pas de destination côté serveur.
+- **Périmètre** : contrat `/api/v1` (TRV-015) ; toute évolution de l'action
+  `livrer` de l'ERP touche le backend commun (transverse, accord requis).
+- **Priorité** : À fixer
+- **Dépendances** : TRV-015, MTT-013.
+- **Critères d'acceptation** : À compléter.
+- **Risques** : À compléter.
+- **Complexité indicative** : À compléter.
+- **Statut** : À faire
+- **Tests** : À compléter.
+- **Références** : TRV-015, MTT-013.
+- **Historique** : 2026-12-26 — créé (À faire).
+
+## MTT-019 — Écart app/ERP : « Signaler » une bobine non attendue
+
+- **Objectif** : transmettre au serveur le signalement d'une bobine non
+  attendue.
+- **Contexte** : écart relevé le 2026-12-26 : l'action « Signaler » de
+  l'application reste locale.
+- **Périmètre** : contrat `/api/v1` (TRV-015).
+- **Priorité** : À fixer
+- **Dépendances** : TRV-015, MTT-013.
+- **Critères d'acceptation** : À compléter.
+- **Risques** : À compléter.
+- **Complexité indicative** : À compléter.
+- **Statut** : À faire
+- **Tests** : À compléter.
+- **Références** : TRV-015, MTT-013.
+- **Historique** : 2026-12-26 — créé (À faire).
+
+## MTT-020 — Écart app/ERP : préparation partielle par ligne
+
+- **Objectif** : permettre la préparation partielle d'une commande, comme
+  l'action de préparation par ligne de l'ERP.
+- **Contexte** : écart relevé le 2026-12-26 sur le lot 4a : la préparation
+  partielle (préparer par ligne) n'est pas gérée par l'application.
+- **Périmètre** : écrans du magasinier ; contrat `/api/v1` (TRV-015).
+- **Priorité** : À fixer
+- **Dépendances** : TRV-015, MTT-013.
+- **Critères d'acceptation** : À compléter.
+- **Risques** : À compléter.
+- **Complexité indicative** : À compléter.
+- **Statut** : À faire
+- **Tests** : À compléter.
+- **Références** : TRV-015, MTT-013.
+- **Historique** : 2026-12-26 — créé (À faire).
+
+## MTT-021 — Écart app/ERP : endommagements dans le point du jour
+
+- **Objectif** : aligner la saisie des endommagements du point du jour sur
+  l'ERP.
+- **Contexte** : écart relevé le 2026-12-26 : les endommagements sont
+  simplifiés dans le point du jour de l'application (lot 2) ; détail de
+  l'écart non fourni.
+- **Périmètre** : À compléter ; contrat `/api/v1` (TRV-015).
+- **Priorité** : À fixer
+- **Dépendances** : TRV-015, MTT-012.
+- **Critères d'acceptation** : À compléter.
+- **Risques** : écart de règle de stock entre l'application et le web.
+- **Complexité indicative** : À compléter.
+- **Statut** : À faire
+- **Tests** : À compléter.
+- **Références** : TRV-015, MTT-012.
+- **Historique** : 2026-12-26 — créé (À faire).
+
+## MTT-022 — Écart app/ERP : prise en charge (PEC) non traitée
+
+- **Objectif** : décider si la prise en charge (PEC) entre dans l'application
+  et, le cas échéant, la traiter.
+- **Contexte** : écart relevé le 2026-12-26 : la PEC n'est pas traitée par
+  l'application.
+- **Périmètre** : À compléter (inclusion dans la V1 : arbitrage du chef de
+  projet, DEC-023) ; contrat `/api/v1` (TRV-015).
+- **Priorité** : À fixer
+- **Dépendances** : TRV-015 ; DEC-023.
+- **Critères d'acceptation** : À compléter.
+- **Risques** : À compléter.
+- **Complexité indicative** : À compléter.
+- **Statut** : À faire
+- **Tests** : À compléter.
+- **Références** : TRV-015, DEC-023, MTT-012.
+- **Historique** : 2026-12-26 — créé (À faire).
+
+## MTT-023 — Branchement de l'application sur `/api/v1`
+
+- **Objectif** : remplacer les données simulées par l'API réelle de l'ERP.
+- **Contexte** : au 2026-12-26, toutes les méthodes du dépôt HTTP
+  (`HttpRepository`) de `emuci-mobile` lèvent `UnimplementedError` : l'API
+  n'existe pas (TRV-015). Suite prévue : API `/api/v1` sur une branche
+  `feature/mobile-api` tirée de `upstream/main`, en coordination avec GayeGuy
+  (Q-010).
+- **Périmètre** : implémentation du dépôt HTTP selon le contrat ; intégration
+  des écarts MTT-017 à MTT-022.
+- **Priorité** : À fixer
+- **Dépendances** : TRV-015 (accord requis), MTT-011.
+- **Critères d'acceptation** : À compléter.
+- **Risques** : RSK-015.
+- **Complexité indicative** : À compléter.
+- **Statut** : À faire
+- **Tests** : À compléter.
+- **Références** : TRV-015, MTT-011, RSK-015, Q-010.
+- **Historique** : 2026-12-26 — créé (À faire).

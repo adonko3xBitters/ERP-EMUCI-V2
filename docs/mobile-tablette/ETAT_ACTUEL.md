@@ -1,6 +1,49 @@
 # État actuel du chantier
 
-Dernière mise à jour : 2026-12-25.
+Dernière mise à jour : 2026-12-26.
+
+## Situation au 2026-12-26 — application `emuci-mobile` : lots 1 à 4b réalisés
+
+- **Application Flutter, dépôt séparé `emuci-mobile`** (DEC-025) : local,
+  **non poussé, aucun remote** (RSK-018) ; démonstration sur **données
+  simulées** (DEC-026) ; échéance **2027-01-04** (DEC-022).
+- **Réalisé** (branche `main`, dernier commit `95f3265`) : socle, thème,
+  connexion, accueil par rôle, stock, notifications (lot 1) ; point du jour
+  (lot 2) ; réceptions (lot 3a) ; corrections et réajustements (lot 3b) ;
+  magasinier : préparation, scan, expédition, historique (lot 4a) ; livreur :
+  enlèvement avec scan, livraison avec photo du bon signé (lot 4b). Lots 3b,
+  4a et 4b développés en parallèle (git worktree) puis fusionnés ; QA par lot
+  PASS (lot 3a après 1 cycle) ; **QA d'ensemble : FAIL cosmétique puis PASS
+  après 2 cycles**. Détail des commits : MTT-008.
+- **Tests** : 269 tests verts, `flutter analyze` 0 issue. Rôles :
+  `coordinateur_site`, magasinier, livreur ; tout autre rôle → écran
+  « utilisez l'application web ».
+- **Limite majeure** : **aucun essai sur appareil réel** (aucun appareil
+  branché) — caméra, lampe, vibrations, `image_picker`, ouverture des
+  réglages non vérifiés ; rendus vérifiés en simulation de viewport
+  (Chromium headless, build web) et en tests de widgets (RSK-017).
+- **Dépendances ajoutées** : `image_picker ^1.2.4`, `mobile_scanner ^7.5.1`,
+  permission Android `CAMERA` non obligatoire, canal d'ouverture des réglages
+  dans `MainActivity.kt` (DEC-028, Proposée : ajout sous l'accord de principe
+  sur Flutter). Barre du bas du coordinateur sous 412 dp : DEC-027.
+- **Outillage Android installé** (licences acceptées par le chef de projet le
+  2026-12-25) : SDK, NDK, cmake, JDK 21, environ 10 Go → RSK-016 Maîtrisé.
+- **APK de démonstration** (debug, données simulées, `livrables/` hors
+  dépôt) : v1 du 2026-12-25 (lots 1 et 2), v2 du 2026-12-26 (4 rôles) ; v3 en
+  construction sur `95f3265` : à compléter (MTT-016, À tester).
+- **Écarts métier connus**, à porter au contrat `/api/v1` (TRV-015) :
+  MTT-017 à MTT-022 ; dépôt HTTP non implémenté (API absente) : MTT-023.
+- **Dépôt ERP** : le 2026-12-26, `git pull --rebase` de `upstream/main` sur
+  `docs/mobile-tablette` (3 commits amont « Réglages » OptoPlate / Brique :
+  `pages/admin/reglages.php`, `includes/brique*.php`), sans conflit ;
+  `upstream/main` = `cae0552` ; nos 6 commits réécrits (dernier `c6585bf`).
+  `origin/docs/mobile-tablette` a divergé (5 commits côté fork, 48 côté
+  local, constaté par le scribe le 2026-12-26) : un push exigerait un force
+  push → **accord explicite requis, ne pas pousser**. La page Réglages est à
+  ajouter au prochain rejeu de non-régression desktop.
+- **Outillage observé** : le garde-fou empêche les agents developer de
+  commiter et de fusionner ; les commits locaux de `emuci-mobile` sont faits
+  par l'orchestrateur.
 
 ## Situation au 2026-12-25 (suite) — bascule vers l'application native Flutter
 
@@ -107,7 +150,12 @@ Dernière mise à jour : 2026-12-25.
 
 ## Dernière tâche réalisée
 
-Mise à jour du 2026-12-25 (suite) : **MTT-007** (cadrage de l'application
+Mise à jour du 2026-12-26 : application `emuci-mobile`, lots 1 à 4b, fusion
+et QA d'ensemble PASS (`95f3265`) : MTT-008, MTT-010 à MTT-013 → Réalisé ;
+MTT-014 et MTT-016 → À tester ; MTT-015 En cours ; MTT-009 En cours (aucune
+preuve de clôture). APK v1 et v2 produits ; v3 en construction.
+
+Tâche précédente — mise à jour du 2026-12-25 (suite) : **MTT-007** (cadrage de l'application
 native, lecture seule), « Réalisé » le 2026-12-25 : note
 `NOTE_CADRAGE_APP_NATIVE.md` (architecte, READY ; pas de contrôle par un
 tiers). Suivie des décisions DEC-011 (Flutter) et DEC-020 à DEC-026.
@@ -162,6 +210,16 @@ d'une section de renvoi à la fin de `CLAUDE.md`.
 
 ## Prochaine tâche
 
+Mise à jour du 2026-12-26 : (1) terminer l'APK v3 et consigner son
+empreinte ; (2) **essai sur appareil Android réel** (téléphone puis
+tablette ; scan, photo, réglages, navigation) — RSK-017 ; (3) démonstration
+du 2027-01-04 ; (4) ensuite, API `/api/v1` sur une branche
+`feature/mobile-api` tirée de `upstream/main`, en coordination avec GayeGuy
+(TRV-015, accord requis ; MTT-017 à MTT-023). Décisions en attente : push de
+la branche du fork après rebase (force push, accord explicite requis) ;
+remote de `emuci-mobile` (RSK-018) ; confirmation de DEC-028. Ajouter la page
+Réglages au prochain rejeu de non-régression desktop.
+
 Mise à jour du 2026-12-25 (suite) : poursuivre **MTT-008** (fin de
 l'installation du SDK Flutter, squelette du dépôt `emuci-mobile`,
 architecture de l'application) et **MTT-009** (spécification UX des écrans
@@ -213,6 +271,13 @@ menée le 2026-12-14.
 | DEC-010 | Pondérations de la matrice de décision d'architecture | Proposée (différée en phase 3, après mesures de la phase 1 — 2026-12-14) |
 | DEC-012 | Orientation SGI | En attente (phase 3) |
 | DEC-013 | Moteur de base cible | En attente (phase 3) |
+
+Ajout du 2026-12-26 : DEC-028 (dépendances `image_picker`, `mobile_scanner`,
+permission `CAMERA`) — Proposée, confirmation explicite du chef de projet à
+obtenir ; push de `docs/mobile-tablette` vers le fork après le rebase du
+2026-12-26 (force push nécessaire) — accord explicite requis ; remote de
+`emuci-mobile` (RSK-018). DEC-027 (barre du bas du coordinateur) validée par
+l'orchestrateur (décision d'implémentation).
 
 DEC-011 (technologie mobile) n'est plus en attente : **Validée le
 2026-12-25 — Flutter** (elle figurait ici « En attente » depuis le
@@ -273,7 +338,12 @@ de GayeGuy), suffisante pour l'interface. Détail : `QUESTIONS_OUVERTES.md`.
 - RSK-015 échéance V1 au 2027-01-04 sans API : V1 = démonstration sur données
   simulées tant que l'API n'existe pas (créé le 2026-12-25).
 - RSK-016 chaîne de construction Android absente du poste : APK non
-  productible en l'état (créé le 2026-12-25).
+  productible en l'état (créé le 2026-12-25). **Maîtrisé le 2026-12-25**
+  (outillage installé, APK produits).
+- **RSK-017 aucun essai sur appareil Android réel avant la démonstration**
+  (créé le 2026-12-26).
+- **RSK-018 dépôt `emuci-mobile` sans sauvegarde distante** (créé le
+  2026-12-26).
 
 ## Nouveaux sujets web desktop et transverses (2026-12-25, MTT-006)
 
@@ -342,6 +412,10 @@ Détail : `RISQUES.md`.
 
 ## Tests
 
+- 2026-12-26 — Application `emuci-mobile` (dépôt séparé) : 269 tests verts,
+  `flutter analyze` 0 issue (`95f3265`) ; simulation de viewport (build web,
+  Chromium headless) ; aucun essai sur appareil réel. Le dépôt ERP n'a
+  toujours aucun test automatisé.
 - Aucun test automatisé dans le projet.
 - Environnement local vérifié le 2026-12-14 (MTT-001) : connexion des 7 comptes
   de test et accueil en HTTP 200 pour chacun.
@@ -389,3 +463,16 @@ Complément du 2026-12-25 : HEAD toujours `6eea562` ; rien commité depuis.
 Modifiés non committés : documentation de `docs/mobile-tablette/`. Non
 suivis : `rapports/MTT-006_2026-12-24/` (environ 29 Mio ; commit en attente de
 décision du chef de projet) et `Logo EMUCI.png`. Rien poussé (DEC-018).
+
+Références Git au 2026-12-26 (les tableaux ci-dessus sont conservés pour
+l'historique) :
+
+| Élément | Valeur |
+|---|---|
+| Branche de travail (dépôt ERP) | `docs/mobile-tablette`, rebasée le 2026-12-26 sur `upstream/main` sans conflit |
+| HEAD | `c6585bf` |
+| Commits locaux de la branche (6, réécrits par le rebase) | `ed91d18` (système multi-agents), `50a9803` (outillage `scribe`), `a64df06` (documentation phase 0), `fe194c5` (arbitrages du 14/12), `aaf66b9` (MTT-003), `c6585bf` (rejeu MTT-006 et cadrage de l'application native) |
+| `upstream/main` (GayeGuy) | `cae0552` (3 commits « Réglages » de plus que `6c580ef`) |
+| Branche du fork `origin/docs/mobile-tablette` | divergente : 5 commits propres au fork, 48 propres à la branche locale (`git rev-list --left-right --count`, 2026-12-26) ; un push exigerait un force push, accord explicite requis |
+| Dépôt `emuci-mobile` | branche `main`, dernier commit `95f3265` ; aucun remote, rien poussé (RSK-018) |
+| Non suivi à la racine | `Logo EMUCI.png` (signalé, non traité) |

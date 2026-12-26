@@ -1,6 +1,31 @@
 # Passation (handoff)
 
-Dernière mise à jour : 2026-12-25.
+Dernière mise à jour : 2026-12-26.
+
+## À lire d'abord (situation au 2026-12-26) — application `emuci-mobile`
+
+- **Application Flutter réalisée sur données simulées** pour le coordinateur
+  de site, le magasinier et le livreur (lots 1 à 4b), dépôt `emuci-mobile`,
+  branche `main`, dernier commit `95f3265` ; QA d'ensemble PASS ; 269 tests
+  verts, `flutter analyze` 0 issue. Détail : `ETAT_ACTUEL.md`, MTT-008.
+- **Le dépôt `emuci-mobile` est local, sans remote, rien poussé** (RSK-018).
+  Les commits y sont faits par l'orchestrateur (le garde-fou empêche les
+  agents developer de commiter ou de fusionner).
+- **Aucun essai sur appareil réel** : caméra, lampe, vibrations,
+  `image_picker`, ouverture des réglages non vérifiés (RSK-017). Ne pas
+  présenter la simulation de viewport comme un essai réel.
+- APK de démonstration (debug, `livrables/` hors dépôt) : v1 (2026-12-25),
+  v2 (2026-12-26, 4 rôles) ; **v3 en construction sur `95f3265` : empreinte
+  à consigner** (MTT-016).
+- Dépendances `image_picker` et `mobile_scanner` ajoutées sous l'accord de
+  principe sur Flutter : confirmation explicite à obtenir (DEC-028). Barre du
+  bas du coordinateur sous 412 dp : DEC-027.
+- Écarts métier connus (à porter au contrat `/api/v1`, TRV-015) : MTT-017 à
+  MTT-022 ; dépôt HTTP non implémenté : MTT-023.
+- **Dépôt ERP rebasé le 2026-12-26** sur `upstream/main` = `cae0552` (3
+  commits « Réglages », sans conflit) ; HEAD `c6585bf`. La branche du fork a
+  divergé : **ne pas pousser** sans accord explicite (force push). Ajouter
+  la page Réglages (`pages/admin/reglages.php`) au prochain rejeu desktop.
 
 ## À lire d'abord (situation au 2026-12-25, suite) — application native Flutter
 
@@ -122,8 +147,29 @@ Dernière mise à jour : 2026-12-25.
   DEC-011 (Flutter, Validée), DEC-022 à DEC-026. Registres : Q-009
   partiellement répondue, Q-010 et Q-011, RSK-014 à RSK-016, MTT-008 à
   MTT-016, TRV-015 et ARCH-002 complétés.
+- 2026-12-25/26 — Application `emuci-mobile` : lots 1 à 4b, fusions, QA
+  d'ensemble PASS (`95f3265`) ; outillage Android installé (RSK-016 →
+  Maîtrisé) ; APK v1 et v2 produits ; DEC-027, DEC-028 ; RSK-017, RSK-018 ;
+  MTT-017 à MTT-023 créés. Dépôt ERP rebasé sur `upstream/main` `cae0552`.
 
-## Reste à faire — application native (2026-12-25, échéance 2027-01-04)
+## Reste à faire — application native (mise à jour du 2026-12-26)
+
+1. Terminer l'APK v3 (`95f3265`) et consigner son empreinte SHA-256 (MTT-016).
+2. **Essai sur appareil Android réel**, téléphone puis tablette : installation
+   de l'APK, scan, lampe, vibrations, photo du bon signé, ouverture des
+   réglages, barre du bas à 360 dp (RSK-017, MTT-014, MTT-016).
+3. Démonstration du 2027-01-04 (sur données simulées, RSK-015).
+4. Ensuite : API `/api/v1` côté ERP sur une branche `feature/mobile-api`
+   tirée de `upstream/main`, en coordination avec GayeGuy (TRV-015, accord
+   requis ; Q-010) ; écarts MTT-017 à MTT-022 ; branchement MTT-023.
+5. MTT-009 (spécification UX) et MTT-015 (hors ligne niveau 1, Q-009) à
+   clore ou requalifier.
+6. Décisions en attente : push de `docs/mobile-tablette` vers le fork après
+   rebase (force push, accord explicite) ; remote de `emuci-mobile`
+   (RSK-018) ; confirmation de DEC-028.
+7. Prochain rejeu de non-régression desktop : inclure la page Réglages.
+
+## Reste à faire — application native (2026-12-25, échéance 2027-01-04), conservé pour l'historique
 
 1. MTT-008 — fin de l'installation du SDK Flutter, squelette `emuci-mobile`,
    architecture de l'application (en cours).
@@ -291,6 +337,18 @@ Après toute reconstruction de la base locale : nombre de tables et de rôles,
 puis connexion des 7 comptes de test (commandes ci-dessus).
 
 ## Prochaine action concrète
+
+Mise à jour du 2026-12-26 :
+
+1. Récupérer le résultat de la construction de l'APK v3 et consigner son
+   SHA-256 (MTT-016).
+2. Brancher un appareil Android réel et dérouler les parcours des 3 rôles de
+   la V1 (RSK-017) ; consigner en distinguant essai réel et simulation.
+3. Poser par lot (DEC-006) : push du fork après rebase (force push) ; remote
+   de `emuci-mobile` ; confirmation de DEC-028 ; inclusion de la PEC
+   (MTT-022).
+4. Après la démonstration : API `/api/v1` (`feature/mobile-api` depuis
+   `upstream/main`, coordination avec GayeGuy, TRV-015).
 
 Mise à jour du 2026-12-25 (suite) :
 

@@ -365,3 +365,14 @@ Les secrets ne sont jamais recopiés dans ce registre.
   dans ce sujet, accord requis avant toute intervention. Arbitrages encore
   nécessaires : option backend, serveur cible (Q-001), rôle de GayeGuy
   (Q-010). Statut et priorité inchangés : Identifié, non fixée.
+  2026-12-26 — L'application `emuci-mobile` (démonstration sur données
+  simulées) couvre le coordinateur de site, le magasinier et le livreur ; son
+  dépôt HTTP lève `UnimplementedError` partout (MTT-023). Écarts métier à
+  porter au contrat : enlèvement (autorisation N+1, photos des bons de
+  sortie, contrôle serveur du scan — MTT-017) ; observations de livraison non
+  enregistrées par l'action `livrer` de l'ERP (MTT-018) ; « Signaler » une
+  bobine non attendue (MTT-019) ; préparation partielle par ligne (MTT-020) ;
+  endommagements du point du jour (MTT-021) ; prise en charge (MTT-022).
+  Suite envisagée : API sur une branche `feature/mobile-api` tirée de
+  `upstream/main`, en coordination avec GayeGuy ; aucune intervention
+  engagée. Statut et priorité inchangés : Identifié, non fixée.

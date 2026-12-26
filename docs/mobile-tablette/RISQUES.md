@@ -22,7 +22,9 @@ mesurée). Statuts : Actif, Maîtrisé, Clos. Un identifiant n'est jamais réuti
 | RSK-013 | Périmètre majeur : API côté ERP + application native | À évaluer | À évaluer | Chef de projet | Actif |
 | RSK-014 | Développement de l'application native sans confirmation écrite du donneur d'ordre (cahier des charges §11) | À évaluer | À évaluer | Chef de projet | Actif — accepté par le chef de projet (2026-12-25) |
 | RSK-015 | Échéance V1 au 2027-01-04 : sans API côté ERP, V1 réduite à une démonstration sur données simulées | À évaluer | À évaluer | Chef de projet | Actif |
-| RSK-016 | Chaîne de construction Android absente du poste : APK non productible | À évaluer | À évaluer | Chef de projet | Actif |
+| RSK-016 | Chaîne de construction Android absente du poste : APK non productible | À évaluer | À évaluer | Chef de projet | Maîtrisé (2026-12-25 : outillage installé, APK de démonstration produits) |
+| RSK-017 | Aucun essai de l'application sur appareil Android réel avant la démonstration du 2027-01-04 | À évaluer | À évaluer | Chef de projet | Actif |
+| RSK-018 | Dépôt `emuci-mobile` sans sauvegarde distante (aucun remote) | À évaluer | À évaluer | Chef de projet | Actif |
 
 ---
 
@@ -268,5 +270,44 @@ mesurée). Statuts : Actif, Maîtrisé, Clos. Un identifiant n'est jamais réuti
 - **Mesure** : compléter l'outillage Android du poste (installation =
   environnement, accord du chef de projet selon les règles du chantier) ;
   vérifier tôt la production d'un APK (MTT-016).
-- **Propriétaire** : Chef de projet — **Statut** : Actif
+- **Propriétaire** : Chef de projet — **Statut** : Maîtrisé (2026-12-25)
 - **Historique** : 2026-12-25 — créé (Actif).
+  2026-12-25 — Outillage Android installé sur le poste, licences acceptées par
+  le chef de projet le 2026-12-25 : SDK (platform-tools, platforms 35 et 36,
+  build-tools 36.0.0, NDK 28.2.13676358, cmake 3.22.1), JDK 21 ; environ
+  10 Go. APK de démonstration (debug) produits le 2026-12-25 (v1) et le
+  2026-12-26 (v2) : MTT-016. → Maîtrisé. Risque résiduel : essai sur appareil
+  réel non fait (RSK-017).
+
+## RSK-017 — Aucun essai sur appareil Android réel avant la démonstration
+
+- **Description** : au 2026-12-26, aucun appareil Android n'a été branché au
+  poste. L'application `emuci-mobile` n'a été vérifiée qu'en tests de widgets
+  et en simulation de viewport (build web dans Chromium headless). Non
+  vérifiés : caméra et scan (`mobile_scanner`), lampe, vibrations, photo du bon
+  signé (`image_picker`), ouverture des réglages (canal `MainActivity.kt`),
+  installation de l'APK, rendu réel des polices et de la barre du bas
+  (DEC-027). Une démonstration le 2027-01-04 sans essai préalable expose à un
+  échec en séance.
+- **Probabilité** : À évaluer — **Impact** : À évaluer (non estimés à la
+  création)
+- **Mesure** : installer l'APK sur un appareil Android réel (téléphone, puis
+  tablette) avant la démonstration et dérouler les parcours des 3 rôles de la
+  V1 (coordinateur de site, magasinier, livreur) ;
+  consigner le résultat en distinguant essai réel et simulation.
+- **Propriétaire** : Chef de projet — **Statut** : Actif
+- **Historique** : 2026-12-26 — créé (Actif).
+
+## RSK-018 — Dépôt `emuci-mobile` sans sauvegarde distante
+
+- **Description** : le dépôt séparé `emuci-mobile` (DEC-025) existe seulement
+  sur le poste : aucun remote, rien poussé au 2026-12-26. Une panne ou une
+  perte du poste ferait perdre tout le code de l'application (12 commits
+  consignés au 2026-12-26, lots 1 à 4b, voir MTT-008).
+- **Probabilité** : À évaluer — **Impact** : À évaluer (non estimés à la
+  création)
+- **Mesure** : décider d'un remote (emplacement, visibilité) et d'un push
+  (accord du chef de projet requis, règles Git du nouveau dépôt à compléter,
+  DEC-025) ; à défaut, copie de sauvegarde hors du poste.
+- **Propriétaire** : Chef de projet — **Statut** : Actif
+- **Historique** : 2026-12-26 — créé (Actif).
