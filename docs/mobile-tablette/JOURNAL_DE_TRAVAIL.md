@@ -4,6 +4,74 @@ Entrées datées, de la plus récente à la plus ancienne.
 
 ---
 
+## 2026-12-26 — Libellé « Système », DEC-028 validée, dépôt distant `emuci-mobile`, mise à jour du fork
+
+### Objectif
+
+Appliquer les consignes du chef de projet du jour : corriger le libellé
+« Système », confirmer les dépendances caméra, créer le dépôt distant de
+l'application, mettre à jour la branche du fork ERP.
+
+### Réalisé
+
+- `emuci-mobile` `d836fe5` (« Profil : sélecteur de thème sans libellé coupé
+  sur petit écran ; README sans chemin personnel ») : défaut LOW relevé par
+  la QA du lot 2 (libellé « Système » coupé dans Profil > Thème à 360 dp,
+  présent dans l'APK v3). Le sélecteur mesure ses libellés : en ligne avec
+  icônes / en ligne sans icônes / en colonne à grande taille de texte ;
+  7 tests ajoutés (`test/widget/theme_selector_test.dart`). README :
+  chemins personnels remplacés par `%USERPROFILE%` / `%LOCALAPPDATA%`.
+- DEC-028 → Validée : confirmée par le chef de projet, en attendant l'essai
+  sur téléphone réel.
+- Dépôt distant créé à la demande du chef de projet :
+  `https://github.com/adonko3xBitters/emuci-mobile`, privé ; `main` poussée
+  (`d836fe5`) et suivie ; `feature/corrections`, `feature/magasinier`,
+  `feature/livreur` (fusionnées) restent locales. RSK-018 → Maîtrisé.
+- APK v3 (`emuci-mobile-demo-debug-2026-12-26-v3.apk`, `95f3265`) :
+  empreinte SHA-256 consignée dans MTT-016.
+- Fork ERP : mise à jour de `origin/docs/mobile-tablette` demandée par le
+  chef de projet ; à faire par force push `--force-with-lease` (branche
+  locale rebasée sur `upstream/main`). Constat du scribe avant le push :
+  fork à `983a96b`, 5 commits propres au fork, 49 propres à la branche
+  locale (HEAD `c4a9f6e`) ; `git cherry HEAD origin/docs/mobile-tablette` :
+  les 5 commits marqués « - » (équivalent local), aucun contenu perdu.
+  Exception explicitement autorisée à « jamais de force push » : DEC-029.
+  Résultat du push : non consigné dans cette entrée.
+
+### Tests
+
+QA PASS de `d836fe5` : `flutter analyze` 0 issue, 276 tests verts. Limites :
+tests de widgets uniquement, aucun rendu réel ; l'APK v3 ne contient pas la
+correction (prochain APK). LOW acceptés : libellés dupliqués entre la liste
+mesurée et les segments ; marges 32/26 dp en constantes. Toujours aucun
+essai sur appareil réel (RSK-017).
+
+### Points d'attention
+
+- Le nom d'utilisateur Windows subsiste dans l'historique Git d'`emuci-mobile`
+  (4 lignes d'un ancien commit du README) : accepté car dépôt privé ;
+  réécriture d'historique non faite (opération destructive).
+- Un commit déjà présent sur le fork (« Système multi-agents … », antérieur au
+  chantier ; local `ed91d18`) contient le nom d'un outil dans son message,
+  contrairement à DEC-007 : préexistant, non réécrit (DEC-009).
+
+### Question
+
+Q-012 : faut-il imposer l'ordre 9h → 13h → 18h dans la saisie du point du
+jour ? L'application ne l'impose pas aujourd'hui (règle métier, décision du
+chef de projet).
+
+### Documentation mise à jour
+
+- `DECISIONS.md` : DEC-028 → Validée ; DEC-029 créée ; DEC-018 (remplacée
+  par DEC-029 pour le sort du fork), DEC-009 et DEC-025 complétées.
+- `RISQUES.md` : RSK-018 → Maîtrisé.
+- `BACKLOG.md` : MTT-008, MTT-010 complétés ; MTT-016 (empreinte v3).
+- `QUESTIONS_OUVERTES.md` : Q-012 créée.
+- `ETAT_ACTUEL.md`, `HANDOFF.md`, ce journal.
+
+---
+
 ## 2026-12-25/26 — Application `emuci-mobile` : lots 1 à 4b, QA d'ensemble, APK de démonstration
 
 ### Objectif

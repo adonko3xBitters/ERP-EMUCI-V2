@@ -27,7 +27,7 @@ sans contrôle par un tiers).
 | MTT-013 | Écrans du livreur et du magasinier (préparation, expédition, livraison) | App V1 | À fixer | MTT-009, MTT-010, MTT-011 | Réalisé (QA PASS, simulation ; appareil réel non essayé) |
 | MTT-014 | Scan (bobines, préparation, livraison) | App V1 | À fixer | MTT-013 | À tester (implémenté ; essai sur appareil réel requis) |
 | MTT-015 | Hors ligne niveau 1 et brouillon local | App V1 | À fixer | MTT-011, MTT-012 ; Q-009 | En cours (brouillon local du point du jour réalisé) |
-| MTT-016 | Production de l'APK Android | App V1 | À fixer | MTT-008 ; RSK-016 | À tester (APK v1 et v2 produits ; v3 en construction ; aucune installation sur appareil réel) |
+| MTT-016 | Production de l'APK Android | App V1 | À fixer | MTT-008 ; RSK-016 | À tester (APK v1, v2 et v3 produits ; aucune installation sur appareil réel) |
 | MTT-017 | Écart app/ERP — enlèvement : autorisation N+1, photos des bons de sortie, contrôle du scan côté serveur | App V1 / API | À fixer | TRV-015 | À faire |
 | MTT-018 | Écart app/ERP — observations de livraison non enregistrées par l'action `livrer` de l'ERP | App V1 / API | À fixer | TRV-015 | À faire |
 | MTT-019 | Écart app/ERP — « Signaler » une bobine non attendue : local seulement | App V1 / API | À fixer | TRV-015 | À faire |
@@ -94,6 +94,13 @@ MTT-015 → En cours ; MTT-009 inchangé (aucune preuve de clôture fournie).
 Écarts métier connus entre l'application et l'ERP, à porter au contrat
 `/api/v1` (TRV-015) : MTT-017 à MTT-022 ; branchement de l'API : MTT-023.
 Le détail des commits figure dans MTT-008.
+
+Mise à jour du 2026-12-26 (suite) : correction du libellé « Système » coupé
+dans Profil > Thème à 360 dp (`d836fe5`, QA PASS, 276 tests verts ; MTT-010),
+non incluse dans l'APK v3 ; empreinte de l'APK v3 consignée (MTT-016, statut
+À tester inchangé) ; DEC-028 → Validée ; dépôt `emuci-mobile` poussé vers un
+dépôt distant privé (RSK-018 → Maîtrisé). Question de règle métier sur
+l'ordre des créneaux du point du jour : Q-012.
 
 ---
 
@@ -521,7 +528,14 @@ Le détail des commits figure dans MTT-008.
   - `95f3265` finitions après QA d'ensemble (FAIL cosmétique → 2 cycles →
     PASS) : libellés, pluriels, identifiants insécables, messages hors ligne
     homogènes, bouton désactivé avec raison partout, glyphes présents dans les
-    polices embarquées (test cmap).
+    polices embarquées (test cmap) ;
+  - `d836fe5` (2026-12-26) : sélecteur de thème sans libellé coupé à 360 dp
+    (MTT-010) ; README sans chemin personnel (`%USERPROFILE%`,
+    `%LOCALAPPDATA%`) — 276 tests verts, `flutter analyze` 0 issue (QA PASS).
+  Remote (2026-12-26, à la demande du chef de projet) :
+  `https://github.com/adonko3xBitters/emuci-mobile`, privé ; `main` poussée
+  (`d836fe5`) et suivie ; branches `feature/*` restées locales (RSK-018 →
+  Maîtrisé).
   Rôles couverts : `coordinateur_site`, magasinier, livreur ; tout autre rôle
   → écran « utilisez l'application web ». Dépendances : DEC-028. Navigation
   du coordinateur sous 412 dp : DEC-027.
@@ -573,6 +587,17 @@ Le détail des commits figure dans MTT-008.
 - **Historique** : 2026-12-25 — créé (À faire).
   2026-12-26 — Réalisé (lot 1 `586f421`, QA PASS ; retouches `001bd52`,
   `c326d14`, `95f3265`).
+  2026-12-26 — Correction d'un défaut LOW relevé par la QA du lot 2 et
+  présent dans l'APK v3 : libellé « Système » coupé dans Profil > Thème à
+  360 dp. Commit `emuci-mobile` `d836fe5` (« Profil : sélecteur de thème sans
+  libellé coupé sur petit écran ; README sans chemin personnel ») : le
+  sélecteur mesure ses libellés et s'affiche en ligne avec icônes, en ligne
+  sans icônes, ou en colonne à grande taille de texte ; 7 tests ajoutés
+  (`test/widget/theme_selector_test.dart`). QA PASS : `flutter analyze`
+  0 issue, 276 tests verts. Limites : vérifié par tests de widgets
+  uniquement, pas de rendu réel ; l'APK v3 ne contient pas cette correction
+  (prochain APK, MTT-016). LOW acceptés : libellés dupliqués entre la liste
+  mesurée et les segments ; marges 32/26 dp en constantes. Statut inchangé.
 
 ## MTT-011 — Couche d'accès aux données conforme au futur `/api/v1`
 
@@ -719,11 +744,17 @@ Le détail des commits figure dans MTT-008.
   rangés dans `livrables/` hors dépôt :
   - v1 — 2026-12-25 — lots 1 et 2 — SHA-256 `3d2b03a5…0694f` ;
   - v2 — 2026-12-26 — 4 rôles — SHA-256 `4279afd5…670c1a` ;
-  - v3 — en cours de construction sur `95f3265` : à compléter.
+  - v3 — 2026-12-26 — `emuci-mobile-demo-debug-2026-12-26-v3.apk`, construit
+    sur `95f3265` — SHA-256
+    `41181a9935fae31470f0484e40491a88d695cc692d020ab518e537b4a5e2e9e8`.
+    Ne contient pas la correction du libellé « Système » (`d836fe5`, voir
+    MTT-010) : à embarquer dans le prochain APK.
   Outillage Android installé le 2026-12-25 (RSK-016 → Maîtrisé).
 - **Références** : DEC-024, RSK-016, RSK-017, Q-009.
 - **Historique** : 2026-12-25 — créé (À faire).
   2026-12-26 — À tester (APK v1 et v2 produits ; v3 à compléter).
+  2026-12-26 — Empreinte de l'APK v3 consignée (remplace « à compléter ») ;
+  statut inchangé (À tester, aucun essai sur appareil réel).
 
 ## MTT-017 — Écart app/ERP : enlèvement (autorisation N+1, photos des bons de sortie, scan)
 

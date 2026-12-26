@@ -25,7 +25,7 @@ fichier avec le statut « Remplacée » et un renvoi vers la nouvelle.
 | DEC-015 | `superadmin` limité à 5 parcours témoins dans MTT-003 | Validée | 2026-12-14 | Chef de projet |
 | DEC-016 | Vue des corrections du coordinateur acceptée vide dans MTT-003 | Validée | 2026-12-14 | Chef de projet |
 | DEC-017 | Script de capture conservé dans le dépôt (`outils/`) | Validée | 2026-12-14 | Chef de projet |
-| DEC-018 | Branche locale rebasée sur `upstream/main` : rien poussé, fork laissé à `983a96b` | Validée | 2026-12-24 | Chef de projet |
+| DEC-018 | Branche locale rebasée sur `upstream/main` : rien poussé, fork laissé à `983a96b` | Validée ; remplacée par DEC-029 pour le sort de la branche du fork (2026-12-26) | 2026-12-24 | Chef de projet |
 | DEC-019 | Plan « Mesurer l'existant » : full focus mobile et tablette, étapes 0 à 6 | Validée (étapes 0 à 3 lancées ; étape 3 = cadrage natif et MTT-002 allégé confirmés le 2026-12-25) | 2026-12-24 (mise à jour 2026-12-25) | Chef de projet |
 | DEC-020 | Stockage du rejeu MTT-006 : captures, manifeste et comparaison versionnés ; images de différence hors dépôt ; commit local autorisé | Validée | 2026-12-25 | Chef de projet |
 | DEC-021 | Script de comparaison `compare.js` conservé dans `outils/` | Validée | 2026-12-25 | Chef de projet |
@@ -35,7 +35,8 @@ fichier avec le statut « Remplacée » et un renvoi vers la nouvelle.
 | DEC-025 | Code de l'application dans un dépôt séparé `emuci-mobile` | Validée | 2026-12-25 | Chef de projet |
 | DEC-026 | Démarche : écrans d'abord sur données simulées, derrière une couche d'accès conforme au futur `/api/v1` | Validée | 2026-12-25 | Chef de projet |
 | DEC-027 | Application : barre du bas du coordinateur réduite à 4 entrées sous 412 dp | Validée (décision d'implémentation, non structurante) | 2026-12-26 | Orchestrateur |
-| DEC-028 | Application : dépendances `image_picker` et `mobile_scanner`, permission Android CAMERA, canal d'ouverture des réglages | Proposée (ajoutées sous l'accord de principe sur Flutter ; confirmation explicite non consignée) | 2026-12-26 | Chef de projet |
+| DEC-028 | Application : dépendances `image_picker` et `mobile_scanner`, permission Android CAMERA, canal d'ouverture des réglages | Validée (2026-12-26, en attendant l'essai sur téléphone réel ; Proposée auparavant) | 2026-12-26 | Chef de projet |
+| DEC-029 | Mise à jour de la branche du fork `docs/mobile-tablette` par force push `--force-with-lease` : exception explicitement autorisée à « jamais de force push » | Validée | 2026-12-26 | Chef de projet |
 
 ---
 
@@ -152,6 +153,11 @@ fichier avec le statut « Remplacée » et un renvoi vers la nouvelle.
   2026-12-24 — Note : sur la branche locale `docs/mobile-tablette`, rebasée le
   2026-12-24 sur `upstream/main` (DEC-018), ce commit porte désormais
   l'identifiant `5575ee3` ; l'identifiant `8b992d3` reste celui du fork.
+  2026-12-26 — Note : depuis le rebase du 2026-12-26, ce commit porte
+  localement l'identifiant `ed91d18`. Son message (« Système multi-agents
+  … ») contient le nom d'un outil, contrairement à DEC-007 : écart
+  préexistant au chantier, non réécrit (pas de réécriture d'historique). La
+  mise à jour du fork autorisée par DEC-029 publie son équivalent local.
 
 ## DEC-010 — Pondérations de la matrice de décision d'architecture
 
@@ -318,6 +324,9 @@ fichier avec le statut « Remplacée » et un renvoi vers la nouvelle.
   décision n'est prise ; toute référence Git de la documentation utilise
   désormais les nouveaux identifiants locaux.
 - **Historique** : 2026-12-24 — Validée par le chef de projet.
+  2026-12-26 — Remplacée par DEC-029 pour le sort de la branche du fork : le
+  chef de projet demande la mise à jour de `origin/docs/mobile-tablette`
+  (force push `--force-with-lease`, exception explicite).
 
 ## DEC-019 — Plan « Mesurer l'existant » : full focus mobile et tablette
 
@@ -460,6 +469,10 @@ fichier avec le statut « Remplacée » et un renvoi vers la nouvelle.
   Règles Git du nouveau dépôt (remote, branches, DEC-007) : À compléter.
 - **Historique** : 2026-12-25 — Validée par le chef de projet (outil de
   questions).
+  2026-12-26 — Remote créé à la demande du chef de projet :
+  `https://github.com/adonko3xBitters/emuci-mobile` (privé), branche `main`
+  poussée (`d836fe5`) ; voir RSK-018. Autres règles Git du dépôt (branches,
+  DEC-007) : toujours À compléter.
 
 ## DEC-026 — Démarche : écrans d'abord sur données simulées
 
@@ -502,8 +515,8 @@ fichier avec le statut « Remplacée » et un renvoi vers la nouvelle.
   projet a donné un accord de principe sur Flutter (DEC-011).
 - **Décision** : dépendances ajoutées le 2026-12-25/26 : `image_picker ^1.2.4`
   et `mobile_scanner ^7.5.1` (scanner partagé) ; permission Android `CAMERA`
-  déclarée non obligatoire ; `MainActivity.kt` : canal pour ouvrir les
-  réglages de l'appareil. Statut « Proposée » : ajout fait sous l'accord de
+  déclarée non obligatoire ; `MainActivity.kt` : canal `ci.emuci/reglages`
+  pour ouvrir les réglages de l'appareil. Statut initial « Proposée » : ajout fait sous l'accord de
   principe sur Flutter, aucune confirmation explicite propre à ces dépendances
   n'est consignée.
 - **Alternatives écartées** : À compléter.
@@ -511,3 +524,32 @@ fichier avec le statut « Remplacée » et un renvoi vers la nouvelle.
   réglages non vérifiés sur appareil réel (RSK-017) ; à confirmer par le chef
   de projet.
 - **Historique** : 2026-12-26 — consignée (Proposée).
+  2026-12-26 — Validée : confirmée par le chef de projet, en attendant
+  l'essai sur téléphone réel (RSK-017). Aucune vérification sur appareil réel
+  à cette date.
+
+## DEC-029 — Mise à jour du fork `docs/mobile-tablette` par force push
+
+- **Contexte** : la branche locale `docs/mobile-tablette` a été rebasée sur
+  `upstream/main` (2026-12-24 puis 2026-12-26) ; la branche du fork
+  `origin/docs/mobile-tablette` est restée à `983a96b` (DEC-018). Constat du
+  2026-12-26 (HEAD local `c4a9f6e`) : 5 commits propres au fork, 49 propres à
+  la branche locale (`git rev-list --left-right --count`) ; `git cherry HEAD
+  origin/docs/mobile-tablette` marque les 5 commits du fork « - » (chacun a
+  un équivalent local) : aucun contenu perdu par le remplacement. Un push
+  normal est impossible sans force push, interdit par DEC-004.
+- **Décision** : le chef de projet demande la mise à jour de la branche du
+  fork ; elle est faite par `git push --force-with-lease` de la branche
+  locale vers `origin/docs/mobile-tablette`. **Exception explicitement
+  autorisée** à la règle « jamais de force push » (DEC-004), limitée à cette
+  mise à jour de cette branche du fork ; la règle reste en vigueur pour le
+  reste.
+- **Alternatives écartées** : laisser le fork à `983a96b` (DEC-018). Autres :
+  À compléter.
+- **Conséquences** : la branche du fork reflète l'historique rebasé ; le
+  commit `ed91d18` (« Système multi-agents … »), dont le message contient le
+  nom d'un outil, y est publié sous son nouvel identifiant (écart préexistant
+  à DEC-007, non réécrit, voir DEC-009). Résultat du push : non consigné à la
+  date de cette fiche (à compléter après exécution).
+- **Historique** : 2026-12-26 — Validée par le chef de projet (demande de
+  mise à jour du fork).

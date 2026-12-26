@@ -24,7 +24,7 @@ mesurée). Statuts : Actif, Maîtrisé, Clos. Un identifiant n'est jamais réuti
 | RSK-015 | Échéance V1 au 2027-01-04 : sans API côté ERP, V1 réduite à une démonstration sur données simulées | À évaluer | À évaluer | Chef de projet | Actif |
 | RSK-016 | Chaîne de construction Android absente du poste : APK non productible | À évaluer | À évaluer | Chef de projet | Maîtrisé (2026-12-25 : outillage installé, APK de démonstration produits) |
 | RSK-017 | Aucun essai de l'application sur appareil Android réel avant la démonstration du 2027-01-04 | À évaluer | À évaluer | Chef de projet | Actif |
-| RSK-018 | Dépôt `emuci-mobile` sans sauvegarde distante (aucun remote) | À évaluer | À évaluer | Chef de projet | Actif |
+| RSK-018 | Dépôt `emuci-mobile` sans sauvegarde distante (aucun remote) | À évaluer | À évaluer | Chef de projet | Maîtrisé (2026-12-26 : dépôt distant privé, `main` poussée) |
 
 ---
 
@@ -309,5 +309,14 @@ mesurée). Statuts : Actif, Maîtrisé, Clos. Un identifiant n'est jamais réuti
 - **Mesure** : décider d'un remote (emplacement, visibilité) et d'un push
   (accord du chef de projet requis, règles Git du nouveau dépôt à compléter,
   DEC-025) ; à défaut, copie de sauvegarde hors du poste.
-- **Propriétaire** : Chef de projet — **Statut** : Actif
+- **Propriétaire** : Chef de projet — **Statut** : Maîtrisé (2026-12-26)
 - **Historique** : 2026-12-26 — créé (Actif).
+  2026-12-26 — Dépôt distant créé à la demande du chef de projet :
+  `https://github.com/adonko3xBitters/emuci-mobile`, visibilité privée ;
+  branche `main` poussée (`d836fe5`) et suivie (`main...origin/main`,
+  constaté par le scribe le 2026-12-26). Les branches `feature/corrections`,
+  `feature/magasinier`, `feature/livreur` (déjà fusionnées dans `main`)
+  restent locales. → Maîtrisé. Risque résiduel : le nom d'utilisateur Windows
+  du poste subsiste dans l'historique Git du README (4 lignes d'un ancien
+  commit) ; accepté car dépôt privé, réécriture d'historique non faite
+  (opération destructive).

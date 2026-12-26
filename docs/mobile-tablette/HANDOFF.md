@@ -2,6 +2,28 @@
 
 Dernière mise à jour : 2026-12-26.
 
+## À lire d'abord (situation au 2026-12-26, suite)
+
+- **`emuci-mobile` a un dépôt distant privé** :
+  `https://github.com/adonko3xBitters/emuci-mobile`, `main` poussée
+  (`d836fe5`) et suivie ; branches `feature/*` (fusionnées) locales
+  (RSK-018 → Maîtrisé). Le nom d'utilisateur Windows subsiste dans
+  l'historique du README (4 lignes d'un ancien commit) : accepté, ne pas
+  réécrire l'historique.
+- **`d836fe5`** : libellé « Système » coupé dans Profil > Thème à 360 dp
+  corrigé, QA PASS (276 tests verts, `flutter analyze` 0 issue), tests de
+  widgets seulement. **L'APK v3 ne le contient pas** : le prochain APK doit
+  être construit sur `d836fe5` ou plus récent (MTT-010, MTT-016).
+- APK v3 : empreinte SHA-256 consignée dans MTT-016.
+- **DEC-028 Validée** (en attendant l'essai sur téléphone réel).
+- **Fork ERP** : mise à jour de `origin/docs/mobile-tablette` par force push
+  `--force-with-lease` autorisée par le chef de projet (DEC-029, exception
+  à DEC-004, aucun contenu perdu selon `git cherry`). Résultat du push à
+  vérifier (non consigné à cette mise à jour). Hors de cette exception, la
+  règle « jamais de force push » s'applique toujours.
+- Question ouverte : Q-012 (ordre 9h → 13h → 18h du point du jour).
+- **Toujours aucun essai sur appareil réel** (RSK-017) : c'est la priorité.
+
 ## À lire d'abord (situation au 2026-12-26) — application `emuci-mobile`
 
 - **Application Flutter réalisée sur données simulées** pour le coordinateur
@@ -151,6 +173,29 @@ Dernière mise à jour : 2026-12-26.
   d'ensemble PASS (`95f3265`) ; outillage Android installé (RSK-016 →
   Maîtrisé) ; APK v1 et v2 produits ; DEC-027, DEC-028 ; RSK-017, RSK-018 ;
   MTT-017 à MTT-023 créés. Dépôt ERP rebasé sur `upstream/main` `cae0552`.
+- 2026-12-26 — `d836fe5` (libellé « Système », README sans chemin
+  personnel), QA PASS, 276 tests verts ; APK v3 produit (empreinte dans
+  MTT-016) ; DEC-028 → Validée ; dépôt distant privé `emuci-mobile`, `main`
+  poussée (RSK-018 → Maîtrisé) ; DEC-029 (mise à jour du fork par force
+  push autorisée) ; Q-012 créée.
+
+## Reste à faire — application native (mise à jour du 2026-12-26, suite)
+
+1. **Essai sur appareil Android réel**, téléphone puis tablette : APK, scan,
+   lampe, vibrations, photo du bon signé, ouverture des réglages, barre du
+   bas et sélecteur de thème à 360 dp (RSK-017, MTT-014, MTT-016 ; DEC-028
+   validée en attendant cet essai).
+2. Prochain APK construit sur `d836fe5` ou plus récent ; consigner son
+   empreinte (MTT-016).
+3. Démonstration du 2027-01-04 (sur données simulées, RSK-015).
+4. Vérifier et consigner le résultat de la mise à jour du fork (DEC-029).
+5. Q-012 à soumettre au chef de projet (DEC-006).
+6. Ensuite : API `/api/v1` (TRV-015, accord requis ; Q-010) ; MTT-017 à
+   MTT-023 ; MTT-009 et MTT-015 à clore ou requalifier ; page Réglages au
+   prochain rejeu desktop.
+
+La liste ci-dessous (2026-12-26) est conservée pour l'historique : ses
+points 1 (empreinte v3) et 6 (décisions en attente) sont réglés.
 
 ## Reste à faire — application native (mise à jour du 2026-12-26)
 

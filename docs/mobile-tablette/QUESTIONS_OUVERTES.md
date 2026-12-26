@@ -24,6 +24,7 @@ listées dans la fiche.
 | Q-009 | Application native : technologie, plateformes, hors ligne et périmètre | Chef de projet / donneur d'ordre | Partiellement répondue (2026-12-25) | 2026-12-24 |
 | Q-010 | Rôle de GayeGuy dans l'extraction des services et l'API `/api/v1` | Chef de projet / collaborateur web | Ouverte | 2026-12-25 |
 | Q-011 | Budget de l'application native | Chef de projet / donneur d'ordre | Ouverte | 2026-12-25 |
+| Q-012 | Ordre 9h → 13h → 18h imposé dans la saisie du point du jour ? | Chef de projet | Ouverte | 2026-12-26 |
 
 ---
 
@@ -215,3 +216,17 @@ listées dans la fiche.
 - **Statut** : Ouverte
 - **Historique** : 2026-12-25 — créée (question restante de la note de
   cadrage MTT-007).
+
+## Q-012 — Ordre 9h → 13h → 18h imposé dans la saisie du point du jour ?
+
+- **Question** : faut-il imposer l'ordre 9h → 13h → 18h dans la saisie du
+  point du jour de l'application ? Aujourd'hui l'application `emuci-mobile`
+  ne l'impose pas.
+- **Date** : 2026-12-26
+- **Destinataire pressenti** : chef de projet (règle métier, décision du chef
+  de projet)
+- **Impact sur le chantier** : écran du point du jour du coordinateur
+  (MTT-012) ; règle métier à aligner sur l'ERP et sur le futur contrat
+  `/api/v1` (TRV-015). Comportement de l'ERP sur ce point : À vérifier.
+- **Statut** : Ouverte
+- **Historique** : 2026-12-26 — créée.

@@ -2,6 +2,41 @@
 
 Dernière mise à jour : 2026-12-26.
 
+## Situation au 2026-12-26 (suite) — correction « Système », DEC-028 validée, dépôt distant, fork
+
+- **Libellé « Système » coupé dans Profil > Thème à 360 dp** (LOW de la QA du
+  lot 2, présent dans l'APK v3) : corrigé par `emuci-mobile` `d836fe5` ;
+  sélecteur qui mesure ses libellés (en ligne avec icônes / en ligne sans
+  icônes / en colonne à grande taille de texte) ; 7 tests ajoutés. **QA
+  PASS** : `flutter analyze` 0 issue, **276 tests verts**. Vérifié par tests
+  de widgets uniquement, pas de rendu réel ; **non inclus dans l'APK v3**
+  (prochain APK). Détail : MTT-010.
+- **README `emuci-mobile`** : chemins personnels remplacés par
+  `%USERPROFILE%` / `%LOCALAPPDATA%` (`d836fe5`). Le nom d'utilisateur
+  Windows subsiste dans l'historique Git (4 lignes d'un ancien commit du
+  README) : accepté (dépôt privé), historique non réécrit (opération
+  destructive).
+- **DEC-028 → Validée** (confirmée par le chef de projet, en attendant
+  l'essai sur téléphone réel) : `image_picker ^1.2.4`, `mobile_scanner
+  ^7.5.1`, permission `CAMERA`, canal `ci.emuci/reglages`.
+- **Dépôt distant `emuci-mobile`** créé à la demande du chef de projet :
+  `https://github.com/adonko3xBitters/emuci-mobile`, **privé** ; `main`
+  poussée (`d836fe5`) et suivie ; branches `feature/*` (déjà fusionnées)
+  restées locales. **RSK-018 → Maîtrisé**.
+- **APK v3** (`emuci-mobile-demo-debug-2026-12-26-v3.apk`, construit sur
+  `95f3265`) : SHA-256 consigné dans MTT-016 (À tester, aucun appareil réel).
+- **Fork ERP** : le chef de projet demande la mise à jour de
+  `origin/docs/mobile-tablette` ; elle se fait par force push
+  `--force-with-lease`, **exception explicitement autorisée** (DEC-029). Les
+  5 commits du fork ont tous un équivalent local (`git cherry` : tous « - »),
+  aucun contenu perdu. Résultat du push : non consigné à cette mise à jour.
+  Le commit « Système multi-agents … » (local `ed91d18`), antérieur au
+  chantier, contient le nom d'un outil dans son message, contrairement à
+  DEC-007 : préexistant, non réécrit (DEC-009).
+- **Nouvelle question** : Q-012 (imposer l'ordre 9h → 13h → 18h dans la
+  saisie du point du jour ? l'application ne l'impose pas aujourd'hui).
+- **Toujours aucun essai sur appareil réel** (RSK-017).
+
 ## Situation au 2026-12-26 — application `emuci-mobile` : lots 1 à 4b réalisés
 
 - **Application Flutter, dépôt séparé `emuci-mobile`** (DEC-025) : local,
@@ -210,6 +245,16 @@ d'une section de renvoi à la fin de `CLAUDE.md`.
 
 ## Prochaine tâche
 
+Mise à jour du 2026-12-26 (suite) : (1) **essai sur appareil Android réel**
+(téléphone puis tablette ; scan, photo, réglages, navigation, sélecteur de
+thème) — RSK-017 ; (2) produire le prochain APK incluant `d836fe5` et
+consigner son empreinte (MTT-016) ; (3) démonstration du 2027-01-04 ; (4)
+ensuite, API `/api/v1` (TRV-015, accord requis ; MTT-017 à MTT-023).
+Décisions réglées ce jour : DEC-028 (Validée), remote `emuci-mobile`
+(RSK-018), mise à jour du fork (DEC-029). Question ouverte : Q-012. Ajouter
+la page Réglages au prochain rejeu de non-régression desktop. Le texte
+ci-dessous est conservé pour l'historique.
+
 Mise à jour du 2026-12-26 : (1) terminer l'APK v3 et consigner son
 empreinte ; (2) **essai sur appareil Android réel** (téléphone puis
 tablette ; scan, photo, réglages, navigation) — RSK-017 ; (3) démonstration
@@ -279,6 +324,12 @@ obtenir ; push de `docs/mobile-tablette` vers le fork après le rebase du
 `emuci-mobile` (RSK-018). DEC-027 (barre du bas du coordinateur) validée par
 l'orchestrateur (décision d'implémentation).
 
+Mise à jour du 2026-12-26 (suite) : ces trois points ne sont plus en
+attente — DEC-028 **Validée** par le chef de projet (en attendant l'essai sur
+téléphone réel) ; push du fork autorisé par force push `--force-with-lease`
+(DEC-029, exception explicite ; DEC-018 remplacée sur ce point) ; remote de
+`emuci-mobile` créé (privé, RSK-018 → Maîtrisé).
+
 DEC-011 (technologie mobile) n'est plus en attente : **Validée le
 2026-12-25 — Flutter** (elle figurait ici « En attente » depuis le
 2026-12-14). Décisions validées le 2026-12-25 : DEC-020 (stockage MTT-006,
@@ -294,6 +345,10 @@ Décisions validées le 2026-12-24 : DEC-018 (ne rien pousser, fork laissé à
 Détail : `DECISIONS.md`.
 
 ## Questions ouvertes
+
+Mise à jour du 2026-12-26 : Q-012 créée (imposer l'ordre 9h → 13h → 18h dans
+la saisie du point du jour ? règle métier, décision du chef de projet ;
+l'application ne l'impose pas aujourd'hui).
 
 Mise à jour du 2026-12-25 : Q-009 → Partiellement répondue (Flutter, notre
 chantier, Android d'abord, V1 élargie ; restent hors ligne, distribution,
@@ -475,4 +530,14 @@ l'historique) :
 | `upstream/main` (GayeGuy) | `cae0552` (3 commits « Réglages » de plus que `6c580ef`) |
 | Branche du fork `origin/docs/mobile-tablette` | divergente : 5 commits propres au fork, 48 propres à la branche locale (`git rev-list --left-right --count`, 2026-12-26) ; un push exigerait un force push, accord explicite requis |
 | Dépôt `emuci-mobile` | branche `main`, dernier commit `95f3265` ; aucun remote, rien poussé (RSK-018) |
+| Non suivi à la racine | `Logo EMUCI.png` (signalé, non traité) |
+
+Complément du 2026-12-26 (suite, constaté par le scribe ; le tableau
+ci-dessus est conservé pour l'historique) :
+
+| Élément | Valeur |
+|---|---|
+| HEAD (dépôt ERP) | `c4a9f6e` (commit local « application native, lots 1 à 4, APK de démonstration ») |
+| Branche du fork `origin/docs/mobile-tablette` | encore `983a96b` à cette mise à jour ; 5 commits propres au fork, 49 propres à la branche locale ; `git cherry` : les 5 ont un équivalent local ; mise à jour par force push `--force-with-lease` autorisée (DEC-029), résultat non consigné |
+| Dépôt `emuci-mobile` | `main` = `d836fe5`, suivie par `origin/main` (`https://github.com/adonko3xBitters/emuci-mobile`, privé) ; `feature/corrections`, `feature/magasinier`, `feature/livreur` locales |
 | Non suivi à la racine | `Logo EMUCI.png` (signalé, non traité) |
