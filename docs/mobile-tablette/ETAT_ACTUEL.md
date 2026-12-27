@@ -1,6 +1,80 @@
 # État actuel du chantier
 
-Dernière mise à jour : 2026-12-26.
+Dernière mise à jour : 2026-12-27.
+
+## Situation au 2026-12-27 (suite) — réponses du chef de projet, push
+
+Réponses du chef de projet du 2026-12-27 (outil de questions interactives,
+DEC-006) :
+- **D3 confirmée** (« Oui, comme l'ERP ») : le stock du coordinateur baisse
+  quand le superviseur valide un point 18h avec écart, et non plus à la
+  soumission. **DEC-039 → Validée.**
+- **Libellé « Écart autorisé » retenu** sur mobile (au lieu de « Avec
+  écart » de l'ERP, compris par les testeurs comme « rien n'est fait ») :
+  DEC-038 (historique) ; **MTT-034 → Réalisé**.
+- **Q-014 → Partiellement répondue** : restent ouverts les arbitrages de
+  l'orchestrateur (point 2) et le libellé « Visa Direction Générale »
+  (point 4, MTT-046).
+- **Push approuvé** (« Oui, pousser les deux ») : l'application
+  `emuci-mobile` a été **poussée le 2026-12-27** (`6cdea1f..94d899e` sur
+  `main`, dépôt privé ; RSK-018). La documentation du chantier est
+  **rebasée sur `upstream/main` et poussée sur le fork le 2026-12-27** par
+  l'orchestrateur, juste après cette mise à jour (nouveaux identifiants de
+  commit non consignés ici).
+- **Suite choisie** : correction des défauts mineurs — MTT-038 (message
+  « Indiquez un commentaire » après enregistrement), MTT-036 (statut des
+  sites Sud/Est), MTT-037 (« Conforme (automatique) » après validation
+  manuelle), MTT-039 et MTT-040 (couleur de « Écart autorisé », encadré) —
+  **En cours** ; partage de l'APK n°8 (`EMUCI-test-1.0.0-test.8.apk`) au
+  groupe WhatsApp IT **à faire par le chef de projet** (MTT-016 ; non
+  confirmé, pas de « Transmis »).
+- **Non retenus pour l'instant** : raccourcir les libellés du superviseur
+  (MTT-044) et vérification tablette sur émulateur (MTT-024) — À faire.
+
+## Situation au 2026-12-27 — six profils supplémentaires dans l'application
+
+- **Demande du chef de projet** : implémenter dans `emuci-mobile`
+  `superviseur_operation` et `gestionnaire_stock_bobines` (intérêt fort),
+  ainsi que `gestionnaire_operation`, `gestionnaire_stock`,
+  `superviseur_achat` et `lecteur` (PDG) ; « Je ne veux aucune
+  régression ! ». Arbitrages du chef de projet et de l'orchestrateur :
+  DEC-038 (les arbitrages de l'orchestrateur y sont signalés comme tels).
+- **D3 (DEC-039, Proposée)** : point 18h sans écart validé et stock déduit
+  une fois ; avec écart, attente du superviseur sans déduction ; déduction à
+  la validation du superviseur. Effet visible : stock du coordinateur
+  inchangé jusqu'à la validation. Confirmation du chef de projet attendue
+  (Q-014). MTT-032 traité.
+- **`emuci-mobile`, branche `main`** : 6 commits **locaux, non poussés**
+  après `6cdea1f` : `6b3c0b0` (socle des 6 profils), `1eef6e2` (ancrages par
+  lot), `cd41271` (6 lots), `7b35451` (intégration), `e07c66c` (correction du
+  cycle 1), `94d899e` (affichage du stock du matin). **662 tests verts.**
+  *(Mise à jour 2026-12-27 : poussés le 2026-12-27, `6cdea1f..94d899e`,
+  voir la situation « suite » ci-dessus.)*
+- **Non-régression** : sonde indépendante sur les comptes coord,
+  coord.bloque, magasinier et livreur à 08:10, 14:30 et 18:40 : identique à
+  `6cdea1f` hors effet de D3. **Revues** : 2 FAIL au premier passage (double
+  réajustement du stock du matin en cas de changement de décision ;
+  fonctions du coordinateur ouvertes aux nouveaux rôles côté simulateur),
+  corrigés ; revue de vérification PASS.
+- **QA sur téléphone réel (Samsung S23)** : APK test.7 (passes 1 et 2) et
+  test.8 PASS. Défaut trouvé sur l'appareil (décision du GSB enregistrée mais
+  affichée « Avec écart » avec un formulaire vide) corrigé : libellé « Écart
+  autorisé », « N écarts décidés », encadré « Décision enregistrée ».
+- **Livrables** (hors dépôt, release R8 universels, clé debug, RSK-020) :
+  `EMUCI-test-1.0.0-test.7.apk` et `EMUCI-test-1.0.0-test.8.apk`
+  (versionCode 8, versionName 1.0.0-test.8) ; empreintes dans MTT-016.
+- **Écarts et points ouverts** : MTT-034 à MTT-047 (libellés, couleurs,
+  cohérence Sites / Stock matin, révision d'une décision du GSB, données de
+  démonstration après minuit, barre du superviseur, droits hérités du
+  magasinier et du livreur, etc.) ; Q-013 complétée (points 11 et 12) ;
+  Q-014 créée.
+- **API** : `ROADMAP_API_V1.md` complétée (endpoints des profils
+  supplémentaires, contrats signalés) ; TRV-015 et TRV-009 complétés.
+- **Fork ERP** : correction — `d07e209` n'est plus « local, non poussé » :
+  réécrit en `7a341db` par le rebase du 2026-12-26 (18:23 UTC) sur
+  `upstream/main` `c26ced4`, puis la branche `docs/mobile-tablette` a été
+  poussée sur le fork (`origin/docs/mobile-tablette` = `f14ab77`).
+- **Tablette** : vérification sur émulateur toujours en attente (MTT-024).
 
 ## Situation au 2026-12-26 (fin de journée) — application vivante, déverrouillage, essais sur téléphone réel, APK de test
 
@@ -39,7 +113,9 @@ Dernière mise à jour : 2026-12-26.
 - **Tablette** : aucune tablette physique ; vérification sur émulateur
   demandée, non faite (émulateur et image système non installés) : MTT-024.
 - **Fork ERP** : push `--force-with-lease` effectué (`99c8026`, DEC-029,
-  aucun contenu perdu) ; `d07e209` local, non poussé.
+  aucun contenu perdu) ; `d07e209` local, non poussé. *(Corrigé le
+  2026-12-27 : réécrit en `7a341db` puis poussé avec `f14ab77`, voir la
+  situation au 2026-12-27.)*
 - **Nouveau backlog** : MTT-024 à MTT-032 (dont 5 de sévérité basse).
 
 ## Situation au 2026-12-26 (suite) — correction « Système », DEC-028 validée, dépôt distant, fork
@@ -285,6 +361,23 @@ d'une section de renvoi à la fin de `CLAUDE.md`.
 
 ## Prochaine tâche
 
+Mise à jour du 2026-12-27 (suite) : (1) corriger les défauts mineurs
+MTT-036 à MTT-040 (En cours) ; (2) partage de l'APK n°8 au groupe IT par le
+chef de projet (MTT-016, à confirmer) ; (3) Q-014 points 2 et 4 (arbitrages
+de l'orchestrateur, « Visa Direction Générale ») et Q-013 points 11 et 12 ;
+(4) MTT-044 et MTT-024 non retenus pour l'instant ; (5) démonstration du
+2027-01-04. Le push de `emuci-mobile` est fait (2026-12-27). Le texte
+ci-dessous est conservé pour l'historique.
+
+Mise à jour du 2026-12-27 : (1) arbitrages du chef de projet (Q-014 : D3,
+arbitrages de l'orchestrateur, libellés ; Q-013 points 11 et 12) par l'outil
+de questions (DEC-006) ; (2) push de `emuci-mobile` (6 commits après
+`6cdea1f`) seulement sur accord ; (3) corrections mineures MTT-034 à
+MTT-047 selon arbitrage ; (4) vérification tablette sur émulateur (MTT-024,
+en attente) ; (5) partage éventuel de l'APK test.8 (décision du chef de
+projet, RSK-020) ; (6) démonstration du 2027-01-04. Le texte ci-dessous est
+conservé pour l'historique.
+
 Mise à jour du 2026-12-26 (suite) : (1) **essai sur appareil Android réel**
 (téléphone puis tablette ; scan, photo, réglages, navigation, sélecteur de
 thème) — RSK-017 ; (2) produire le prochain APK incluant `d836fe5` et
@@ -357,6 +450,16 @@ menée le 2026-12-14.
 | DEC-012 | Orientation SGI | En attente (phase 3) |
 | DEC-013 | Moteur de base cible | En attente (phase 3) |
 
+Ajout du 2026-12-27 : DEC-039 (D3, point 18h et déduction du stock) —
+Proposée, confirmation du chef de projet attendue (Q-014) ; arbitrages de
+l'orchestrateur de DEC-038 à faire confirmer ; DEC-036 (icône) toujours
+Proposée.
+
+Mise à jour du 2026-12-27 (suite) : DEC-039 n'est plus en attente —
+**Validée** le 2026-12-27 par le chef de projet (« Oui, comme l'ERP »,
+Q-014). Restent à confirmer : arbitrages de l'orchestrateur de DEC-038 ;
+DEC-036 (icône).
+
 Ajout du 2026-12-26 : DEC-028 (dépendances `image_picker`, `mobile_scanner`,
 permission `CAMERA`) — Proposée, confirmation explicite du chef de projet à
 obtenir ; push de `docs/mobile-tablette` vers le fork après le rebase du
@@ -385,6 +488,15 @@ Décisions validées le 2026-12-24 : DEC-018 (ne rien pousser, fork laissé à
 Détail : `DECISIONS.md`.
 
 ## Questions ouvertes
+
+Mise à jour du 2026-12-27 (suite) : Q-014 → Partiellement répondue (D3
+confirmée, libellé « Écart autorisé » retenu) ; restent ouverts les
+arbitrages de l'orchestrateur et le libellé « Visa Direction Générale ».
+
+Mise à jour du 2026-12-27 : Q-014 créée (confirmer D3, les arbitrages de
+l'orchestrateur et les libellés « Écart autorisé » et « Visa Direction
+Générale ») ; Q-013 complétée (points 11 : révision d'une décision du GSB ;
+12 : synthèse des sites).
 
 Mise à jour du 2026-12-26 : Q-012 créée (imposer l'ordre 9h → 13h → 18h dans
 la saisie du point du jour ? règle métier, décision du chef de projet ;
@@ -507,6 +619,10 @@ Détail : `RISQUES.md`.
 
 ## Tests
 
+- 2026-12-27 — `emuci-mobile` (`94d899e`, local) : 662 tests verts ; sonde
+  de non-régression indépendante identique à `6cdea1f` hors effet de D3 ;
+  revue de vérification PASS ; QA sur téléphone réel (Samsung S23) PASS avec
+  les APK test.7 et test.8 (MTT-033). Aucune tablette essayée.
 - 2026-12-26 — Application `emuci-mobile` (dépôt séparé) : 269 tests verts,
   `flutter analyze` 0 issue (`95f3265`) ; simulation de viewport (build web,
   Chromium headless) ; aucun essai sur appareil réel. Le dépôt ERP n'a
@@ -581,3 +697,24 @@ ci-dessus est conservé pour l'historique) :
 | Branche du fork `origin/docs/mobile-tablette` | encore `983a96b` à cette mise à jour ; 5 commits propres au fork, 49 propres à la branche locale ; `git cherry` : les 5 ont un équivalent local ; mise à jour par force push `--force-with-lease` autorisée (DEC-029), résultat non consigné |
 | Dépôt `emuci-mobile` | `main` = `d836fe5`, suivie par `origin/main` (`https://github.com/adonko3xBitters/emuci-mobile`, privé) ; `feature/corrections`, `feature/magasinier`, `feature/livreur` locales |
 | Non suivi à la racine | `Logo EMUCI.png` (signalé, non traité) |
+
+Références Git au 2026-12-27 (constatées par le scribe ; les tableaux
+ci-dessus sont conservés pour l'historique) :
+
+| Élément | Valeur |
+|---|---|
+| Branche de travail (dépôt ERP) | `docs/mobile-tablette`, rebasée le 2026-12-26 à 18:23 UTC sur `upstream/main` = `c26ced4` (reflog) |
+| HEAD | `f14ab77` ; `d07e209` réécrit en `7a341db` par ce rebase |
+| Branche du fork `origin/docs/mobile-tablette` | `f14ab77` : à jour avec la branche locale (poussée) ; mode du push non consigné |
+| Divergence avec `upstream/main` | 0 commit en retard, 10 commits propres (`git rev-list --left-right --count`) |
+| Dépôt `emuci-mobile` | `main` = `94d899e` (selon le compte rendu reçu) ; 6 commits locaux non poussés après `6cdea1f` |
+| Non suivi à la racine | `Logo EMUCI.png` (signalé, non traité) |
+| Documentation du 2026-12-27 | modifiée dans `docs/mobile-tablette/`, non committée |
+
+Complément du 2026-12-27 (suite, selon le compte rendu de l'orchestrateur ;
+le tableau ci-dessus est conservé pour l'historique) :
+
+| Élément | Valeur |
+|---|---|
+| Dépôt `emuci-mobile` | `main` poussée le 2026-12-27 : `6cdea1f..94d899e` (dépôt privé), push approuvé par le chef de projet |
+| Branche `docs/mobile-tablette` (dépôt ERP) | rebasée sur `upstream/main` et poussée sur le fork le 2026-12-27 par l'orchestrateur (opération faite après cette mise à jour ; nouveaux identifiants de commit non consignés ici) |

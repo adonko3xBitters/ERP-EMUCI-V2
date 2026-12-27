@@ -187,6 +187,11 @@ Les secrets ne sont jamais recopiés dans ce registre.
 - **Arbitrages nécessaires** : accord du collaborateur web.
 - **Statut de coordination** : non engagé.
 - **Priorité** : P2 — **Statut** : Identifié — **Historique** : 2026-12-14 — Identifié.
+  2026-12-27 — Complété (constat lors de l'implémentation des profils
+  supplémentaires de l'application, DEC-038) : le slug « gsb » n'existe pas,
+  le GSB est `gestionnaire_stock_bobines` ; le « PDG » décrit dans
+  `CLAUDE.md` (rôle `pdg`) correspond au rôle `lecteur`. Statut et priorité
+  inchangés ; `CLAUDE.md` non modifié.
 
 ## TRV-010 — Render en plan free
 
@@ -380,3 +385,13 @@ Les secrets ne sont jamais recopiés dans ce registre.
   10 décisions à arbitrer, reprises en Q-013), à partager avec le mainteneur
   de l'ERP — non transmise. Statut et priorité inchangés : Identifié, non
   fixée.
+  2026-12-27 — L'application (données simulées) couvre six profils
+  supplémentaires (DEC-038, MTT-033). Endpoints à ajouter au contrat
+  (`ROADMAP_API_V1.md` § 3, « Profils supplémentaires ») : supervision des
+  points, stock du matin et réponses, validation des commandes, visas,
+  achats / FEB, lectures multi-sites ; contrats signalés : champs facultatifs
+  du point (`elements_modif`, `justification_superviseur`, `site_nom`,
+  `ecart_optoplate`), synthèse des sites à enrichir (import présent, point
+  18h validé). Règle D3 alignée sur l'ERP (DEC-039). Écarts : MTT-035,
+  MTT-036, MTT-042, MTT-047. Aucune intervention côté ERP. Statut et
+  priorité inchangés : Identifié, non fixée.

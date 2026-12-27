@@ -24,7 +24,7 @@ mesurée). Statuts : Actif, Maîtrisé, Clos. Un identifiant n'est jamais réuti
 | RSK-015 | Échéance V1 au 2027-01-04 : sans API côté ERP, V1 réduite à une démonstration sur données simulées | À évaluer | À évaluer | Chef de projet | Actif |
 | RSK-016 | Chaîne de construction Android absente du poste : APK non productible | À évaluer | À évaluer | Chef de projet | Maîtrisé (2026-12-25 : outillage installé, APK de démonstration produits) |
 | RSK-017 | Aucun essai de l'application sur appareil Android réel avant la démonstration du 2027-01-04 | À évaluer | À évaluer | Chef de projet | Actif — atténué (2026-12-26 : essais PASS sur téléphone réel ; tablette non essayée, points non vérifiés) |
-| RSK-018 | Dépôt `emuci-mobile` sans sauvegarde distante (aucun remote) | À évaluer | À évaluer | Chef de projet | Maîtrisé (2026-12-26 : dépôt distant privé, `main` poussée ; commits postérieurs à `d836fe5` poussés le 2026-12-26, `d836fe5..6cdea1f`) |
+| RSK-018 | Dépôt `emuci-mobile` sans sauvegarde distante (aucun remote) | À évaluer | À évaluer | Chef de projet | Maîtrisé (2026-12-26 : dépôt distant privé, `main` poussée ; commits postérieurs à `d836fe5` poussés le 2026-12-26, `d836fe5..6cdea1f` ; 6 commits postérieurs poussés le 2026-12-27, `6cdea1f..94d899e`) |
 | RSK-019 | Règles décidées côté application absentes de l'ERP (ordre des créneaux, journée sans production, point rejeté = fait) | À évaluer | À évaluer | Chef de projet | Actif |
 | RSK-020 | APK de test signé avec la clé debug publique | À évaluer | À évaluer | Chef de projet | Actif (diffusion limitée au groupe IT) |
 
@@ -307,6 +307,10 @@ mesurée). Statuts : Actif, Maîtrisé, Clos. Un identifiant n'est jamais réuti
   de démarrage, icône dans le tiroir, « utiliser le code » du verrou, aperçu
   des applications récentes ; aucune tablette essayée (MTT-024). Statut :
   Actif — atténué.
+  2026-12-27 — Six profils supplémentaires (MTT-033) : QA sur téléphone réel
+  (Samsung S23) PASS avec les APK test.7 (passes 1 et 2) et test.8 ; un
+  défaut d'affichage trouvé sur l'appareil a été corrigé. Tablette toujours
+  non essayée (émulateur en attente, MTT-024). Statut inchangé.
 
 ## RSK-018 — Dépôt `emuci-mobile` sans sauvegarde distante
 
@@ -339,6 +343,16 @@ mesurée). Statuts : Actif, Maîtrisé, Clos. Un identifiant n'est jamais réuti
   `d566ec9`, `6cdea1f`) ; aucun message de commit ne mentionne d'outil d'IA
   (DEC-007). Plus aucun commit de `main` en attente de push. Statut
   inchangé (Maîtrisé).
+  2026-12-27 — Six commits **locaux, non poussés** après `6cdea1f` :
+  `6b3c0b0`, `1eef6e2`, `cd41271`, `7b35451`, `e07c66c`, `94d899e` (six
+  profils supplémentaires, MTT-033). Push sur accord du chef de projet.
+  Statut inchangé (Maîtrisé), à surveiller tant que ces commits ne sont pas
+  poussés.
+  2026-12-27 — Push approuvé par le chef de projet (outil de questions
+  interactives, « Oui, pousser les deux ») ; les six commits ont été poussés
+  le 2026-12-27 sur `main` du dépôt distant privé : `6cdea1f..94d899e`. Plus
+  aucun commit de `main` en attente de push selon le compte rendu reçu.
+  Statut inchangé (Maîtrisé).
 
 ## RSK-019 — Règles décidées côté application absentes de l'ERP
 
@@ -370,3 +384,6 @@ mesurée). Statuts : Actif, Maîtrisé, Clos. Un identifiant n'est jamais réuti
 - **Propriétaire** : Chef de projet — **Statut** : Actif (diffusion
   limitée au groupe IT)
 - **Historique** : 2026-12-26 — créé (Actif).
+  2026-12-27 — Les APK `EMUCI-test-1.0.0-test.7.apk` et
+  `EMUCI-test-1.0.0-test.8.apk` sont aussi signés avec la clé debug
+  (MTT-016). Partage éventuel de test.8 : non décidé. Statut inchangé.

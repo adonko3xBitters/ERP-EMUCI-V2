@@ -1,6 +1,73 @@
 # Passation (handoff)
 
-Dernière mise à jour : 2026-12-26.
+Dernière mise à jour : 2026-12-27.
+
+## À lire d'abord (situation au 2026-12-27, suite) — réponses du chef de projet
+
+- **DEC-039 (D3) Validée** le 2026-12-27 : confirmée par le chef de projet
+  (« Oui, comme l'ERP ») ; le stock du coordinateur baisse à la validation
+  d'un point 18h avec écart par le superviseur.
+- **Libellé « Écart autorisé » retenu** sur mobile (DEC-038, historique ;
+  MTT-034 → Réalisé). Le web n'est pas concerné.
+- **Q-014 Partiellement répondue** : restent ouverts les arbitrages de
+  l'orchestrateur (point 2) et « Visa Direction Générale » (point 4,
+  MTT-046).
+- **`emuci-mobile` poussée le 2026-12-27** (`6cdea1f..94d899e` sur `main`,
+  dépôt privé, push approuvé « Oui, pousser les deux » ; RSK-018). La
+  section ci-dessous qui la dit « locale, non poussée » est périmée sur ce
+  point.
+- **Documentation** : rebasée sur `upstream/main` et poussée sur le fork le
+  2026-12-27 par l'orchestrateur, juste après cette mise à jour (nouveaux
+  identifiants non consignés ici : vérifier `git log` à la reprise).
+- **En cours** : défauts mineurs MTT-036, MTT-037, MTT-038, MTT-039,
+  MTT-040.
+- **APK n°8** (`EMUCI-test-1.0.0-test.8.apk`) : à partager au groupe
+  WhatsApp IT **par le chef de projet** (MTT-016) ; partage non confirmé.
+- **Non retenus pour l'instant** : MTT-044 (libellés du superviseur),
+  MTT-024 (tablette sur émulateur) — À faire.
+
+### Prochaines étapes
+
+1. Corriger MTT-036 à MTT-040 (QA et revue avant tout statut « Réalisé »).
+2. Confirmer auprès du chef de projet le partage de l'APK n°8 (MTT-016).
+3. Q-014 points 2 et 4 ; Q-013 points 11 et 12 (outil de questions,
+   DEC-006).
+4. Démonstration du 2027-01-04.
+
+## À lire d'abord (situation au 2026-12-27)
+
+- **Six profils supplémentaires dans `emuci-mobile`** (demande du chef de
+  projet, « Je ne veux aucune régression ! ») : superviseur d'opération, GSB,
+  gestionnaire d'opération, gestionnaire de stock, superviseur achat,
+  lecteur (PDG). Arbitrages : DEC-038 (ceux de l'orchestrateur y sont
+  signalés comme tels). Réalisation : MTT-033.
+- **D3 (DEC-039, Proposée)** : point 18h sans écart validé, stock déduit une
+  fois ; avec écart, attente du superviseur sans déduction ; déduction à la
+  validation. Le stock du coordinateur reste inchangé jusqu'à la validation.
+  À faire confirmer (Q-014).
+- **`emuci-mobile` `main` à `94d899e`** : 6 commits **locaux, non poussés**
+  après `6cdea1f` (`6b3c0b0`, `1eef6e2`, `cd41271`, `7b35451`, `e07c66c`,
+  `94d899e`) ; 662 tests verts. Push seulement sur accord.
+- **Preuves** : sonde de non-régression indépendante identique à `6cdea1f`
+  hors effet de D3 ; revue PASS après correction de 2 FAIL ; QA sur S23 réel
+  PASS (APK test.7 passes 1 et 2, test.8) ; défaut d'affichage de la décision
+  du GSB corrigé.
+- **APK** `EMUCI-test-1.0.0-test.7.apk` et `EMUCI-test-1.0.0-test.8.apk`
+  (hors dépôt, clé debug, RSK-020) : empreintes dans MTT-016.
+- **Fork ERP** : `docs/mobile-tablette` poussée, `origin` = `f14ab77`
+  (`d07e209` réécrit en `7a341db` par le rebase du 2026-12-26 sur
+  `c26ced4`). La documentation du 2026-12-27 est modifiée, non committée.
+- Points ouverts : MTT-034 à MTT-047 ; Q-013 (points 11 et 12) ; Q-014.
+
+### Prochaines étapes
+
+1. Arbitrages du chef de projet (outil de questions, DEC-006) : Q-014 (D3,
+   arbitrages de l'orchestrateur, libellés) ; Q-013 points 11 et 12.
+2. Push de `emuci-mobile` (6 commits) sur accord du chef de projet.
+3. Corrections mineures (MTT-034 à MTT-047) selon les arbitrages.
+4. Vérification tablette sur émulateur (MTT-024, en attente).
+5. Partage éventuel de l'APK test.8 (décision du chef de projet, groupe IT,
+   RSK-020).
 
 ## À lire d'abord (situation au 2026-12-26, fin de journée)
 
@@ -13,6 +80,9 @@ Dernière mise à jour : 2026-12-26.
   avec le dépôt distant privé.
 - **Fork ERP** : `docs/mobile-tablette` poussée (`99c8026`, DEC-029) ;
   `d07e209` et la présente mise à jour documentaire locaux, non poussés.
+  *(Corrigé le 2026-12-27 : réécrits en `7a341db` et `f14ab77` par le
+  rebase du 2026-12-26 et poussés ; `origin/docs/mobile-tablette` =
+  `f14ab77`.)*
   Push normal (sans force) de la branche annoncé par l'orchestrateur à la
   suite du commit de documentation : résultat non consigné à cette mise à
   jour.
@@ -312,6 +382,9 @@ DEC-026 validées (stockage MTT-006, `compare.js`, avancer sans confirmation
 écrite et échéance 2027-01-04, périmètre V1, notre chantier et Android
 d'abord, dépôt séparé `emuci-mobile`, écrans sur données simulées). Voir
 `DECISIONS.md`.
+Le 2026-12-26 : DEC-027 à DEC-037 (voir `DECISIONS.md`). Le 2026-12-27 :
+DEC-038 (six profils supplémentaires, Validée ; arbitrages de
+l'orchestrateur à confirmer) et DEC-039 (D3, Proposée, Q-014).
 
 ## Hypothèses de travail
 

@@ -27,7 +27,7 @@ sans contrôle par un tiers).
 | MTT-013 | Écrans du livreur et du magasinier (préparation, expédition, livraison) | App V1 | À fixer | MTT-009, MTT-010, MTT-011 | Réalisé (QA PASS, simulation ; appareil réel non essayé) |
 | MTT-014 | Scan (bobines, préparation, livraison) | App V1 | À fixer | MTT-013 | À tester (implémenté ; essai sur appareil réel requis) |
 | MTT-015 | Hors ligne niveau 1 et brouillon local | App V1 | À fixer | MTT-011, MTT-012 ; Q-009 | En cours (brouillon local du point du jour réalisé) |
-| MTT-016 | Production de l'APK Android | App V1 | À fixer | MTT-008 ; RSK-016 | À tester (APK v1 à v6 et APK de test produits ; essais sur téléphone réel PASS v6 et APK de test le 2026-12-26 ; points non vérifiés, tablette non essayée) |
+| MTT-016 | Production de l'APK Android | App V1 | À fixer | MTT-008 ; RSK-016 | À tester (APK v1 à v6 et APK de test produits ; essais sur téléphone réel PASS v6 et APK de test le 2026-12-26 ; APK test.7 et test.8 PASS sur téléphone réel le 2026-12-27 ; points non vérifiés, tablette non essayée ; test.8 à partager au groupe IT par le chef de projet, non confirmé) |
 | MTT-017 | Écart app/ERP — enlèvement : autorisation N+1, photos des bons de sortie, contrôle du scan côté serveur | App V1 / API | À fixer | TRV-015 | À faire |
 | MTT-018 | Écart app/ERP — observations de livraison non enregistrées par l'action `livrer` de l'ERP | App V1 / API | À fixer | TRV-015 | À faire |
 | MTT-019 | Écart app/ERP — « Signaler » une bobine non attendue : local seulement | App V1 / API | À fixer | TRV-015 | À faire |
@@ -43,7 +43,22 @@ sans contrôle par un tiers).
 | MTT-029 | Écran opaque du verrou visible sur le volet de notifications et en écran partagé | App V1 | À fixer (sévérité basse) | DEC-030 | À faire |
 | MTT-030 | Observateur de navigation absent des branches du shell | App V1 | À fixer (sévérité basse, futur) | MTT-008 | À faire |
 | MTT-031 | Message M20 « le superviseur la confirmera » à revérifier avec l'API réelle | App V1 / API | À fixer | DEC-031 ; MTT-023 | À faire |
-| MTT-032 | Écart mock/ERP (H8) : déduction du stock à la soumission (mock) au lieu de la validation (ERP) | App V1 / API | À fixer (sévérité basse) | MTT-011 ; MTT-023 | À faire |
+| MTT-032 | Écart mock/ERP (H8) : déduction du stock à la soumission (mock) au lieu de la validation (ERP) | App V1 / API | À fixer (sévérité basse) | MTT-011 ; MTT-023 | Réalisé (2026-12-27, D3 — DEC-039, Validée le 2026-12-27, Q-014) |
+| MTT-033 | Application : six profils supplémentaires (superviseur d'opération, GSB, gestionnaire d'opération, gestionnaire de stock, superviseur achat, lecteur/PDG) | App V1 | À fixer | DEC-038, DEC-039 ; MTT-011 | Réalisé (2026-12-27 : 662 tests verts, revue PASS, QA sur téléphone réel PASS ; commits poussés le 2026-12-27, `6cdea1f..94d899e`) |
+| MTT-034 | Libellé « Écart autorisé » (application) au lieu de « Avec écart » (ERP) — à valider | App V1 | À fixer | MTT-033 ; Q-014 | Réalisé (2026-12-27 : libellé retenu par le chef de projet, Q-014) |
+| MTT-035 | Révision d'une décision du GSB : la démonstration restaure le stock et retire la correction, l'ERP non | App V1 / API | À fixer | MTT-033 ; TRV-015 ; Q-013 | À faire (à trancher pour l'API v1) |
+| MTT-036 | Sud/Est : écran Sites « À valider » contre Stock matin « Action impossible » | App V1 / API | À fixer | MTT-033 ; TRV-015 | En cours (2026-12-27 ; synthèse des sites à enrichir, contrat API) |
+| MTT-037 | « Conforme (automatique) » affiché après une validation manuelle | App V1 | À fixer | MTT-033 | En cours (2026-12-27) |
+| MTT-038 | Message « Indiquez un commentaire » restant après enregistrement | App V1 | À fixer | MTT-033 | En cours (2026-12-27) |
+| MTT-039 | Couleur de « Écart autorisé » différente entre Stock matin et Sites | App V1 | À fixer | MTT-033 | En cours (2026-12-27) |
+| MTT-040 | Encadré de confirmation en couleur d'avertissement (composant partagé) | App V1 | À fixer | MTT-033 | En cours (2026-12-27) |
+| MTT-041 | Réponse du coordinateur masquée en cas de second réajustement | App V1 | À fixer | MTT-033 | À faire |
+| MTT-042 | Simulateur : lectures de commandes non gardées par rôle | App V1 | À fixer | MTT-033 ; MTT-011 | À faire |
+| MTT-043 | Magasinier et livreur : droit technique d'écriture sur points et réceptions (hérité, non utilisé) | App V1 | À fixer | MTT-033 | À faire |
+| MTT-044 | Superviseur : barre du bas à 3 destinations directes + « Plus » sur 360–412 dp | App V1 | À fixer | MTT-033 ; DEC-027 | À faire |
+| MTT-045 | Données de démonstration construites au démarrage ; date du stock figée après minuit | App V1 | À fixer | MTT-033 ; MTT-011 | À faire |
+| MTT-046 | Libellé FEB « Visa Direction Générale » (application) contre « Visa PDG » (ERP) — à vérifier | App V1 | À fixer | MTT-033 ; Q-014 | À faire |
+| MTT-047 | Achats : section « En validation » limitée à l'acheteur (ERP : admin) | App V1 / API | À fixer | MTT-033 | À faire |
 
 Références transverses utiles à la phase 1 : TRV-011 (zones de conflit),
 TRV-006 (aucun test automatisé), TRV-013 (`docker/initdb.sh` non à jour),
@@ -120,6 +135,25 @@ Complément du 2026-12-26 : ces commits ont ensuite été poussés (push normal,
 sans force, sur demande explicite du chef de projet) : `d836fe5..6cdea1f`,
 7 commits (`ce815d7`, `e0a69a9` et les 5 ci-dessus) ; aucun ne mentionne
 d'outil d'IA (RSK-018).
+
+Mise à jour du 2026-12-27 — six profils supplémentaires dans `emuci-mobile`
+(DEC-038, demande du chef de projet, « Je ne veux aucune régression ! ») :
+MTT-033 réalisé (662 tests verts ; sonde de non-régression identique à
+`6cdea1f` hors effet de D3 ; revue PASS après correction de 2 FAIL ; QA sur
+téléphone réel PASS, APK test.7 et test.8). Commits locaux, non poussés après
+`6cdea1f` : `6b3c0b0`, `1eef6e2`, `cd41271`, `7b35451`, `e07c66c`,
+`94d899e`. MTT-032 traité par D3 (DEC-039, confirmation attendue, Q-014).
+Écarts et points ouverts : MTT-034 à MTT-047.
+
+Mise à jour du 2026-12-27 (suite) — réponses du chef de projet (outil de
+questions interactives) : D3 confirmée (DEC-039 → Validée) ; libellé
+« Écart autorisé » retenu (MTT-034 → Réalisé) ; push approuvé : les 6
+commits de `emuci-mobile` ont été poussés le 2026-12-27
+(`6cdea1f..94d899e`, RSK-018). Suite choisie : correction des défauts
+mineurs MTT-036 à MTT-040 (→ En cours) et partage de l'APK n°8 au groupe IT
+par le chef de projet (MTT-016, non confirmé). Non retenus pour l'instant :
+MTT-044 (libellés du superviseur) et MTT-024 (tablette sur émulateur),
+toujours À faire.
 
 ---
 
@@ -797,6 +831,22 @@ d'outil d'IA (RSK-018).
   aperçu des applications récentes ; tablette (MTT-024). Statut : À tester
   (inchangé, points non vérifiés). Diffusion de l'APK de test au groupe IT
   par le chef de projet : prévue, non confirmée au 2026-12-26.
+  2026-12-27 — Nouveaux APK de test (six profils supplémentaires, MTT-033),
+  release R8 universels, signés avec la clé debug (RSK-020), dossier
+  `livrables/` hors dépôt :
+  - `EMUCI-test-1.0.0-test.7.apk` — 78 990 210 octets, versionName système
+    1.0.0 — SHA-256
+    `01619475e3913bbf1646185965e8e59382632ed35fd7be452efffc25702ec731` ;
+  - `EMUCI-test-1.0.0-test.8.apk` — 78 990 218 octets, versionCode 8,
+    versionName 1.0.0-test.8 — SHA-256
+    `8156c41b24b9ef815faf1dbed515e2030da0137ea94ec9ca57db23babfd5b947`.
+  QA sur téléphone réel (Samsung S23) : test.7 (passes 1 et 2) PASS, test.8
+  PASS (détail : MTT-033). Tablette toujours non essayée (MTT-024). Partage
+  éventuel de test.8 : non décidé. Statut inchangé : À tester.
+  2026-12-27 — Partage de l'APK n°8 (`EMUCI-test-1.0.0-test.8.apk`) au
+  groupe WhatsApp IT retenu par le chef de projet (outil de questions
+  interactives) : **à partager par le chef de projet** ; partage non
+  confirmé à ce jour (pas de « Transmis »). Statut inchangé : À tester.
 
 ## MTT-017 — Écart app/ERP : enlèvement (autorisation N+1, photos des bons de sortie, scan)
 
@@ -944,6 +994,11 @@ d'outil d'IA (RSK-018).
 - **Tests** : À compléter.
 - **Références** : DEC-024, RSK-017, TAB-001.
 - **Historique** : 2026-12-26 — créé (À faire).
+  2026-12-27 — Toujours en attente ; à faire aussi pour les six profils
+  supplémentaires (MTT-033). Statut inchangé.
+  2026-12-27 — Non retenu pour l'instant par le chef de projet (suite
+  choisie : défauts mineurs et partage de l'APK n°8). Statut inchangé :
+  À faire.
 
 ## MTT-025 — Clé de signature de publication de l'APK
 
@@ -1072,7 +1127,327 @@ d'outil d'IA (RSK-018).
 - **Risques** : démonstration montrant un comportement de stock différent
   de l'ERP.
 - **Complexité indicative** : À compléter.
+- **Statut** : Réalisé (2026-12-27, données simulées ; D3 confirmée par le
+  chef de projet le 2026-12-27, DEC-039 Validée)
+- **Tests** : 662 tests verts ; sonde de non-régression indépendante (voir
+  MTT-033).
+- **Références** : MTT-011, MTT-023, TRV-015, DEC-039, Q-014.
+- **Historique** : 2026-12-26 — créé (À faire).
+  2026-12-27 — Réalisé dans `emuci-mobile` (D3, DEC-039) : point 18h sans
+  écart validé et stock déduit une fois ; avec écart, attente du superviseur
+  sans déduction ; déduction à la validation du superviseur. Confirmation du
+  chef de projet attendue (Q-014). À revérifier au branchement de l'API
+  (MTT-023).
+  2026-12-27 — D3 confirmée par le chef de projet (« Oui, comme l'ERP »,
+  Q-014) : DEC-039 → Validée. Statut inchangé (Réalisé) ; à revérifier au
+  branchement de l'API (MTT-023).
+
+## MTT-033 — Application : six profils supplémentaires
+
+- **Objectif** : ouvrir l'application `emuci-mobile` (données simulées) aux
+  profils `superviseur_operation`, `gestionnaire_stock_bobines`,
+  `gestionnaire_operation`, `gestionnaire_stock`, `superviseur_achat` et
+  `lecteur` (PDG), sans aucune régression pour les profils existants.
+- **Contexte** : demande du chef de projet, intérêt fort pour le superviseur
+  et le GSB ; « Je ne veux aucune régression ! » (DEC-038).
+- **Périmètre** : stock du matin validable comme l'ERP (GSB, superviseur,
+  gestionnaire de stock) ; supervision des points ; commandes du superviseur
+  (décision globale valider / rejeter) ; visas du PDG (demandes internes et
+  FEB à l'étape `dg`) ; achats (file des FEB, prise en charge, restitution) ;
+  consultation pour le gestionnaire d'opération ; règle D3 (DEC-039).
+- **Priorité** : À fixer
+- **Dépendances** : DEC-038, DEC-039, MTT-011.
+- **Critères d'acceptation** : non-régression des comptes existants ;
+  fonctions arbitrées par le chef de projet disponibles (DEC-038).
+- **Risques** : RSK-003 (flux qui déduisent du stock), RSK-017.
+- **Complexité indicative** : À compléter.
+- **Statut** : Réalisé (2026-12-27)
+- **Tests** :
+  - 662 tests verts ;
+  - sonde de non-régression indépendante : comptes coord, coord.bloque,
+    magasinier et livreur, à 08:10, 14:30 et 18:40 : comportement identique
+    à `6cdea1f` hors effet de D3 ;
+  - revues : 2 FAIL au premier passage — double réajustement du stock du
+    matin en cas de changement de décision ; fonctions du coordinateur
+    ouvertes aux nouveaux rôles côté simulateur — corrigés ; revue de
+    vérification PASS ;
+  - QA sur téléphone réel (Samsung S23) : APK test.7 (passes 1 et 2) et
+    test.8 PASS. Défaut trouvé sur l'appareil : décision du GSB enregistrée
+    mais affichage trompeur (« Avec écart », formulaire vide) → corrigé
+    (libellé « Écart autorisé », « N écarts décidés », encadré « Décision
+    enregistrée ») ;
+  - tablette non vérifiée (MTT-024, émulateur en attente).
+- **Preuves** : commits `emuci-mobile`, **locaux, non poussés** après
+  `6cdea1f` : `6b3c0b0` (socle des 6 profils), `1eef6e2` (ancrages par lot),
+  `cd41271` (6 lots), `7b35451` (intégration), `e07c66c` (correction du
+  cycle 1), `94d899e` (affichage du stock du matin). APK test.7 et test.8 :
+  MTT-016.
+- **Références** : DEC-038, DEC-039, Q-014, MTT-034 à MTT-047, TRV-015,
+  `ROADMAP_API_V1.md`.
+- **Historique** : 2026-12-27 — créé et Réalisé (preuves ci-dessus). Push de
+  `emuci-mobile` : sur accord du chef de projet.
+  2026-12-27 — Push approuvé par le chef de projet (« Oui, pousser les
+  deux ») ; les 6 commits ci-dessus ont été poussés le 2026-12-27 sur `main`
+  du dépôt privé `emuci-mobile` (`6cdea1f..94d899e`, RSK-018). D3 confirmée
+  (DEC-039 Validée) ; libellé « Écart autorisé » retenu (MTT-034). Statut
+  inchangé : Réalisé.
+
+## MTT-034 — Libellé « Écart autorisé » au lieu de « Avec écart »
+
+- **Objectif** : valider ou corriger le libellé de la décision du GSB.
+- **Contexte** : correction du défaut trouvé sur appareil (MTT-033) :
+  l'application affiche « Écart autorisé » là où l'ERP affiche « Avec
+  écart ». Écart arbitré lors de la correction, à valider (Q-014).
+- **Périmètre** : libellé du stock du matin et de l'écran Sites.
+- **Priorité** : À fixer
+- **Dépendances** : MTT-033 ; Q-014.
+- **Critères d'acceptation** : libellé confirmé par le chef de projet.
+- **Risques** : vocabulaire différent entre web et application.
+- **Complexité indicative** : À compléter.
+- **Statut** : Réalisé (2026-12-27 : libellé « Écart autorisé » retenu par
+  le chef de projet, Q-014 ; déjà présent dans `94d899e`)
+- **Tests** : QA sur téléphone réel de l'APK test.8 (MTT-033) ; aucun test
+  spécifique supplémentaire.
+- **Références** : MTT-033, MTT-039, Q-014, DEC-038.
+- **Historique** : 2026-12-27 — créé (À faire).
+  2026-12-27 — Réponse du chef de projet (outil de questions interactives,
+  Q-014) : « Écart autorisé » retenu sur mobile, au lieu de « Avec écart »
+  (ERP), que les testeurs prenaient pour « rien n'est fait ». Consigné dans
+  DEC-038 (historique). Web non concerné. Statut : À faire → Réalisé.
+
+## MTT-035 — Révision d'une décision du GSB : comportement démonstration contre ERP
+
+- **Objectif** : aligner la révision d'une décision du GSB sur le stock du
+  matin entre la démonstration et l'API v1.
+- **Contexte** : quand une décision du GSB est révisée, la démonstration
+  restaure le stock et retire la correction ; l'ERP ne le fait pas.
+- **Périmètre** : contrat `/api/v1` (TRV-015) ; données simulées.
+- **Priorité** : À fixer
+- **Dépendances** : MTT-033 ; TRV-015 ; Q-013 (point 11).
+- **Critères d'acceptation** : règle tranchée pour l'API v1 et appliquée au
+  simulateur.
+- **Risques** : RSK-003 ; démonstration différente de l'ERP.
+- **Complexité indicative** : À compléter.
+- **Statut** : À faire (à trancher pour l'API v1)
+- **Tests** : À compléter.
+- **Références** : `ROADMAP_API_V1.md` § 6, Q-013.
+- **Historique** : 2026-12-27 — créé (À faire).
+
+## MTT-036 — Sud/Est : « À valider » dans Sites, « Action impossible » dans Stock matin
+
+- **Objectif** : rendre cohérents l'écran Sites et l'écran Stock matin.
+- **Contexte** : pour les sites Sud et Est (données de démonstration),
+  l'écran Sites indique « À valider » alors que Stock matin indique « Action
+  impossible ». La correction exige d'enrichir la synthèse des sites (import
+  présent, point 18h validé), donc le contrat de l'API.
+- **Périmètre** : synthèse des sites ; contrat `/api/v1`.
+- **Priorité** : À fixer
+- **Dépendances** : MTT-033 ; TRV-015 ; Q-013 (point 12).
+- **Critères d'acceptation** : même état affiché sur les deux écrans.
+- **Risques** : action proposée puis refusée à l'utilisateur.
+- **Complexité indicative** : À compléter.
+- **Statut** : En cours (2026-12-27)
+- **Tests** : À compléter.
+- **Références** : `ROADMAP_API_V1.md` § 3 (profils supplémentaires).
+- **Historique** : 2026-12-27 — créé (À faire).
+  2026-12-27 — Correction retenue par le chef de projet (« Corriger les
+  défauts mineurs », outil de questions interactives). Statut : À faire →
+  En cours.
+
+## MTT-037 — « Conforme (automatique) » après une validation manuelle
+
+- **Objectif** : afficher le bon statut après une validation manuelle du
+  stock du matin.
+- **Contexte** : point ouvert relevé le 2026-12-27 (MTT-033).
+- **Périmètre** : À compléter.
+- **Priorité** : À fixer
+- **Dépendances** : MTT-033.
+- **Critères d'acceptation** : À compléter.
+- **Risques** : statut trompeur.
+- **Complexité indicative** : À compléter.
+- **Statut** : En cours (2026-12-27)
+- **Tests** : À compléter.
+- **Références** : MTT-033.
+- **Historique** : 2026-12-27 — créé (À faire).
+  2026-12-27 — Correction retenue par le chef de projet (« Corriger les
+  défauts mineurs », outil de questions interactives). Statut : À faire →
+  En cours.
+
+## MTT-038 — Message « Indiquez un commentaire » restant après enregistrement
+
+- **Objectif** : effacer le message de saisie une fois l'enregistrement fait.
+- **Contexte** : point ouvert relevé le 2026-12-27 (MTT-033).
+- **Périmètre** : À compléter.
+- **Priorité** : À fixer
+- **Dépendances** : MTT-033.
+- **Critères d'acceptation** : À compléter.
+- **Risques** : message trompeur.
+- **Complexité indicative** : À compléter.
+- **Statut** : En cours (2026-12-27)
+- **Tests** : À compléter.
+- **Références** : MTT-033.
+- **Historique** : 2026-12-27 — créé (À faire).
+  2026-12-27 — Correction retenue par le chef de projet (« Corriger les
+  défauts mineurs », outil de questions interactives). Statut : À faire →
+  En cours.
+
+## MTT-039 — Couleur de « Écart autorisé » différente entre Stock matin et Sites
+
+- **Objectif** : une même couleur pour un même statut.
+- **Contexte** : point ouvert relevé le 2026-12-27 (MTT-033).
+- **Périmètre** : À compléter.
+- **Priorité** : À fixer
+- **Dépendances** : MTT-033 ; MTT-034.
+- **Critères d'acceptation** : À compléter.
+- **Risques** : À compléter.
+- **Complexité indicative** : À compléter.
+- **Statut** : En cours (2026-12-27)
+- **Tests** : À compléter.
+- **Références** : MTT-033, MTT-034.
+- **Historique** : 2026-12-27 — créé (À faire).
+  2026-12-27 — Correction retenue par le chef de projet (« Corriger les
+  défauts mineurs », outil de questions interactives) ; libellé « Écart
+  autorisé » confirmé (MTT-034). Statut : À faire → En cours.
+
+## MTT-040 — Encadré de confirmation en couleur d'avertissement
+
+- **Objectif** : afficher l'encadré « Décision enregistrée » dans une couleur
+  de confirmation.
+- **Contexte** : point ouvert relevé le 2026-12-27 (MTT-033) ; l'encadré est
+  un composant partagé de l'application (modification à mesurer sur tous les
+  écrans qui l'utilisent).
+- **Périmètre** : À compléter.
+- **Priorité** : À fixer
+- **Dépendances** : MTT-033.
+- **Critères d'acceptation** : À compléter.
+- **Risques** : régression visuelle sur les autres écrans utilisant le
+  composant.
+- **Complexité indicative** : À compléter.
+- **Statut** : En cours (2026-12-27)
+- **Tests** : À compléter.
+- **Références** : MTT-033.
+- **Historique** : 2026-12-27 — créé (À faire).
+  2026-12-27 — Correction retenue par le chef de projet (« Corriger les
+  défauts mineurs », outil de questions interactives). Statut : À faire →
+  En cours.
+
+## MTT-041 — Réponse du coordinateur masquée en cas de second réajustement
+
+- **Objectif** : conserver la réponse du coordinateur visible quand un second
+  réajustement est fait.
+- **Contexte** : point ouvert relevé le 2026-12-27 (MTT-033).
+- **Périmètre** : À compléter.
+- **Priorité** : À fixer
+- **Dépendances** : MTT-033.
+- **Critères d'acceptation** : À compléter.
+- **Risques** : perte d'information pour le GSB.
+- **Complexité indicative** : À compléter.
 - **Statut** : À faire
 - **Tests** : À compléter.
-- **Références** : MTT-011, MTT-023, TRV-015.
-- **Historique** : 2026-12-26 — créé (À faire).
+- **Références** : MTT-033.
+- **Historique** : 2026-12-27 — créé (À faire).
+
+## MTT-042 — Simulateur : lectures de commandes non gardées par rôle
+
+- **Objectif** : filtrer par rôle les lectures de commandes du simulateur.
+- **Contexte** : point ouvert relevé le 2026-12-27 (MTT-033) ; côté serveur,
+  le contrôle reviendra à l'API.
+- **Périmètre** : données simulées.
+- **Priorité** : À fixer
+- **Dépendances** : MTT-033 ; MTT-011.
+- **Critères d'acceptation** : À compléter.
+- **Risques** : démonstration plus permissive que l'ERP.
+- **Complexité indicative** : À compléter.
+- **Statut** : À faire
+- **Tests** : À compléter.
+- **Références** : MTT-033, TRV-015.
+- **Historique** : 2026-12-27 — créé (À faire).
+
+## MTT-043 — Magasinier et livreur : droit technique d'écriture hérité
+
+- **Objectif** : retirer au magasinier et au livreur le droit technique
+  d'écriture sur les points et les réceptions dans l'application.
+- **Contexte** : point ouvert relevé le 2026-12-27 (MTT-033) : droit hérité,
+  non utilisé par leurs écrans.
+- **Périmètre** : application (simulateur).
+- **Priorité** : À fixer
+- **Dépendances** : MTT-033.
+- **Critères d'acceptation** : À compléter.
+- **Risques** : écart avec les habilitations de l'ERP.
+- **Complexité indicative** : À compléter.
+- **Statut** : À faire
+- **Tests** : À compléter.
+- **Références** : MTT-033.
+- **Historique** : 2026-12-27 — créé (À faire).
+
+## MTT-044 — Superviseur : barre du bas à 3 destinations directes sur 360–412 dp
+
+- **Objectif** : améliorer la navigation du superviseur sur petit écran.
+- **Contexte** : sur 360–412 dp, la barre du bas du superviseur offre 3
+  destinations directes et « Plus » (Commandes, Sites) ; raccourcir les
+  libellés permettrait 5 destinations directes. Point ouvert du 2026-12-27.
+- **Périmètre** : barre du bas du superviseur.
+- **Priorité** : À fixer
+- **Dépendances** : MTT-033 ; DEC-027 (même logique pour le coordinateur).
+- **Critères d'acceptation** : À compléter.
+- **Risques** : À compléter.
+- **Complexité indicative** : À compléter.
+- **Statut** : À faire
+- **Tests** : À compléter.
+- **Références** : MTT-033, DEC-027.
+- **Historique** : 2026-12-27 — créé (À faire).
+  2026-12-27 — Non retenu pour l'instant par le chef de projet (suite
+  choisie : défauts mineurs et partage de l'APK n°8). Statut inchangé :
+  À faire.
+
+## MTT-045 — Données de démonstration construites au démarrage ; date figée après minuit
+
+- **Objectif** : garder une démonstration cohérente d'un jour à l'autre.
+- **Contexte** : les données de démonstration sont construites au démarrage
+  de l'application : le lendemain, les sites apparaissent en « point 18h non
+  validé » ; si l'application reste ouverte après minuit, la date du stock
+  reste figée. Point ouvert du 2026-12-27.
+- **Périmètre** : données simulées.
+- **Priorité** : À fixer
+- **Dépendances** : MTT-033 ; MTT-011.
+- **Critères d'acceptation** : À compléter.
+- **Risques** : démonstration du 2027-01-04 perturbée selon l'heure ou le
+  jour de préparation.
+- **Complexité indicative** : À compléter.
+- **Statut** : À faire
+- **Tests** : À compléter.
+- **Références** : MTT-033, RSK-015.
+- **Historique** : 2026-12-27 — créé (À faire).
+
+## MTT-046 — Libellé FEB « Visa Direction Générale » contre « Visa PDG »
+
+- **Objectif** : vérifier le libellé de l'étape de visa des FEB.
+- **Contexte** : l'application affiche « Visa Direction Générale », l'ERP
+  « Visa PDG ». À vérifier (Q-014). Point ouvert du 2026-12-27.
+- **Périmètre** : écran des visas du lecteur (PDG).
+- **Priorité** : À fixer
+- **Dépendances** : MTT-033 ; Q-014.
+- **Critères d'acceptation** : À compléter.
+- **Risques** : vocabulaire différent entre web et application.
+- **Complexité indicative** : À compléter.
+- **Statut** : À faire
+- **Tests** : À compléter.
+- **Références** : MTT-033, Q-014.
+- **Historique** : 2026-12-27 — créé (À faire).
+
+## MTT-047 — Achats : section « En validation » limitée à l'acheteur
+
+- **Objectif** : aligner la visibilité de la section « En validation » des
+  achats sur l'ERP.
+- **Contexte** : dans l'application, la section est limitée à l'acheteur ;
+  dans l'ERP, elle concerne l'admin. Point ouvert du 2026-12-27.
+- **Périmètre** : écran des achats ; contrat `/api/v1`.
+- **Priorité** : À fixer
+- **Dépendances** : MTT-033.
+- **Critères d'acceptation** : À compléter.
+- **Risques** : écart d'habilitation entre web et application.
+- **Complexité indicative** : À compléter.
+- **Statut** : À faire
+- **Tests** : À compléter.
+- **Références** : MTT-033, TRV-015.
+- **Historique** : 2026-12-27 — créé (À faire).

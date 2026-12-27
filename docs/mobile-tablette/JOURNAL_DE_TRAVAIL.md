@@ -4,6 +4,108 @@ Entrées datées, de la plus récente à la plus ancienne.
 
 ---
 
+## 2026-12-27 — Réponses du chef de projet (Q-014), push de l'application, suite choisie
+
+### Objectif
+
+Consigner les réponses du chef de projet du 2026-12-27 (outil de questions
+interactives, DEC-006) et le push de l'application.
+
+### Réalisé
+
+- D3 confirmée (« Oui, comme l'ERP ») : DEC-039 → Validée ; MTT-032 à jour.
+- Libellé « Écart autorisé » retenu sur mobile au lieu de « Avec écart »
+  (ERP) : DEC-038 (historique) ; MTT-034 → Réalisé.
+- Q-014 → Partiellement répondue (points 1 et 3) ; restent ouverts les
+  arbitrages de l'orchestrateur (point 2) et « Visa Direction Générale »
+  (point 4, MTT-046).
+- Push approuvé (« Oui, pousser les deux ») : `emuci-mobile` poussée le
+  2026-12-27 (`6cdea1f..94d899e` sur `main`, dépôt privé) ; RSK-018 et
+  MTT-033 complétés. Documentation : rebasée sur `upstream/main` et poussée
+  sur le fork le 2026-12-27 par l'orchestrateur, après cette mise à jour.
+- Suite choisie : correction des défauts mineurs MTT-036 à MTT-040 (→ En
+  cours) ; partage de l'APK n°8 au groupe WhatsApp IT à faire par le chef
+  de projet (MTT-016, non confirmé).
+- Non retenus pour l'instant : MTT-044 (libellés du superviseur), MTT-024
+  (tablette sur émulateur) — À faire.
+- Documentation : `DECISIONS.md`, `QUESTIONS_OUVERTES.md`, `BACKLOG.md`,
+  `RISQUES.md`, `ETAT_ACTUEL.md`, `HANDOFF.md`.
+
+### Tests
+
+Aucun test exécuté dans cette étape (consignation des réponses et du push).
+
+### Suites
+
+- Correction de MTT-036 à MTT-040, puis QA et revue.
+- Confirmation du partage de l'APK n°8 (MTT-016).
+- Q-014 points 2 et 4 ; Q-013 points 11 et 12.
+
+---
+
+## 2026-12-26/27 — Six profils supplémentaires dans l'application, D3, APK test.7 et test.8
+
+### Objectif
+
+Répondre à la demande du chef de projet : implémenter dans `emuci-mobile`
+`superviseur_operation` et `gestionnaire_stock_bobines` (intérêt fort),
+puis `gestionnaire_operation`, `gestionnaire_stock`, `superviseur_achat` et
+`lecteur` ; exigence : « Je ne veux aucune régression ! ».
+
+### Réalisé
+
+- Arbitrages du chef de projet : stock du matin validable comme l'ERP (GSB,
+  superviseur, gestionnaire de stock) ; stock de démonstration comme l'ERP ;
+  superviseur : commandes ; lecteur (PDG) : visas ; superviseur achat :
+  achats ; gestionnaire d'opération : consultation. Arbitrages de
+  l'orchestrateur : commandes en décision globale valider / rejeter (ligne
+  par ligne = P2) ; visas des demandes internes et des FEB à l'étape `dg` ;
+  achats limités à la file des FEB, à la prise en charge et à la restitution
+  (arbitrage, offres, validation = web). Consigné : DEC-038.
+- D3 (alignement sur l'ERP) : point 18h sans écart validé et stock déduit une
+  fois ; avec écart, attente du superviseur sans déduction ; déduction à la
+  validation. DEC-039 (Proposée, Q-014) ; MTT-032 traité.
+- `emuci-mobile`, commits locaux non poussés après `6cdea1f` : `6b3c0b0`
+  (socle des 6 profils), `1eef6e2` (ancrages par lot), `cd41271` (6 lots),
+  `7b35451` (intégration), `e07c66c` (correction du cycle 1), `94d899e`
+  (affichage du stock du matin). Suivi : MTT-033.
+- Revues : 2 FAIL au premier passage (double réajustement du stock du matin
+  en cas de changement de décision ; fonctions du coordinateur ouvertes aux
+  nouveaux rôles côté simulateur), corrigés ; revue de vérification PASS.
+- Défaut trouvé sur l'appareil : décision du GSB enregistrée mais affichage
+  trompeur (« Avec écart », formulaire vide) → corrigé (libellé « Écart
+  autorisé », « N écarts décidés », encadré « Décision enregistrée »).
+- Livrables hors dépôt : `EMUCI-test-1.0.0-test.7.apk` et
+  `EMUCI-test-1.0.0-test.8.apk` (release R8 universels, clé debug ;
+  empreintes dans MTT-016).
+- Documentation : DEC-038, DEC-039 ; MTT-033 à MTT-047 ; Q-014 ; Q-013
+  complétée (points 11 et 12) ; TRV-009 (pas de slug « gsb », PDG = rôle
+  `lecteur`) et TRV-015 complétés ; `ROADMAP_API_V1.md` complétée (endpoints
+  des profils supplémentaires, contrats signalés) ; RSK-017, RSK-018 et
+  RSK-020 complétés.
+- Correction documentaire : `d07e209` n'est plus « local, non poussé » ; il
+  a été réécrit en `7a341db` par le rebase du 2026-12-26 (18:23 UTC) sur
+  `upstream/main` `c26ced4`, et la branche `docs/mobile-tablette` a été
+  poussée sur le fork (`f14ab77`, constaté par le scribe).
+
+### Tests
+
+`emuci-mobile` : 662 tests verts. Sonde de non-régression indépendante
+(comptes coord, coord.bloque, magasinier, livreur à 08:10, 14:30 et 18:40) :
+identique à `6cdea1f` hors effet de D3. QA sur téléphone réel (Samsung S23) :
+APK test.7 (passes 1 et 2) et test.8 PASS. Tablette non essayée (émulateur
+en attente, MTT-024).
+
+### Suites
+
+- Arbitrages du chef de projet : Q-014 ; Q-013 points 11 et 12.
+- Push de `emuci-mobile` sur accord du chef de projet.
+- Corrections mineures MTT-034 à MTT-047.
+- Vérification tablette sur émulateur (MTT-024).
+- Partage éventuel de l'APK test.8 (décision du chef de projet).
+
+---
+
 ## 2026-12-26 — Feuille de route de l'API, icônes adaptatives, déverrouillage, tablette
 
 ### Objectif
@@ -58,7 +160,9 @@ mobile » ; poursuivre la préparation de la démonstration.
   prévoit de le diffuser au groupe IT pour tests et retours (diffusion non
   confirmée à la date de l'entrée).
 - Fork ERP : branche `docs/mobile-tablette` poussée (`99c8026`, résultat
-  consigné dans DEC-029) ; `d07e209` local, non poussé.
+  consigné dans DEC-029) ; `d07e209` local, non poussé. *(Corrigé le
+  2026-12-27 : réécrit en `7a341db` par le rebase du 2026-12-26 et poussé
+  avec `f14ab77`.)*
 - Backlog : MTT-024 à MTT-032 créés ; risques RSK-019 et RSK-020 créés ;
   RSK-017 atténué.
 

@@ -45,6 +45,8 @@ fichier avec le statut « Remplacée » et un renvoi vers la nouvelle.
 | DEC-035 | Application : règles du point du jour (réponse à Q-012) — ordre 9h → 13h → 18h, journée sans production, point rejeté = fait | Validée (à réarbitrer avec l'ERP, Q-013) | 2026-12-26 | Chef de projet |
 | DEC-036 | Application : icône monogramme « Ei » tirée du logo | Proposée (choix de l'agent, à confirmer) | 2026-12-26 | Chef de projet (confirmation attendue) |
 | DEC-037 | Application : réglage du verrou conservé à la déconnexion, remis à faux si le téléphone n'a plus de code | Validée (décision d'implémentation) | 2026-12-26 | Orchestrateur |
+| DEC-038 | Application : six profils supplémentaires (superviseur d'opération, GSB, gestionnaire d'opération, gestionnaire de stock, superviseur achat, lecteur/PDG) et leurs fonctions ; « aucune régression » | Validée (demande et arbitrages du chef de projet ; arbitrages d'implémentation de l'orchestrateur signalés comme tels) | 2026-12-26/27 | Chef de projet (arbitrages d'implémentation : orchestrateur) |
+| DEC-039 | Application (D3, alignement ERP) : point 18h sans écart validé et stock déduit une fois ; avec écart, attente du superviseur sans déduction ; la validation du superviseur déduit | Validée (2026-12-27, confirmée par le chef de projet, Q-014 ; Proposée auparavant) | 2026-12-27 | Chef de projet |
 
 ---
 
@@ -450,6 +452,12 @@ fichier avec le statut « Remplacée » et un renvoi vers la nouvelle.
   liste pas encore ces endpoints.
 - **Historique** : 2026-12-25 — Validée par le chef de projet (outil de
   questions).
+  2026-12-27 — Complétée par DEC-038 : à la demande du chef de projet,
+  l'application (données simulées) couvre aussi six profils supplémentaires,
+  dont le superviseur d'opération, le GSB et le lecteur (PDG) ; la phrase
+  « Superviseur, GSB et PDG restent sur le web » ne vaut plus pour
+  l'application de démonstration. Les rôles de l'API V1 restent à arbitrer
+  (`ROADMAP_API_V1.md` § 6, point 9 ; Q-013).
 
 ## DEC-024 — Application développée par le chantier ; Android d'abord
 
@@ -565,6 +573,12 @@ fichier avec le statut « Remplacée » et un renvoi vers la nouvelle.
   commit antérieur au chantier mentionnant un outil d'IA reste dans
   l'historique publié (non réécrit). Le commit suivant `d07e209` est local,
   non poussé.
+  Correction du 2026-12-27 : `d07e209` n'est plus « local, non poussé ». Le
+  2026-12-26 à 18:23 UTC, la branche a été rebasée sur `upstream/main`
+  (`c26ced4`, reflog) : `d07e209` est devenu `7a341db`, suivi de `f14ab77` ;
+  la branche `docs/mobile-tablette` a été poussée sur le fork, où
+  `origin/docs/mobile-tablette` = `f14ab77` (constaté par le scribe le
+  2026-12-27). Mode du push (normal ou forcé) : non consigné.
 - **Historique** : 2026-12-26 — Validée par le chef de projet (demande de
   mise à jour du fork).
   2026-12-26 — Résultat du push consigné.
@@ -692,3 +706,70 @@ fichier avec le statut « Remplacée » et un renvoi vers la nouvelle.
 - **Conséquences** : À compléter.
 - **Historique** : 2026-12-26 — Validée par l'orchestrateur (décision
   d'implémentation).
+
+## DEC-038 — Application : six profils supplémentaires et leurs fonctions
+
+- **Contexte** : DEC-023 limitait la V1 de l'application au coordinateur de
+  site, au livreur et au magasinier. Le chef de projet demande d'implémenter
+  dans `emuci-mobile` (données simulées) `superviseur_operation` et
+  `gestionnaire_stock_bobines` (intérêt fort), ainsi que
+  `gestionnaire_operation`, `gestionnaire_stock`, `superviseur_achat` et
+  `lecteur`, avec l'exigence : « Je ne veux aucune régression ! ».
+- **Décision** — arbitrages du **chef de projet** :
+  - stock du matin validable comme dans l'ERP, par le GSB, le superviseur
+    d'opération et le gestionnaire de stock ;
+  - stock de démonstration conforme à l'ERP ;
+  - superviseur d'opération : commandes ;
+  - lecteur (PDG) : visas ;
+  - superviseur achat : achats ;
+  - gestionnaire d'opération : consultation.
+  Arbitrages d'implémentation de l'**orchestrateur** (signalés comme tels,
+  non tranchés par le chef de projet) :
+  - commandes du superviseur : décision globale valider / rejeter (décision
+    ligne par ligne = P2) ;
+  - visas du PDG : viser / refuser les demandes internes et les FEB à l'étape
+    `dg` ;
+  - achats : file des FEB, prise en charge, restitution ; arbitrage, offres et
+    validation restent sur le web.
+- **Alternatives écartées** : À compléter (non précisées dans le compte rendu
+  reçu).
+- **Conséquences** : complète DEC-023 pour l'application de démonstration ;
+  nouveaux endpoints à prévoir au contrat `/api/v1` (`ROADMAP_API_V1.md`,
+  TRV-015) ; règle du point 18h alignée sur l'ERP (DEC-039). Réalisation :
+  MTT-033 ; écarts et points ouverts : MTT-034 à MTT-047, Q-014.
+  Non-régression des quatre comptes existants vérifiée (MTT-033).
+- **Historique** : 2026-12-26/27 — Validée par le chef de projet (demande et
+  arbitrages ; date exacte de chaque arbitrage non consignée) ; arbitrages
+  d'implémentation de l'orchestrateur à faire confirmer (Q-014).
+  2026-12-27 — Complétée (réponse du chef de projet, outil de questions
+  interactives, Q-014) : libellé « Écart autorisé » retenu dans
+  l'application pour un site dont l'écart est accepté par le GSB, au lieu de
+  « Avec écart » (ERP), que les testeurs comprenaient comme « rien n'est
+  fait » (MTT-034). Le web n'est pas concerné. Arbitrages d'implémentation de
+  l'orchestrateur et libellé « Visa Direction Générale » (MTT-046) : toujours
+  à confirmer (Q-014).
+
+## DEC-039 — Application (D3) : point 18h et déduction du stock alignés sur l'ERP
+
+- **Contexte** : l'application simulée déduisait le stock à la soumission du
+  point 18h, l'ERP à la validation (MTT-032, constat H8). La validation des
+  points par le superviseur d'opération (DEC-038) impose de choisir.
+- **Décision** (D3, alignement sur l'ERP) : un point 18h soumis **sans écart**
+  est validé et le stock est déduit **une seule fois** ; **avec écart**, il
+  passe en attente de validation du superviseur, **sans déduction** ; la
+  validation du superviseur déduit le stock.
+- **Alternatives écartées** : déduction à la soumission (comportement
+  antérieur de l'application, différent de l'ERP).
+- **Conséquences** : effet visible pour le coordinateur : en cas d'écart, son
+  stock reste inchangé jusqu'à la validation du superviseur. C'est la seule
+  différence relevée par la sonde de non-régression par rapport à `6cdea1f`
+  (MTT-033). MTT-032 traité. Décideur de D3 : non consigné dans le compte
+  rendu reçu ; à faire confirmer par le chef de projet (Q-014).
+  Confirmée le 2026-12-27 par le chef de projet (voir Historique).
+- **Historique** : 2026-12-27 — consignée (Proposée), implémentée dans
+  `emuci-mobile` (commits locaux non poussés, voir MTT-033).
+  2026-12-27 — **Validée** : confirmée par le chef de projet (outil de
+  questions interactives, Q-014) — réponse « Oui, comme l'ERP » : le stock
+  du coordinateur baisse quand le superviseur valide un point 18h avec écart,
+  et non plus à la soumission. Commits de l'application poussés le
+  2026-12-27 (`6cdea1f..94d899e`, RSK-018).

@@ -25,7 +25,8 @@ listées dans la fiche.
 | Q-010 | Rôle de GayeGuy dans l'extraction des services et l'API `/api/v1` | Chef de projet / collaborateur web | Ouverte | 2026-12-25 |
 | Q-011 | Budget de l'application native | Chef de projet / donneur d'ordre | Ouverte | 2026-12-25 |
 | Q-012 | Ordre 9h → 13h → 18h imposé dans la saisie du point du jour ? | Chef de projet | Répondue (2026-12-26, DEC-035 ; côté serveur : Q-013) | 2026-12-26 |
-| Q-013 | API `/api/v1` : décisions de la feuille de route `ROADMAP_API_V1.md` (§ 6) | Chef de projet / mainteneur de l'ERP | Ouverte | 2026-12-26 |
+| Q-013 | API `/api/v1` : décisions de la feuille de route `ROADMAP_API_V1.md` (§ 6) | Chef de projet / mainteneur de l'ERP | Ouverte (complétée le 2026-12-27 : points 11 et 12) | 2026-12-26 |
+| Q-014 | Profils supplémentaires de l'application : confirmer D3 (DEC-039), les arbitrages de l'orchestrateur (DEC-038) et les écarts de libellé | Chef de projet | Partiellement répondue (2026-12-27 : points 1 et 3 ; points 2 et 4 ouverts) | 2026-12-27 |
 
 ---
 
@@ -286,3 +287,44 @@ listées dans la fiche.
 - **Statut** : Ouverte
 - **Historique** : 2026-12-26 — créée à partir du § 6 de `ROADMAP_API_V1.md`
   (architect : STATUS READY) ; non transmise.
+  2026-12-27 — Complétée (§ 6 de la feuille de route) : point 9 à revoir,
+  l'application couvre désormais neuf profils (DEC-038) ; point 11 ajouté :
+  révision d'une décision du GSB sur le stock du matin — la démonstration
+  restaure le stock et retire la correction, l'ERP non (MTT-035) ; point 12
+  ajouté : enrichir la synthèse des sites (import présent, point 18h validé,
+  MTT-036). Statut inchangé : Ouverte.
+
+## Q-014 — Profils supplémentaires : confirmations attendues du chef de projet
+
+- **Question** : confirmer ou corriger les choix faits lors de
+  l'implémentation des six profils supplémentaires (DEC-038) :
+  1. D3 (DEC-039) : point 18h sans écart validé et stock déduit une fois ;
+     avec écart, attente du superviseur sans déduction ; déduction à la
+     validation du superviseur. Effet visible : le stock du coordinateur
+     reste inchangé jusqu'à la validation ;
+  2. arbitrages de l'orchestrateur : décision globale valider / rejeter des
+     commandes par le superviseur (ligne par ligne en P2) ; visas du PDG
+     limités aux demandes internes et aux FEB à l'étape `dg` ; achats limités
+     à la file des FEB, à la prise en charge et à la restitution ;
+  3. libellé « Écart autorisé » dans l'application au lieu de « Avec écart »
+     (ERP) — MTT-034 ;
+  4. libellé FEB « Visa Direction Générale » (application) contre
+     « Visa PDG » (ERP) — à vérifier, MTT-046.
+- **Date** : 2026-12-27
+- **Destinataire pressenti** : chef de projet
+- **Impact sur le chantier** : comportement de la démonstration du
+  2027-01-04 ; contrat `/api/v1` (TRV-015) ; MTT-033 à MTT-047.
+- **Réponses** (chef de projet, 2026-12-27, outil de questions interactives) :
+  - point 1 (D3) : « Oui, comme l'ERP » — le stock du coordinateur baisse
+    quand le superviseur valide un point 18h avec écart, et non plus à la
+    soumission. DEC-039 → Validée ;
+  - point 3 : libellé « Écart autorisé » retenu dans l'application (au lieu
+    de « Avec écart », que les testeurs prenaient pour « rien n'est fait »).
+    Consigné dans DEC-038 (historique) et MTT-034.
+- **Parties restantes** : point 2 (arbitrages de l'orchestrateur) ; point 4
+  (libellé « Visa Direction Générale », MTT-046).
+- **Statut** : Partiellement répondue
+- **Historique** : 2026-12-27 — créée ; à poser par l'outil de questions
+  interactives (DEC-006), non posée à la date de création.
+  2026-12-27 — Points 1 et 3 posés et répondus (voir Réponses) ; points 2 et
+  4 restent ouverts. Statut : Ouverte → Partiellement répondue.

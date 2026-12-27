@@ -7,6 +7,11 @@
 > code ni aucune migration n'est écrite côté ERP à la date de ce document.
 > Suivi : TRV-015 (`SUIVI_TRANSVERSE.md`) ; décisions à arbitrer : Q-013
 > (`QUESTIONS_OUVERTES.md`).
+>
+> *Complément du 27/12/2026* : l'application couvre désormais six profils
+> supplémentaires (DEC-038) ; endpoints et contrats correspondants ajoutés au
+> § 3 (« Profils supplémentaires »), points 11 et 12 ajoutés au § 6. Même
+> statut : proposition, rien n'est engagé.
 
 ## 1. Objectif et principes
 
@@ -162,6 +167,40 @@ le téléphone tant qu'il n'est pas envoyé.
 | POST /commandes/{id}/livrer (multipart : photo_livraison, notes_livraison) | livreur désigné | → livree_site | livrer | MTT-018 : la colonne notes_livraison existe mais n'est pas écrite (petit ajout, sans migration) |
 | POST /commandes/{id}/receptionner | coordinateur / réceptionnaire | {lignes:[{ligne_id, quantite_recue, motif?}]} | receptionner + rcp_preparer / rcp_appliquer | extraction |
 
+### Profils supplémentaires (ajout du 27/12/2026, lot à placer)
+
+Besoins de l'application pour les profils de DEC-038 (superviseur
+d'opération, GSB, gestionnaire d'opération, gestionnaire de stock,
+superviseur achat, lecteur/PDG). **Chemins indicatifs**, à confronter au code
+de l'ERP : les fonctions ERP à réutiliser ne sont pas encore identifiées
+(« à identifier »). Droits : ceux de l'ERP, contrôlés par `can()` ; aucune
+nouvelle ligne de permissions.
+
+| Méthode et chemin (indicatif) | Rôles (selon arbitrages) | Entrée → sortie | Règle ERP réutilisée | Écart / remarque |
+|---|---|---|---|---|
+| GET /points?statut=en_attente_validation&site=&date= | superviseur d'opération | points de plusieurs sites à valider | à identifier | lecture multi-sites |
+| POST /points/{id}/valider-superviseur | superviseur d'opération | {justification_superviseur?} → validé, stock déduit | à identifier | règle D3 (DEC-039) : seule la validation du superviseur déduit le stock d'un point avec écart |
+| GET /stock-matin?date= | GSB, superviseur d'opération, gestionnaire de stock | état du stock du matin par site, réponses des coordinateurs | à identifier | statuts Conforme / Avec écart / Réajusté / Bloqué ; libellé de l'app « Écart autorisé » retenu par le chef de projet le 2026-12-27 (MTT-034, Q-014) |
+| POST /stock-matin/{site}/{date}/decision | idem | décision par bobine (écart autorisé, réajustement, commentaire) | à identifier | révision d'une décision : comportement à trancher (§ 6, point 11 ; MTT-035) ; pas de double réajustement |
+| GET /stock-matin/{site}/{date}/reponses | idem | réponses du coordinateur aux réajustements | à identifier | réponse à conserver après un second réajustement (MTT-041) |
+| POST /commandes/{id}/valider, POST /commandes/{id}/rejeter | superviseur d'opération | {motif?} → décision globale | à identifier | décision ligne par ligne = P2 (arbitrage de l'orchestrateur, DEC-038) |
+| GET /visas | lecteur (PDG) | demandes internes et FEB à l'étape `dg` | à identifier | libellé « Visa PDG » (ERP) contre « Visa Direction Générale » (app) : MTT-046 |
+| POST /demandes-internes/{id}/visa, POST /feb/{id}/visa | lecteur (PDG) | {decision: vise \| refuse, motif?} | à identifier | — |
+| GET /feb?file= | superviseur achat | file des FEB, section « En validation » | à identifier | visibilité « En validation » : ERP admin, app acheteur (MTT-047) |
+| POST /feb/{id}/prise-en-charge, POST /feb/{id}/restitution | superviseur achat | → FEB prise en charge / restituée | à identifier | arbitrage, offres et validation restent sur le web (DEC-038) |
+| GET /sites/synthese?date= | superviseur d'opération, GSB, gestionnaire de stock, gestionnaire d'opération, lecteur | par site : stock, statut du stock du matin, **import présent**, **point 18h validé** | à identifier | synthèse à enrichir (MTT-036 : « À valider » contre « Action impossible ») |
+
+Contrats signalés par l'application :
+
+- **Point** (`GET /points/{id}` et listes) : champs facultatifs
+  `elements_modif`, `justification_superviseur`, `site_nom`,
+  `ecart_optoplate`.
+- **Synthèse des sites** : ajouter « import présent » et « point 18h
+  validé ».
+- **Lectures multi-sites** : les profils de supervision lisent plusieurs
+  sites ; le contrôle de site du coordinateur ne s'applique pas à eux, le
+  contrôle par `can()` si.
+
 ### Notifications push (L6, optionnel)
 
 Option : FCM, table des appareils, compte de service Google. En attendant,
@@ -254,6 +293,17 @@ Chaque mise en production demande un accord explicite.
    vers le web.
 10. **Environnement de recette** — où tester au-delà du Docker local, et qui
     déploie (Q-001).
+11. **Révision d'une décision du GSB** (ajout du 27/12/2026) — la
+    démonstration restaure le stock et retire la correction quand le GSB
+    révise sa décision ; l'ERP ne le fait pas. À trancher pour l'API v1
+    (MTT-035).
+12. **Synthèse des sites** (ajout du 27/12/2026) — enrichir la synthèse
+    (import présent, point 18h validé) pour les profils de supervision
+    (MTT-036).
+
+Complément du 27/12/2026 au point 9 : l'application de démonstration couvre
+neuf profils (DEC-038) ; le périmètre des rôles de l'API V1 est à revoir en
+conséquence (lot des profils supplémentaires à placer dans le § 5).
 
 Risques et parades :
 
