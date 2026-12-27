@@ -2,6 +2,33 @@
 
 Dernière mise à jour : 2026-12-27.
 
+## À lire d'abord (situation au 2026-12-27, suite 2) — défauts mineurs, APK n°9
+
+- **MTT-036 à MTT-040 Réalisé** avec QA ciblée PASS (669 tests, analyze 0),
+  revue PASS et QA sur S23 réel PASS (APK n°9). Commit `373e5ae` de
+  `emuci-mobile` **poussé le 2026-12-27** sur le dépôt privé (`main`,
+  `94d899e..373e5ae`, avance rapide), sur accord du chef de projet.
+- **APK n°9** (`EMUCI-test-1.0.0-test.9.apk`, clé debug, RSK-020) :
+  empreinte dans MTT-016 ; **à partager par le chef de projet à la place de
+  l'APK n°8** ; partage non confirmé.
+- **Documentation** : rebasée sur `upstream/main` et poussée sur le fork
+  (`origin/docs/mobile-tablette`) le 2026-12-27, juste après la présente
+  mise à jour.
+- **Points mineurs ouverts** : MTT-048 à MTT-052.
+- **Consigne pratique pour les essais sur appareil** : à chaque premier
+  lancement après installation, le verrou de l'application attend
+  l'empreinte du chef de projet. Une QA a expiré deux fois avant
+  l'empreinte (attente de 3 min). **Prévenir le chef de projet juste avant
+  le lancement** et prévoir une attente plus longue.
+
+### Prochaines étapes
+
+1. Partage de l'APK n°9 par le chef de projet (MTT-016), à confirmer.
+2. Points mineurs MTT-048 à MTT-052.
+3. Vérification tablette (MTT-024, en attente).
+4. Arbitrages restants de Q-014 (points 2 et 4) ; Q-013 points 11 et 12.
+5. Démonstration du 2027-01-04.
+
 ## À lire d'abord (situation au 2026-12-27, suite) — réponses du chef de projet
 
 - **DEC-039 (D3) Validée** le 2026-12-27 : confirmée par le chef de projet

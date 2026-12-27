@@ -4,6 +4,51 @@ Entrées datées, de la plus récente à la plus ancienne.
 
 ---
 
+## 2026-12-27 — Défauts mineurs MTT-036 à MTT-040 : QA, APK n°9, essai sur appareil
+
+### Objectif
+
+Consigner la QA des corrections mineures, l'APK n°9 et son essai sur
+téléphone réel.
+
+### Réalisé
+
+- Corrections MTT-036 à MTT-040 dans `emuci-mobile` (commit `373e5ae`,
+  poussé le 2026-12-27 sur le dépôt privé, `main`, `94d899e..373e5ae`, avance
+  rapide, accord du chef de projet « oui pousse ») : QA ciblée PASS, revue
+  PASS, QA sur S23 réel PASS
+  → statut Réalisé (avec QA et essai sur appareil ; aucune validation du
+  chef de projet).
+- APK n°9 `EMUCI-test-1.0.0-test.9.apk` (versionCode 9, versionName
+  1.0.0-test.9, 78 990 218 octets, release R8 universel, clé debug) ;
+  empreinte dans MTT-016. À partager par le chef de projet à la place de
+  l'APK n°8 (non confirmé).
+- Nouveaux points mineurs : MTT-049 à MTT-052.
+- Constat de procédure : au premier lancement après installation, le verrou
+  attend l'empreinte du chef de projet ; une QA a expiré deux fois avant
+  l'empreinte (attente de 3 min). Consigne ajoutée dans `HANDOFF.md`.
+- Documentation : `BACKLOG.md`, `ETAT_ACTUEL.md`, `HANDOFF.md` ; rebasée
+  sur `upstream/main` et poussée sur le fork le 2026-12-27, juste après la
+  présente mise à jour.
+
+### Tests
+
+- QA ciblée : PASS (669 tests, `flutter analyze` 0) ; revue : PASS.
+- QA sur S23 réel, APK n°9 : PASS — version affichée ; décision du GSB sur
+  Centre (message neutre « Pour réviser la décision, modifiez un choix
+  ci-dessus. », encadré « Décision enregistrée » vert, « Écart autorisé »,
+  « 2 écarts décidés ») ; écran Sites, Sud et Est en « Action impossible »
+  avec la raison ; aucun « (automatique) » ; accueil du coordinateur
+  normal ; 0 plantage.
+
+### Suites
+
+- Partage de l'APK n°9 (MTT-016).
+- Points mineurs MTT-048 à MTT-052 ; vérification tablette (MTT-024, en
+  attente) ; arbitrages restants de Q-014.
+
+---
+
 ## 2026-12-27 — Réponses du chef de projet (Q-014), push de l'application, suite choisie
 
 ### Objectif

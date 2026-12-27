@@ -27,7 +27,7 @@ sans contrôle par un tiers).
 | MTT-013 | Écrans du livreur et du magasinier (préparation, expédition, livraison) | App V1 | À fixer | MTT-009, MTT-010, MTT-011 | Réalisé (QA PASS, simulation ; appareil réel non essayé) |
 | MTT-014 | Scan (bobines, préparation, livraison) | App V1 | À fixer | MTT-013 | À tester (implémenté ; essai sur appareil réel requis) |
 | MTT-015 | Hors ligne niveau 1 et brouillon local | App V1 | À fixer | MTT-011, MTT-012 ; Q-009 | En cours (brouillon local du point du jour réalisé) |
-| MTT-016 | Production de l'APK Android | App V1 | À fixer | MTT-008 ; RSK-016 | À tester (APK v1 à v6 et APK de test produits ; essais sur téléphone réel PASS v6 et APK de test le 2026-12-26 ; APK test.7 et test.8 PASS sur téléphone réel le 2026-12-27 ; points non vérifiés, tablette non essayée ; test.8 à partager au groupe IT par le chef de projet, non confirmé) |
+| MTT-016 | Production de l'APK Android | App V1 | À fixer | MTT-008 ; RSK-016 | À tester (APK v1 à v6 et APK de test produits ; essais sur téléphone réel PASS v6 et APK de test le 2026-12-26 ; APK test.7 et test.8 PASS sur téléphone réel le 2026-12-27 ; points non vérifiés, tablette non essayée ; test.8 à partager au groupe IT par le chef de projet, non confirmé ; APK test.9 PASS sur téléphone réel le 2026-12-27, à partager par le chef de projet à la place de test.8, non confirmé) |
 | MTT-017 | Écart app/ERP — enlèvement : autorisation N+1, photos des bons de sortie, contrôle du scan côté serveur | App V1 / API | À fixer | TRV-015 | À faire |
 | MTT-018 | Écart app/ERP — observations de livraison non enregistrées par l'action `livrer` de l'ERP | App V1 / API | À fixer | TRV-015 | À faire |
 | MTT-019 | Écart app/ERP — « Signaler » une bobine non attendue : local seulement | App V1 / API | À fixer | TRV-015 | À faire |
@@ -47,11 +47,11 @@ sans contrôle par un tiers).
 | MTT-033 | Application : six profils supplémentaires (superviseur d'opération, GSB, gestionnaire d'opération, gestionnaire de stock, superviseur achat, lecteur/PDG) | App V1 | À fixer | DEC-038, DEC-039 ; MTT-011 | Réalisé (2026-12-27 : 662 tests verts, revue PASS, QA sur téléphone réel PASS ; commits poussés le 2026-12-27, `6cdea1f..94d899e`) |
 | MTT-034 | Libellé « Écart autorisé » (application) au lieu de « Avec écart » (ERP) — à valider | App V1 | À fixer | MTT-033 ; Q-014 | Réalisé (2026-12-27 : libellé retenu par le chef de projet, Q-014) |
 | MTT-035 | Révision d'une décision du GSB : la démonstration restaure le stock et retire la correction, l'ERP non | App V1 / API | À fixer | MTT-033 ; TRV-015 ; Q-013 | À faire (à trancher pour l'API v1) |
-| MTT-036 | Sud/Est : écran Sites « À valider » contre Stock matin « Action impossible » | App V1 / API | À fixer | MTT-033 ; TRV-015 | En cours (2026-12-27 ; synthèse des sites à enrichir, contrat API) |
-| MTT-037 | « Conforme (automatique) » affiché après une validation manuelle | App V1 | À fixer | MTT-033 | En cours (2026-12-27) |
-| MTT-038 | Message « Indiquez un commentaire » restant après enregistrement | App V1 | À fixer | MTT-033 | En cours (2026-12-27) |
-| MTT-039 | Couleur de « Écart autorisé » différente entre Stock matin et Sites | App V1 | À fixer | MTT-033 | En cours (2026-12-27) |
-| MTT-040 | Encadré de confirmation en couleur d'avertissement (composant partagé) | App V1 | À fixer | MTT-033 | En cours (2026-12-27) |
+| MTT-036 | Sud/Est : écran Sites « À valider » contre Stock matin « Action impossible » | App V1 / API | À fixer | MTT-033 ; TRV-015 | Réalisé (2026-12-27, commit `373e5ae` poussé le 2026-12-27, 669 tests verts, revue PASS ; QA ciblée PASS ; QA sur téléphone réel PASS, APK n°9 ; contrat API : `stock_raison_impossible`) |
+| MTT-037 | « Conforme (automatique) » affiché après une validation manuelle | App V1 | À fixer | MTT-033 | Réalisé (2026-12-27, commit `373e5ae` poussé le 2026-12-27, 669 tests verts, revue PASS ; QA ciblée PASS ; QA sur téléphone réel PASS, APK n°9) |
+| MTT-038 | Message « Indiquez un commentaire » restant après enregistrement | App V1 | À fixer | MTT-033 | Réalisé (2026-12-27, commit `373e5ae` poussé le 2026-12-27, 669 tests verts, revue PASS ; QA ciblée PASS ; QA sur téléphone réel PASS, APK n°9) |
+| MTT-039 | Couleur de « Écart autorisé » différente entre Stock matin et Sites | App V1 | À fixer | MTT-033 | Réalisé (2026-12-27, commit `373e5ae` poussé le 2026-12-27, 669 tests verts, revue PASS ; QA ciblée PASS ; QA sur téléphone réel PASS, APK n°9) |
+| MTT-040 | Encadré de confirmation en couleur d'avertissement (composant partagé) | App V1 | À fixer | MTT-033 | Réalisé (2026-12-27, commit `373e5ae` poussé le 2026-12-27, 669 tests verts, revue PASS ; QA ciblée PASS ; QA sur téléphone réel PASS, APK n°9) |
 | MTT-041 | Réponse du coordinateur masquée en cas de second réajustement | App V1 | À fixer | MTT-033 | À faire |
 | MTT-042 | Simulateur : lectures de commandes non gardées par rôle | App V1 | À fixer | MTT-033 ; MTT-011 | À faire |
 | MTT-043 | Magasinier et livreur : droit technique d'écriture sur points et réceptions (hérité, non utilisé) | App V1 | À fixer | MTT-033 | À faire |
@@ -59,6 +59,11 @@ sans contrôle par un tiers).
 | MTT-045 | Données de démonstration construites au démarrage ; date du stock figée après minuit | App V1 | À fixer | MTT-033 ; MTT-011 | À faire |
 | MTT-046 | Libellé FEB « Visa Direction Générale » (application) contre « Visa PDG » (ERP) — à vérifier | App V1 | À fixer | MTT-033 ; Q-014 | À faire |
 | MTT-047 | Achats : section « En validation » limitée à l'acheteur (ERP : admin) | App V1 / API | À fixer | MTT-033 | À faire |
+| MTT-048 | Date du point 18h : synthèse des sites (dernier point envoyé avant la date) contre fiche du stock du matin (veille) | App V1 / API | À fixer | MTT-036 ; TRV-015 | À faire |
+| MTT-049 | Commentaire du GSB vide après enregistrement (aide « Obligatoire… ») : ressaisie en cas de révision — à confirmer | App V1 | À fixer | MTT-038 | À faire |
+| MTT-050 | Accueil des profils de consultation : « Points du jour : 0 » et « Engins aujourd'hui : 0 » sur l'appareil, valeurs non nulles en tests simulés — à investiguer | App V1 | À fixer | MTT-033 | À faire |
+| MTT-051 | Tests à ajouter : écran Sites à 200 % avec « Action impossible » ; couleur de l'encadré « Décision enregistrée » | App V1 | À fixer (sévérité basse) | MTT-036 ; MTT-040 | À faire |
+| MTT-052 | Rangement : import mutuel entre l'écran Sites et l'écran de synthèse d'un site ; style du texte de raison | App V1 | À fixer (sévérité basse) | MTT-036 | À faire |
 
 Références transverses utiles à la phase 1 : TRV-011 (zones de conflit),
 TRV-006 (aucun test automatisé), TRV-013 (`docker/initdb.sh` non à jour),
@@ -154,6 +159,23 @@ mineurs MTT-036 à MTT-040 (→ En cours) et partage de l'APK n°8 au groupe IT
 par le chef de projet (MTT-016, non confirmé). Non retenus pour l'instant :
 MTT-044 (libellés du superviseur) et MTT-024 (tablette sur émulateur),
 toujours À faire.
+
+Mise à jour du 2026-12-27 (suite 2) — défauts mineurs MTT-036 à MTT-040
+corrigés dans `emuci-mobile` (commit `373e5ae`, poussé le 2026-12-27 ; 669 tests
+verts ; revue PASS) → Réalisé. QA ciblée en cours ; essai sur appareil à
+faire avec l'APK n°9. Contrat de la synthèse des sites complété
+(`stock_raison_impossible`, `ROADMAP_API_V1.md` § 3 ; TRV-015). Nouveau point
+ouvert : MTT-048 (date du point 18h entre synthèse des sites et fiche du
+stock du matin).
+
+Mise à jour du 2026-12-27 (suite 3) — QA ciblée des corrections MTT-036 à
+MTT-040 PASS (669 tests, `flutter analyze` 0) ; revue PASS ; QA sur
+téléphone réel (Samsung S23) de l'APK n°9 (`EMUCI-test-1.0.0-test.9.apk`,
+construit sur `373e5ae`, poussé le 2026-12-27) PASS. MTT-036 à MTT-040 restent
+« Réalisé », désormais avec QA et essai sur appareil (commit poussé le 2026-12-27,
+aucune validation du chef de projet). APK n°9 à partager par le chef de
+projet à la place de l'APK n°8 (MTT-016, non confirmé). Nouveaux points
+mineurs : MTT-049 à MTT-052.
 
 ---
 
@@ -847,6 +869,25 @@ toujours À faire.
   groupe WhatsApp IT retenu par le chef de projet (outil de questions
   interactives) : **à partager par le chef de projet** ; partage non
   confirmé à ce jour (pas de « Transmis »). Statut inchangé : À tester.
+  2026-12-27 — Nouvel APK de test (corrections mineures MTT-036 à MTT-040),
+  release R8 universel, signé avec la clé debug (RSK-020), dossier
+  `livrables/` hors dépôt :
+  - `EMUCI-test-1.0.0-test.9.apk` — 78 990 218 octets, versionCode 9,
+    versionName 1.0.0-test.9, construit sur le commit `373e5ae` de
+    `emuci-mobile` (poussé le 2026-12-27) — SHA-256
+    `d3f785fc0c68e725cc8ac6cb9d6a19743c908fb5b4e7ff9baee8863325d6695a`.
+  QA sur téléphone réel (Samsung S23) PASS : version affichée ; décision du
+  GSB sur Centre (message neutre « Pour réviser la décision, modifiez un
+  choix ci-dessus. », encadré « Décision enregistrée » vert, statut « Écart
+  autorisé », « 2 écarts décidés ») ; écran Sites, Sud et Est en « Action
+  impossible » avec la raison ; aucune mention « (automatique) » ; accueil du
+  coordinateur normal ; 0 plantage. Constat de procédure : à chaque premier
+  lancement après installation, le verrou de l'application attend
+  l'empreinte du chef de projet ; une QA a expiré deux fois avant l'empreinte
+  (attente de 3 min). Points mineurs relevés : MTT-049 à MTT-052. L'APK n°9
+  est **à partager par le chef de projet à la place de l'APK n°8** ; partage
+  non confirmé (pas de « Transmis »). Tablette toujours non essayée
+  (MTT-024). Statut inchangé : À tester.
 
 ## MTT-017 — Écart app/ERP : enlèvement (autorisation N+1, photos des bons de sortie, scan)
 
@@ -1246,13 +1287,33 @@ toujours À faire.
 - **Critères d'acceptation** : même état affiché sur les deux écrans.
 - **Risques** : action proposée puis refusée à l'utilisateur.
 - **Complexité indicative** : À compléter.
-- **Statut** : En cours (2026-12-27)
-- **Tests** : À compléter.
-- **Références** : `ROADMAP_API_V1.md` § 3 (profils supplémentaires).
+- **Statut** : Réalisé (2026-12-27)
+- **Tests** : 669 tests verts ; revue PASS ; QA ciblée PASS (669 tests,
+  analyze 0) ; QA sur téléphone réel PASS (APK n°9, 2026-12-27 : Sud et Est
+  en « Action impossible » avec la raison sur l'écran Sites).
+- **Références** : `ROADMAP_API_V1.md` § 3 (profils supplémentaires) ;
+  TRV-015 ; MTT-048.
 - **Historique** : 2026-12-27 — créé (À faire).
   2026-12-27 — Correction retenue par le chef de projet (« Corriger les
   défauts mineurs », outil de questions interactives). Statut : À faire →
   En cours.
+  2026-12-27 — Corrigé dans `emuci-mobile` (commit local `373e5ae`, non
+  poussé ; 669 tests verts ; revue PASS). La synthèse des sites porte un
+  champ facultatif `stock_raison_impossible` (`"point18h_non_valide"`,
+  `"import_absent"`, `null` ou absent), même règle que la fiche du stock du
+  matin, appliquée à la date du stock indiquée par `stock_statut` ; absent
+  ou inconnu → action considérée possible. Sans ce champ côté API, l'écran
+  Sites affichera « À valider » au lieu de « Action impossible ». Effets
+  visibles sur l'écran Sites : icône de « À valider » changée. Point
+  ouvert sur la date du point 18h retenue : MTT-048. Statut : En cours →
+  Réalisé (QA ciblée en cours ; appareil : APK n°9).
+  2026-12-27 — QA ciblée PASS (669 tests, analyze 0) ; QA sur téléphone réel
+  (Samsung S23, APK n°9) PASS. Statut : Réalisé (avec QA et essai sur
+  appareil ; commit `373e5ae` non poussé ; aucune validation du chef de
+  projet). Suites : MTT-051 (test à 200 %), MTT-052 (rangement).
+  2026-12-27 — Commit `373e5ae` poussé sur le dépôt privé `emuci-mobile`
+  (`main`, `94d899e..373e5ae`, avance rapide), sur accord du chef de projet
+  (« oui pousse »). Statut inchangé : Réalisé.
 
 ## MTT-037 — « Conforme (automatique) » après une validation manuelle
 
@@ -1265,13 +1326,28 @@ toujours À faire.
 - **Critères d'acceptation** : À compléter.
 - **Risques** : statut trompeur.
 - **Complexité indicative** : À compléter.
-- **Statut** : En cours (2026-12-27)
-- **Tests** : À compléter.
+- **Statut** : Réalisé (2026-12-27)
+- **Tests** : 669 tests verts ; revue PASS ; QA ciblée PASS (669 tests,
+  analyze 0) ; QA sur téléphone réel PASS (APK n°9, 2026-12-27 : aucune
+  mention « (automatique) »).
 - **Références** : MTT-033.
 - **Historique** : 2026-12-27 — créé (À faire).
   2026-12-27 — Correction retenue par le chef de projet (« Corriger les
   défauts mineurs », outil de questions interactives). Statut : À faire →
   En cours.
+  2026-12-27 — Corrigé dans `emuci-mobile` (commit local `373e5ae`, non
+  poussé ; 669 tests verts ; revue PASS). Écart assumé : la mention
+  « (automatique) » n'est plus affichée, car `valide_auto` est aussi posé
+  par le bouton manuel « Valider le stock » (comme l'action `valider_auto`
+  de l'ERP). Statut : En cours → Réalisé (QA ciblée en cours ; appareil :
+  APK n°9).
+  2026-12-27 — QA ciblée PASS (669 tests, analyze 0) ; QA sur téléphone réel
+  (Samsung S23, APK n°9) PASS. Statut : Réalisé (avec QA et essai sur
+  appareil ; commit `373e5ae` non poussé ; aucune validation du chef de
+  projet).
+  2026-12-27 — Commit `373e5ae` poussé sur le dépôt privé `emuci-mobile`
+  (`main`, `94d899e..373e5ae`, avance rapide), sur accord du chef de projet
+  (« oui pousse »). Statut inchangé : Réalisé.
 
 ## MTT-038 — Message « Indiquez un commentaire » restant après enregistrement
 
@@ -1283,13 +1359,27 @@ toujours À faire.
 - **Critères d'acceptation** : À compléter.
 - **Risques** : message trompeur.
 - **Complexité indicative** : À compléter.
-- **Statut** : En cours (2026-12-27)
-- **Tests** : À compléter.
-- **Références** : MTT-033.
+- **Statut** : Réalisé (2026-12-27)
+- **Tests** : 669 tests verts ; revue PASS ; QA ciblée PASS (669 tests,
+  analyze 0) ; QA sur téléphone réel PASS (APK n°9, 2026-12-27 : message
+  neutre « Pour réviser la décision, modifiez un choix ci-dessus. » après
+  enregistrement).
+- **Références** : MTT-033 ; MTT-049.
 - **Historique** : 2026-12-27 — créé (À faire).
   2026-12-27 — Correction retenue par le chef de projet (« Corriger les
   défauts mineurs », outil de questions interactives). Statut : À faire →
   En cours.
+  2026-12-27 — Corrigé dans `emuci-mobile` (commit local `373e5ae`, non
+  poussé ; 669 tests verts ; revue PASS). Statut : En cours → Réalisé (QA
+  ciblée en cours ; appareil : APK n°9).
+  2026-12-27 — QA ciblée PASS (669 tests, analyze 0) ; QA sur téléphone réel
+  (Samsung S23, APK n°9) PASS. Statut : Réalisé (avec QA et essai sur
+  appareil ; commit `373e5ae` non poussé ; aucune validation du chef de
+  projet). Point voisin relevé : champ commentaire vide après
+  enregistrement (MTT-049).
+  2026-12-27 — Commit `373e5ae` poussé sur le dépôt privé `emuci-mobile`
+  (`main`, `94d899e..373e5ae`, avance rapide), sur accord du chef de projet
+  (« oui pousse »). Statut inchangé : Réalisé.
 
 ## MTT-039 — Couleur de « Écart autorisé » différente entre Stock matin et Sites
 
@@ -1301,13 +1391,26 @@ toujours À faire.
 - **Critères d'acceptation** : À compléter.
 - **Risques** : À compléter.
 - **Complexité indicative** : À compléter.
-- **Statut** : En cours (2026-12-27)
-- **Tests** : À compléter.
+- **Statut** : Réalisé (2026-12-27)
+- **Tests** : 669 tests verts ; revue PASS ; QA ciblée PASS (669 tests,
+  analyze 0) ; QA sur téléphone réel PASS (APK n°9, 2026-12-27 : statut
+  « Écart autorisé », « 2 écarts décidés »).
 - **Références** : MTT-033, MTT-034.
 - **Historique** : 2026-12-27 — créé (À faire).
   2026-12-27 — Correction retenue par le chef de projet (« Corriger les
   défauts mineurs », outil de questions interactives) ; libellé « Écart
   autorisé » confirmé (MTT-034). Statut : À faire → En cours.
+  2026-12-27 — Corrigé dans `emuci-mobile` (commit local `373e5ae`, non
+  poussé ; 669 tests verts ; revue PASS). Effet visible sur l'écran Sites :
+  « Écart autorisé » en couleur principale. Statut : En cours → Réalisé (QA
+  ciblée en cours ; appareil : APK n°9).
+  2026-12-27 — QA ciblée PASS (669 tests, analyze 0) ; QA sur téléphone réel
+  (Samsung S23, APK n°9) PASS. Statut : Réalisé (avec QA et essai sur
+  appareil ; commit `373e5ae` non poussé ; aucune validation du chef de
+  projet).
+  2026-12-27 — Commit `373e5ae` poussé sur le dépôt privé `emuci-mobile`
+  (`main`, `94d899e..373e5ae`, avance rapide), sur accord du chef de projet
+  (« oui pousse »). Statut inchangé : Réalisé.
 
 ## MTT-040 — Encadré de confirmation en couleur d'avertissement
 
@@ -1323,13 +1426,26 @@ toujours À faire.
 - **Risques** : régression visuelle sur les autres écrans utilisant le
   composant.
 - **Complexité indicative** : À compléter.
-- **Statut** : En cours (2026-12-27)
-- **Tests** : À compléter.
-- **Références** : MTT-033.
+- **Statut** : Réalisé (2026-12-27)
+- **Tests** : 669 tests verts ; revue PASS ; QA ciblée PASS (669 tests,
+  analyze 0) ; QA sur téléphone réel PASS (APK n°9, 2026-12-27 : encadré
+  « Décision enregistrée » vert). Couleur de l'encadré non vérifiée par un
+  test automatisé (MTT-051).
+- **Références** : MTT-033 ; MTT-051.
 - **Historique** : 2026-12-27 — créé (À faire).
   2026-12-27 — Correction retenue par le chef de projet (« Corriger les
   défauts mineurs », outil de questions interactives). Statut : À faire →
   En cours.
+  2026-12-27 — Corrigé dans `emuci-mobile` (commit local `373e5ae`, non
+  poussé ; 669 tests verts ; revue PASS). Statut : En cours → Réalisé (QA
+  ciblée en cours ; appareil : APK n°9).
+  2026-12-27 — QA ciblée PASS (669 tests, analyze 0) ; QA sur téléphone réel
+  (Samsung S23, APK n°9) PASS. Statut : Réalisé (avec QA et essai sur
+  appareil ; commit `373e5ae` non poussé ; aucune validation du chef de
+  projet).
+  2026-12-27 — Commit `373e5ae` poussé sur le dépôt privé `emuci-mobile`
+  (`main`, `94d899e..373e5ae`, avance rapide), sur accord du chef de projet
+  (« oui pousse »). Statut inchangé : Réalisé.
 
 ## MTT-041 — Réponse du coordinateur masquée en cas de second réajustement
 
@@ -1450,4 +1566,106 @@ toujours À faire.
 - **Statut** : À faire
 - **Tests** : À compléter.
 - **Références** : MTT-033, TRV-015.
+- **Historique** : 2026-12-27 — créé (À faire).
+
+## MTT-048 — Date du point 18h : synthèse des sites contre fiche du stock du matin
+
+- **Objectif** : retenir la même date de point 18h dans la synthèse des sites
+  et dans la fiche du stock du matin.
+- **Contexte** : point ouvert relevé le 2026-12-27 lors de la correction de
+  MTT-036 (commit local `373e5ae` de `emuci-mobile`). La synthèse des sites
+  prend le dernier point 18h envoyé avant la date ; la fiche du stock du
+  matin prend toujours la veille. Les dates peuvent donc différer si un site
+  n'a pas de point la veille ; ce cas est absent des données de
+  démonstration.
+- **Périmètre** : synthèse des sites et fiche du stock du matin
+  (application) ; contrat `/api/v1`.
+- **Priorité** : À fixer
+- **Dépendances** : MTT-036 ; TRV-015.
+- **Critères d'acceptation** : À compléter (règle de date à aligner).
+- **Risques** : statut « Action impossible » ou « À valider » différent
+  entre les deux écrans pour un site sans point la veille.
+- **Complexité indicative** : À compléter.
+- **Statut** : À faire
+- **Tests** : À compléter.
+- **Références** : MTT-036, TRV-015, `ROADMAP_API_V1.md` § 3 et § 6
+  (point 12).
+- **Historique** : 2026-12-27 — créé (À faire).
+
+## MTT-049 — Commentaire du GSB vide après enregistrement de la décision
+
+- **Objectif** : clarifier le comportement du champ commentaire après
+  l'enregistrement d'une décision du GSB.
+- **Contexte** : relevé le 2026-12-27 lors de la QA de l'APK n°9 (MTT-038) :
+  après enregistrement, le champ commentaire revient vide avec l'aide
+  « Obligatoire… » ; en cas de révision, le GSB doit ressaisir un
+  commentaire (comportement à confirmer).
+- **Périmètre** : écran Stock matin du GSB (application).
+- **Priorité** : À fixer
+- **Dépendances** : MTT-038.
+- **Critères d'acceptation** : À compléter (comportement attendu à
+  confirmer).
+- **Risques** : aide « Obligatoire… » perçue comme une erreur après un
+  enregistrement réussi.
+- **Complexité indicative** : À compléter.
+- **Statut** : À faire
+- **Tests** : À compléter.
+- **Références** : MTT-038, MTT-016 (APK n°9).
+- **Historique** : 2026-12-27 — créé (À faire).
+
+## MTT-050 — Accueil des profils de consultation : compteurs à 0 sur l'appareil
+
+- **Objectif** : comprendre pourquoi l'accueil des profils de consultation
+  affiche des compteurs nuls sur l'appareil.
+- **Contexte** : sur l'appareil, l'accueil des profils de
+  consultation affichait « Points du jour : 0 » et « Engins aujourd'hui :
+  0 », alors que les tests simulés donnent des valeurs non nulles. Observé
+  le 2026-12-27 vers 11h, avec des données de démonstration conservées.
+  Cause non établie : à investiguer.
+- **Périmètre** : accueil des profils de consultation (application).
+- **Priorité** : À fixer
+- **Dépendances** : MTT-033.
+- **Critères d'acceptation** : À compléter.
+- **Risques** : démonstration trompeuse (activité du jour présentée comme
+  nulle).
+- **Complexité indicative** : À compléter.
+- **Statut** : À faire
+- **Tests** : À compléter.
+- **Références** : MTT-033, MTT-016.
+- **Historique** : 2026-12-27 — créé (À faire).
+
+## MTT-051 — Tests à ajouter : Sites à 200 % et couleur de l'encadré
+
+- **Objectif** : compléter les tests automatisés des corrections MTT-036 et
+  MTT-040.
+- **Contexte** : relevé le 2026-12-27 : tests manquants pour l'écran Sites à
+  200 % avec « Action impossible », et pour la couleur de l'encadré
+  « Décision enregistrée ».
+- **Périmètre** : tests de l'application.
+- **Priorité** : À fixer (sévérité basse)
+- **Dépendances** : MTT-036 ; MTT-040.
+- **Critères d'acceptation** : À compléter.
+- **Risques** : régression non détectée sur grand texte ou sur la couleur du
+  composant partagé.
+- **Complexité indicative** : À compléter.
+- **Statut** : À faire
+- **Tests** : À compléter.
+- **Références** : MTT-036, MTT-040.
+- **Historique** : 2026-12-27 — créé (À faire).
+
+## MTT-052 — Rangement : import mutuel entre écrans, style du texte de raison
+
+- **Objectif** : ranger le code touché par MTT-036.
+- **Contexte** : relevé le 2026-12-27 : import mutuel entre `sites_screen`
+  et `site_synthese_screen` ; style du texte de raison (« Action
+  impossible ») à reprendre.
+- **Périmètre** : code de l'application (écran Sites, synthèse d'un site).
+- **Priorité** : À fixer (sévérité basse)
+- **Dépendances** : MTT-036.
+- **Critères d'acceptation** : À compléter.
+- **Risques** : À compléter.
+- **Complexité indicative** : À compléter.
+- **Statut** : À faire
+- **Tests** : À compléter.
+- **Références** : MTT-036.
 - **Historique** : 2026-12-27 — créé (À faire).

@@ -395,3 +395,15 @@ Les secrets ne sont jamais recopiés dans ce registre.
   18h validé). Règle D3 alignée sur l'ERP (DEC-039). Écarts : MTT-035,
   MTT-036, MTT-042, MTT-047. Aucune intervention côté ERP. Statut et
   priorité inchangés : Identifié, non fixée.
+  2026-12-27 (suite) — Contrat de la synthèse des sites complété
+  (`ROADMAP_API_V1.md` § 3 et § 6 point 12 ; application, commit local
+  `373e5ae`, non poussé) : champ facultatif `stock_raison_impossible`
+  (`"point18h_non_valide"`, `"import_absent"`, `null` ou absent), même règle
+  que la fiche du stock du matin (point 18h validé, puis import EMUCI
+  présent) à la date du stock indiquée par `stock_statut` ; absent ou inconnu
+  → action considérée possible par l'application ; sans ce champ, l'écran
+  Sites affichera « À valider » au lieu de « Action impossible ». Point
+  ouvert : date du point 18h retenue par la synthèse (dernier point envoyé
+  avant la date) et par la fiche du stock du matin (veille) à aligner
+  (MTT-048). Aucune intervention côté ERP. Statut et priorité inchangés :
+  Identifié, non fixée.

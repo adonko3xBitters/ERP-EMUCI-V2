@@ -188,7 +188,7 @@ nouvelle ligne de permissions.
 | POST /demandes-internes/{id}/visa, POST /feb/{id}/visa | lecteur (PDG) | {decision: vise \| refuse, motif?} | à identifier | — |
 | GET /feb?file= | superviseur achat | file des FEB, section « En validation » | à identifier | visibilité « En validation » : ERP admin, app acheteur (MTT-047) |
 | POST /feb/{id}/prise-en-charge, POST /feb/{id}/restitution | superviseur achat | → FEB prise en charge / restituée | à identifier | arbitrage, offres et validation restent sur le web (DEC-038) |
-| GET /sites/synthese?date= | superviseur d'opération, GSB, gestionnaire de stock, gestionnaire d'opération, lecteur | par site : stock, statut du stock du matin, **import présent**, **point 18h validé** | à identifier | synthèse à enrichir (MTT-036 : « À valider » contre « Action impossible ») |
+| GET /sites/synthese?date= | superviseur d'opération, GSB, gestionnaire de stock, gestionnaire d'opération, lecteur | par site : stock, statut du stock du matin, **import présent**, **point 18h validé** | à identifier | synthèse à enrichir (MTT-036 : « À valider » contre « Action impossible ») ; champ facultatif `stock_raison_impossible` (ajout du 27/12/2026, voir ci-dessous) ; date du point 18h à aligner sur la fiche du stock du matin (MTT-048) |
 
 Contrats signalés par l'application :
 
@@ -197,6 +197,16 @@ Contrats signalés par l'application :
   `ecart_optoplate`.
 - **Synthèse des sites** : ajouter « import présent » et « point 18h
   validé ».
+  Complément du 27/12/2026 (application, commit local `373e5ae`, non
+  poussé) : nouveau champ facultatif par site `stock_raison_impossible`,
+  valeurs `"point18h_non_valide"`, `"import_absent"`, `null` ou champ
+  absent. Même règle que la fiche du stock du matin (point 18h validé, puis
+  import EMUCI présent), appliquée à la date du stock indiquée par
+  `stock_statut`. Valeur absente ou inconnue : l'application considère
+  l'action possible (repli sans erreur). Si l'API n'envoie pas ce champ,
+  l'écran Sites affichera « À valider » au lieu de « Action impossible ».
+  Point ouvert : la synthèse prend le dernier point 18h envoyé avant la
+  date, la fiche du stock du matin toujours la veille (MTT-048).
 - **Lectures multi-sites** : les profils de supervision lisent plusieurs
   sites ; le contrôle de site du coordinateur ne s'applique pas à eux, le
   contrôle par `can()` si.
@@ -299,7 +309,9 @@ Chaque mise en production demande un accord explicite.
     (MTT-035).
 12. **Synthèse des sites** (ajout du 27/12/2026) — enrichir la synthèse
     (import présent, point 18h validé) pour les profils de supervision
-    (MTT-036).
+    (MTT-036). Complément du 27/12/2026 : champ facultatif
+    `stock_raison_impossible` (§ 3, contrats signalés) ; date du point 18h
+    retenue à aligner avec la fiche du stock du matin (MTT-048).
 
 Complément du 27/12/2026 au point 9 : l'application de démonstration couvre
 neuf profils (DEC-038) ; le périmètre des rôles de l'API V1 est à revoir en

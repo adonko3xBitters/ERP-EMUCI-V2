@@ -2,6 +2,40 @@
 
 Dernière mise à jour : 2026-12-27.
 
+## Situation au 2026-12-27 (suite 2) — défauts mineurs corrigés, APK n°9
+
+- **Défauts mineurs MTT-036 à MTT-040** corrigés dans `emuci-mobile`
+  (commit `373e5ae`, **poussé le 2026-12-27** sur le dépôt privé, accord du
+  chef de projet) : QA ciblée PASS (669 tests,
+  `flutter analyze` 0) ; revue PASS ; QA sur téléphone réel (Samsung S23) de
+  l'APK n°9 PASS. Statut : Réalisé (avec QA et essai sur appareil ; aucune
+  validation du chef de projet).
+- **APK n°9** : `EMUCI-test-1.0.0-test.9.apk` (versionCode 9, versionName
+  1.0.0-test.9, release R8 universel, clé debug, RSK-020 ; construit sur
+  `373e5ae`) ; empreinte dans MTT-016. Vérifié sur l'appareil : version
+  affichée ; décision du GSB sur Centre (message neutre, encadré « Décision
+  enregistrée » vert, « Écart autorisé », « 2 écarts décidés ») ; Sites Sud
+  et Est en « Action impossible » avec la raison ; aucun « (automatique) » ;
+  accueil du coordinateur normal ; 0 plantage. **À partager par le chef de
+  projet à la place de l'APK n°8** (MTT-016 ; non confirmé, pas de
+  « Transmis »).
+- **Nouveaux points mineurs** : MTT-049 (commentaire du GSB vide après
+  enregistrement, à confirmer), MTT-050 (compteurs à 0 sur l'accueil des
+  profils de consultation, à investiguer), MTT-051 (tests à ajouter),
+  MTT-052 (rangement). Toujours ouvert : MTT-048.
+- **Procédure d'essai** : au premier lancement après installation, le
+  verrou de l'application attend l'empreinte du chef de projet ; une QA a
+  expiré deux fois avant l'empreinte (attente de 3 min). Consigne dans
+  `HANDOFF.md`.
+- **État Git** : `emuci-mobile` — `373e5ae` poussé le 2026-12-27 sur le
+  dépôt privé (`main`, `94d899e..373e5ae`, avance rapide), sur accord du
+  chef de projet (« oui pousse »). Documentation — rebasée sur
+  `upstream/main` et poussée sur le fork (`origin/docs/mobile-tablette`) le
+  2026-12-27, juste après la présente mise à jour.
+- **Prochaines étapes** : partage de l'APK n°9 ; points mineurs MTT-048 à
+  MTT-052 ; vérification tablette (MTT-024, en attente) ; arbitrages restants
+  de Q-014.
+
 ## Situation au 2026-12-27 (suite) — réponses du chef de projet, push
 
 Réponses du chef de projet du 2026-12-27 (outil de questions interactives,
