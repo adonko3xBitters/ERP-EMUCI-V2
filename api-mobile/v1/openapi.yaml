@@ -1,0 +1,365 @@
+openapi: 3.0.3
+info:
+  title: API mobile ERP EMUCI
+  version: 1.0.0-l0
+  description: |
+    Lot L0 : socle et authentification de l'application mobile.
+
+    - Contrôleur unique : la route suit `index.php` dans le chemin
+      (`/api-mobile/v1/index.php/auth/login`) ; repli `index.php?route=/auth/login`.
+    - API éteinte tant que `API_MOBILE_ENABLED=1` n'est pas posée dans
+      l'environnement du serveur : toutes les routes répondent alors 404.
+    - Environnement en mode recette Achats (`RECETTE_ACHATS=1`) : 503 `api_disabled`.
+    - Succès sans enveloppe. Erreur : `{"error":{"code","message"}}`, message en français.
+    - Toutes les réponses : `Content-Type: application/json; charset=utf-8`
+      (sauf 204, qui n'a ni corps ni `Content-Type`), `Cache-Control: no-store`,
+      jamais de cookie.
+    - Toute requête POST portant un corps doit avoir
+      `Content-Type: application/json` (paramètres tels que `charset` tolérés),
+      sinon 415 `unsupported_media_type`. Seule exception : `/auth/logout`
+      sans corps.
+    - Plusieurs champs du client sont écrits dans le journal d'audit de l'ERP ;
+      ils sont donc filtrés par liste blanche (400 `invalid_request` sinon).
+    - Jeton d'accès : 15 min. Jeton de rafraîchissement : à usage unique
+      (rotation), expire après 7 jours sans usage et au plus 30 jours après la
+      connexion. Présenter deux fois le même jeton de rafraîchissement révoque
+      toute la session (`refresh_reused`) : l'application doit sérialiser ses
+      appels à `/auth/refresh`.
+    - Un changement de mot de passe ou la désactivation du compte dans l'ERP
+      révoque les jetons à la requête suivante (`token_revoked`).
+servers:
+  - url: http://{hote}:{port}/api-mobile/v1/index.php
+    description: Docker local (voir README.md)
+    variables:
+      hote:
+        default: 192.168.1.10
+        description: IP de la machine sur le réseau local
+      port:
+        default: "8080"
+security: []
+paths:
+  /auth/login:
+    post:
+      summary: Connexion (même verrouillage 5 échecs / 15 min que le web)
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+            example:
+              email: coord.dev@local.test
+              password: "********"
+              device_id: 3f2c9a1e-5b7d-4c1a-9e2f-8a6b4c3d2e1f
+              device_label: Samsung Galaxy S23
+      responses:
+        '200':
+          description: Connexion réussie
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LoginResponse' }
+              example:
+                access_token: Zx8m3Qk1vV0bq2W5yT7uH9nL4pR6sD8fG1jK3lM5nB0
+                token_type: Bearer
+                expires_in: 900
+                refresh_token: Ab3dE5fG7hJ9kL1mN3pQ5rS7tU9vW1xY3zA5bC7dE9f
+                refresh_expires_in: 604800
+                user:
+                  id: 14
+                  nom: Dev
+                  prenom: Coord
+                  email: coord.dev@local.test
+                  role_slug: coordinateur_site
+                  site_id: 1
+                  site_nom: GUICHET UNIQUE ABIDJAN
+                  site_operation: primo
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '401':
+          description: Identifiants incorrects (ou compte inconnu / inactif)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: { code: invalid_credentials, message: Email ou mot de passe incorrect. } }
+        '403':
+          description: Mot de passe à changer dans l'ERP ; aucun jeton émis
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: { code: password_change_required, message: "Vous devez changer votre mot de passe depuis l'ERP avant d'utiliser l'application." } }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '405': { $ref: '#/components/responses/MethodNotAllowed' }
+        '429':
+          description: Compte verrouillé (5 échecs consécutifs, web et mobile confondus)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: { code: account_locked, message: Compte temporairement verrouillé après plusieurs échecs. Réessayez dans 15 minutes au plus. } }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ApiDisabled' }
+  /auth/refresh:
+    post:
+      summary: Échange le jeton de rafraîchissement contre une nouvelle paire (rotation)
+      operationId: refresh
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refresh_token]
+              properties:
+                refresh_token: { type: string, minLength: 43, maxLength: 43 }
+            example: { refresh_token: Ab3dE5fG7hJ9kL1mN3pQ5rS7tU9vW1xY3zA5bC7dE9f }
+      responses:
+        '200':
+          description: Nouvelle paire ; l'ancien jeton d'accès de la session est révoqué
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenPair' }
+              example:
+                access_token: Qw2eR4tY6uI8oP0aS2dF4gH6jK8lZ0xC2vB4nM6qW8e
+                token_type: Bearer
+                expires_in: 900
+                refresh_token: Mn1bV3cX5zL7kJ9hG1fD3sA5pO7iU9yT1rE3wQ5aZ7x
+                refresh_expires_in: 604800
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '401':
+          description: |
+            `refresh_invalid` (inconnu, déjà révoqué par déconnexion, ou jeton d'accès présenté),
+            `refresh_expired`, `refresh_reused` (jeton déjà consommé : toute la session est révoquée),
+            `token_revoked` (mot de passe changé ou compte désactivé depuis la connexion).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              examples:
+                invalide: { value: { error: { code: refresh_invalid, message: "Jeton de rafraîchissement invalide : reconnectez-vous." } } }
+                expire: { value: { error: { code: refresh_expired, message: "Jeton de rafraîchissement expiré : reconnectez-vous." } } }
+                reutilise: { value: { error: { code: refresh_reused, message: "Jeton de rafraîchissement déjà utilisé : session révoquée, reconnectez-vous." } } }
+                revoque: { value: { error: { code: token_revoked, message: "Session révoquée : reconnectez-vous." } } }
+        '403': { $ref: '#/components/responses/PasswordChangeRequired' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '405': { $ref: '#/components/responses/MethodNotAllowed' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ApiDisabled' }
+  /auth/logout:
+    post:
+      summary: Déconnexion — révoque tous les jetons de la session (famille)
+      description: |
+        Deux formes :
+        - **corps `{"refresh_token": …}`** (recommandée) : révoque la session
+          du jeton de rafraîchissement, même si le jeton d'accès est expiré.
+          Le corps est prioritaire sur l'en-tête `Authorization`. Jeton
+          inconnu, mal formé, déjà révoqué ou expiré : 204 quand même et rien
+          n'est révoqué (à la manière de RFC 7009) ;
+        - **sans corps**, `Authorization: Bearer <access_token>` (jeton
+          d'accès valide exigé, 401 sinon).
+        Une révocation effective laisse la ligne d'audit
+        « [Application mobile] Déconnexion — appareil … ».
+      operationId: logout
+      security: [ { bearer: [] }, {} ]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refresh_token]
+              properties:
+                refresh_token: { type: string }
+            example: { refresh_token: Mn1bV3cX5zL7kJ9hG1fD3sA5pO7iU9yT1rE3wQ5aZ7x }
+      responses:
+        '204': { description: "Session révoquée, ou jeton de rafraîchissement inconnu (pas de corps, pas de Content-Type)" }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401':
+          $ref: '#/components/responses/TokenError'
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '405': { $ref: '#/components/responses/MethodNotAllowed' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ApiDisabled' }
+  /me:
+    get:
+      summary: Profil et droits de l'utilisateur (calculés par can() de l'ERP)
+      operationId: me
+      security: [ { bearer: [] } ]
+      responses:
+        '200':
+          description: Profil et droits
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MeResponse' }
+              example:
+                user:
+                  id: 14
+                  nom: Dev
+                  prenom: Coord
+                  email: coord.dev@local.test
+                  role_slug: coordinateur_site
+                  site_id: 1
+                  site_nom: GUICHET UNIQUE ABIDJAN
+                  site_operation: primo
+                droits:
+                  operations: { read: true, create: true, update: true }
+                  commandes: { read: true, create: true, update: false }
+                  commandes_bobines: { read: true, create: true, update: false }
+                  stock_bobines: { read: true, create: false, update: false }
+                  validation_stock: { read: true, create: false, update: false }
+        '401': { $ref: '#/components/responses/TokenError' }
+        '403': { $ref: '#/components/responses/PasswordChangeRequired' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '405': { $ref: '#/components/responses/MethodNotAllowed' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ApiDisabled' }
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      description: "Authorization: Bearer <access_token>"
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum: [invalid_request, invalid_credentials, account_locked, password_change_required,
+                     refresh_invalid, refresh_expired, refresh_reused,
+                     token_missing, token_invalid, token_expired, token_revoked,
+                     not_found, method_not_allowed, unsupported_media_type, api_disabled, internal_error]
+            message: { type: string, description: Message en français, affichable }
+    LoginRequest:
+      type: object
+      required: [email, password, device_id, device_label]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 180
+          pattern: '^[^"<>''`\s]+$'
+          description: "Refusé (400) s'il contient \" < > ' ` ou une espace."
+        password: { type: string, format: password }
+        device_id:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: '^[A-Za-z0-9._:-]{1,100}$'
+          description: "Identifiant stable de l'installation (lettres ASCII, chiffres, . _ : -)"
+        device_label:
+          type: string
+          minLength: 1
+          maxLength: 150
+          pattern: '^[\p{L}\p{N} ._()+,/-]{1,150}$'
+          description: "Nom lisible de l'appareil, écrit dans le journal d'audit (lettres Unicode, chiffres, espace, . _ ( ) + , / -)"
+    TokenPair:
+      type: object
+      required: [access_token, token_type, expires_in, refresh_token, refresh_expires_in]
+      properties:
+        access_token: { type: string, description: 43 caractères base64url }
+        token_type: { type: string, enum: [Bearer] }
+        expires_in: { type: integer, example: 900 }
+        refresh_token: { type: string, description: 43 caractères base64url, usage unique }
+        refresh_expires_in: { type: integer, description: Secondes avant expiration (≤ 7 j, borné à 30 j depuis la connexion) }
+    User:
+      type: object
+      required: [id, nom, prenom, email, role_slug, site_id, site_nom, site_operation]
+      properties:
+        id: { type: integer }
+        nom: { type: string }
+        prenom: { type: string }
+        email: { type: string }
+        role_slug: { type: string }
+        site_id: { type: integer, nullable: true }
+        site_nom: { type: string, nullable: true }
+        site_operation: { type: string, description: "sites.operation si la colonne existe, sinon « primo »" }
+    LoginResponse:
+      allOf:
+        - $ref: '#/components/schemas/TokenPair'
+        - type: object
+          required: [user]
+          properties:
+            user: { $ref: '#/components/schemas/User' }
+    Droit:
+      type: object
+      required: [read, create, update]
+      properties:
+        read: { type: boolean }
+        create: { type: boolean }
+        update: { type: boolean }
+    MeResponse:
+      type: object
+      required: [user, droits]
+      properties:
+        user: { $ref: '#/components/schemas/User' }
+        droits:
+          type: object
+          required: [operations, commandes, commandes_bobines, stock_bobines, validation_stock]
+          properties:
+            operations: { $ref: '#/components/schemas/Droit' }
+            commandes: { $ref: '#/components/schemas/Droit' }
+            commandes_bobines: { $ref: '#/components/schemas/Droit' }
+            stock_bobines: { $ref: '#/components/schemas/Droit' }
+            validation_stock: { $ref: '#/components/schemas/Droit' }
+  responses:
+    InvalidRequest:
+      description: Corps absent, JSON invalide ou champ manquant / trop long
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: { code: invalid_request, message: "Champ « device_id » manquant ou invalide." } }
+    UnsupportedMediaType:
+      description: "Corps envoyé sans `Content-Type: application/json`"
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: { code: unsupported_media_type, message: "Type de contenu non pris en charge : envoyez « Content-Type: application/json »." } }
+    TokenError:
+      description: "`token_missing`, `token_invalid`, `token_expired` ou `token_revoked`"
+      headers:
+        WWW-Authenticate: { schema: { type: string } }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          examples:
+            manquant: { value: { error: { code: token_missing, message: "Jeton d'accès manquant." } } }
+            invalide: { value: { error: { code: token_invalid, message: "Jeton d'accès invalide." } } }
+            expire: { value: { error: { code: token_expired, message: "Jeton d'accès expiré." } } }
+            revoque: { value: { error: { code: token_revoked, message: "Session révoquée : reconnectez-vous." } } }
+    PasswordChangeRequired:
+      description: Mot de passe à changer dans l'ERP
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: { code: password_change_required, message: "Vous devez changer votre mot de passe depuis l'ERP avant de continuer." } }
+    NotFound:
+      description: Route inconnue, ou API éteinte (API_MOBILE_ENABLED absente)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: { code: not_found, message: Ressource introuvable. } }
+    MethodNotAllowed:
+      description: Méthode non autorisée (en-tête Allow renseigné)
+      headers:
+        Allow: { schema: { type: string } }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: { code: method_not_allowed, message: Méthode non autorisée pour cette ressource. } }
+    ApiDisabled:
+      description: Environnement en mode recette Achats
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: { code: api_disabled, message: "L'API mobile est indisponible sur cet environnement." } }
+    InternalError:
+      description: Erreur interne (détail uniquement dans le journal du serveur)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: { code: internal_error, message: Erreur interne du serveur. } }
