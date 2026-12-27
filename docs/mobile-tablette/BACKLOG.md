@@ -60,10 +60,12 @@ sans contrôle par un tiers).
 | MTT-046 | Libellé FEB « Visa Direction Générale » (application) contre « Visa PDG » (ERP) — à vérifier | App V1 | À fixer | MTT-033 ; Q-014 | À faire |
 | MTT-047 | Achats : section « En validation » limitée à l'acheteur (ERP : admin) | App V1 / API | À fixer | MTT-033 | À faire |
 | MTT-048 | Date du point 18h : synthèse des sites (dernier point envoyé avant la date) contre fiche du stock du matin (veille) | App V1 / API | À fixer | MTT-036 ; TRV-015 | À faire |
-| MTT-049 | Commentaire du GSB vide après enregistrement (aide « Obligatoire… ») : ressaisie en cas de révision — à confirmer | App V1 | À fixer | MTT-038 | À faire |
-| MTT-050 | Accueil des profils de consultation : « Points du jour : 0 » et « Engins aujourd'hui : 0 » sur l'appareil, valeurs non nulles en tests simulés — à investiguer | App V1 | À fixer | MTT-033 | À faire |
-| MTT-051 | Tests à ajouter : écran Sites à 200 % avec « Action impossible » ; couleur de l'encadré « Décision enregistrée » | App V1 | À fixer (sévérité basse) | MTT-036 ; MTT-040 | À faire |
-| MTT-052 | Rangement : import mutuel entre l'écran Sites et l'écran de synthèse d'un site ; style du texte de raison | App V1 | À fixer (sévérité basse) | MTT-036 | À faire |
+| MTT-049 | Commentaire du GSB vide après enregistrement (aide « Obligatoire… ») : ressaisie en cas de révision — à confirmer | App V1 | À fixer | MTT-038 | Réalisé (2026-12-27, commits locaux `b9b5ecd` et `5ea25ca` non poussés, 685 tests verts, QA PASS, revue PASS ; essai sur appareil non fait) |
+| MTT-050 | Accueil des profils de consultation : « Points du jour : 0 » et « Engins aujourd'hui : 0 » sur l'appareil, valeurs non nulles en tests simulés — à investiguer | App V1 | À fixer | MTT-033 | Réalisé (2026-12-27, commits locaux `b9b5ecd` et `5ea25ca` non poussés, 685 tests verts, QA PASS, revue PASS ; essai sur appareil non fait) |
+| MTT-051 | Tests à ajouter : écran Sites à 200 % avec « Action impossible » ; couleur de l'encadré « Décision enregistrée » | App V1 | À fixer (sévérité basse) | MTT-036 ; MTT-040 | Réalisé (2026-12-27, commits locaux `b9b5ecd` et `5ea25ca` non poussés, 685 tests verts, QA PASS, revue PASS) |
+| MTT-052 | Rangement : import mutuel entre l'écran Sites et l'écran de synthèse d'un site ; style du texte de raison | App V1 | À fixer (sévérité basse) | MTT-036 | Réalisé (2026-12-27, commits locaux `b9b5ecd` et `5ea25ca` non poussés, 685 tests verts, QA PASS, revue PASS) |
+| MTT-053 | Garde anti-double envoi du GSB levée à tort si la relecture renvoie une copie de cache antérieure à la décision | App V1 (lot HTTP) | À fixer (sévérité basse) | MTT-049 ; MTT-023 | À faire |
+| MTT-054 | API mobile v1 — L0 socle + authentification (`api-mobile/v1/`, branche `feature/mobile-api`) | API | À fixer | TRV-015 ; DEC-040 ; Q-013 | Réalisé (2026-12-27 ; QA PASS 17 critères ; revue de vérification du cycle 2 PASS, aucun constat sur le périmètre ; M-A et L-A corrigés ; scénarios 103/0 ; commit local `98410f6` non poussé) |
 
 Références transverses utiles à la phase 1 : TRV-011 (zones de conflit),
 TRV-006 (aucun test automatisé), TRV-013 (`docker/initdb.sh` non à jour),
@@ -176,6 +178,22 @@ construit sur `373e5ae`, poussé le 2026-12-27) PASS. MTT-036 à MTT-040 restent
 aucune validation du chef de projet). APK n°9 à partager par le chef de
 projet à la place de l'APK n°8 (MTT-016, non confirmé). Nouveaux points
 mineurs : MTT-049 à MTT-052.
+
+Mise à jour du 2026-12-27 (après-midi) — points mineurs MTT-049 à MTT-052
+corrigés dans `emuci-mobile` (commits locaux `b9b5ecd` et `5ea25ca`, non
+poussés ; 685 tests verts ; QA PASS ; revue PASS après un cycle de
+correction puis vérification PASS) → Réalisé. Essai sur appareil non fait
+(Samsung S23 débranché). Nouveau point : MTT-053 (garde anti-double envoi et
+copie de cache, lot HTTP). API mobile v1, lot L0 (socle et authentification,
+`api-mobile/v1/`, branche `feature/mobile-api`, non commité) : MTT-054 →
+Réalisé (QA PASS ; revue de sécurité : vérification finale du cycle 2 en
+cours au moment de l'écriture).
+Complément du 2026-12-27 : revue de vérification du cycle 2 de MTT-054 PASS,
+aucun constat sur le périmètre ; M-A et L-A corrigés ; scénarios 103/0 ;
+commit local `98410f6` sur `feature/mobile-api` (seuls des fichiers sous
+`api-mobile/v1/`), non poussé. Commits de MTT-049 à MTT-052 : `b9b5ecd` =
+MTT-049 (préremplissage initial), MTT-050, MTT-051, MTT-052 ; `5ea25ca` =
+cycle de correction de MTT-049.
 
 ---
 
@@ -1603,15 +1621,32 @@ mineurs : MTT-049 à MTT-052.
 - **Périmètre** : écran Stock matin du GSB (application).
 - **Priorité** : À fixer
 - **Dépendances** : MTT-038.
-- **Critères d'acceptation** : À compléter (comportement attendu à
-  confirmer).
+- **Critères d'acceptation** : après enregistrement, le champ commentaire
+  est prérempli avec le texte saisi par le GSB (champ `commentaire_saisi`,
+  distinct du commentaire composé par l'ERP, `validation_stock_matin.php`
+  l. 498) ; une révision est reconnue quand un choix est différent **ou** le
+  commentaire est différent (aligné sur l'ERP) ; phrase affichée « Pour
+  réviser la décision, modifiez un choix ou le commentaire. » ; garde
+  anti-double envoi pendant le rechargement ; commentaire vide bloqué.
 - **Risques** : aide « Obligatoire… » perçue comme une erreur après un
-  enregistrement réussi.
+  enregistrement réussi. Limite connue : la garde anti-double envoi peut
+  tomber si la relecture renvoie une copie de cache (MTT-053, lot HTTP).
 - **Complexité indicative** : À compléter.
-- **Statut** : À faire
-- **Tests** : À compléter.
-- **Références** : MTT-038, MTT-016 (APK n°9).
+- **Statut** : Réalisé (2026-12-27)
+- **Tests** : 685 tests verts ; QA PASS ; revue PASS (cycle de correction 1
+  puis vérification PASS). Essai sur appareil non fait (Samsung S23
+  débranché).
+- **Références** : MTT-038, MTT-016 (APK n°9), MTT-053 ; contrat
+  `commentaire_saisi` (`ROADMAP_API_V1.md`, TRV-015).
 - **Historique** : 2026-12-27 — créé (À faire).
+  2026-12-27 — Corrigé dans `emuci-mobile` (commits locaux `b9b5ecd` et
+  `5ea25ca`, non poussés ; 685 tests verts ; QA PASS ; revue PASS). Statut :
+  À faire → Réalisé (essai sur appareil non fait ; aucune validation du chef
+  de projet).
+  2026-12-27 — Précision sur les commits : `b9b5ecd` = préremplissage
+  initial (avec MTT-050, MTT-051, MTT-052) ; `5ea25ca` = cycle de correction
+  de MTT-049 (garde anti-double envoi, `commentaire_saisi`, révision
+  reconnue sur le commentaire).
 
 ## MTT-050 — Accueil des profils de consultation : compteurs à 0 sur l'appareil
 
@@ -1622,17 +1657,33 @@ mineurs : MTT-049 à MTT-052.
   0 », alors que les tests simulés donnent des valeurs non nulles. Observé
   le 2026-12-27 vers 11h, avec des données de démonstration conservées.
   Cause non établie : à investiguer.
+  Cause établie le 2026-12-27 : le jeu de démonstration ne contenait aucun
+  point du jour avant 13h (seul le site Nord avait des points du jour, sur
+  un créneau postérieur à l'heure d'observation).
 - **Périmètre** : accueil des profils de consultation (application).
 - **Priorité** : À fixer
 - **Dépendances** : MTT-033.
-- **Critères d'acceptation** : À compléter.
+- **Critères d'acceptation** : les sites Est, Ouest et Centre reçoivent des
+  points 9h et 13h au statut « suivi » selon l'heure de lancement, placés en
+  fin de liste ; « Engins aujourd'hui » exclut les brouillons ; à 11h05 :
+  3 points et 40 engins ; avant 9h et après minuit : 0 (aucun créneau
+  commencé). Limite : données figées à l'heure de lancement (relancer
+  l'application pour obtenir les points de 13h ; voir aussi MTT-045).
 - **Risques** : démonstration trompeuse (activité du jour présentée comme
   nulle).
 - **Complexité indicative** : À compléter.
-- **Statut** : À faire
-- **Tests** : À compléter.
-- **Références** : MTT-033, MTT-016.
+- **Statut** : Réalisé (2026-12-27)
+- **Tests** : `accueil_compteurs_horloge_test` (8 tests) ; 685 tests verts ;
+  QA PASS ; revue PASS (cycle de correction 1 puis vérification PASS). Essai
+  sur appareil non fait (Samsung S23 débranché).
+- **Références** : MTT-033, MTT-016, MTT-045.
 - **Historique** : 2026-12-27 — créé (À faire).
+  2026-12-27 — Cause établie et corrigée dans `emuci-mobile` (commits
+  locaux `b9b5ecd` et `5ea25ca`, non poussés ; 685 tests verts ; QA PASS ;
+  revue PASS). Statut : À faire → Réalisé (essai sur appareil non fait ;
+  aucune validation du chef de projet).
+  2026-12-27 — Précision sur les commits : MTT-050 est dans `b9b5ecd` ;
+  `5ea25ca` est le cycle de correction de MTT-049.
 
 ## MTT-051 — Tests à ajouter : Sites à 200 % et couleur de l'encadré
 
@@ -1644,14 +1695,21 @@ mineurs : MTT-049 à MTT-052.
 - **Périmètre** : tests de l'application.
 - **Priorité** : À fixer (sévérité basse)
 - **Dépendances** : MTT-036 ; MTT-040.
-- **Critères d'acceptation** : À compléter.
+- **Critères d'acceptation** : tests de l'écran Sites à 200 % pour Sud et
+  Est (« Action impossible »), en liste et en détail ; test de la couleur de
+  l'encadré « Décision enregistrée ».
 - **Risques** : régression non détectée sur grand texte ou sur la couleur du
   composant partagé.
 - **Complexité indicative** : À compléter.
-- **Statut** : À faire
-- **Tests** : À compléter.
+- **Statut** : Réalisé (2026-12-27)
+- **Tests** : tests ajoutés (ci-dessus) ; 685 tests verts ; QA PASS ; revue
+  PASS (cycle de correction 1 puis vérification PASS).
 - **Références** : MTT-036, MTT-040.
 - **Historique** : 2026-12-27 — créé (À faire).
+  2026-12-27 — Tests ajoutés dans `emuci-mobile` (commits locaux `b9b5ecd`
+  et `5ea25ca`, non poussés). Statut : À faire → Réalisé.
+  2026-12-27 — Précision sur les commits : MTT-051 est dans `b9b5ecd` ;
+  `5ea25ca` est le cycle de correction de MTT-049.
 
 ## MTT-052 — Rangement : import mutuel entre écrans, style du texte de raison
 
@@ -1662,10 +1720,92 @@ mineurs : MTT-049 à MTT-052.
 - **Périmètre** : code de l'application (écran Sites, synthèse d'un site).
 - **Priorité** : À fixer (sévérité basse)
 - **Dépendances** : MTT-036.
-- **Critères d'acceptation** : À compléter.
+- **Critères d'acceptation** : `valeurStockMatin` déplacé dans
+  `lecture_widgets.dart` (fin de l'import mutuel) ; texte de raison affiché
+  avec `ValeurTexte`.
 - **Risques** : À compléter.
+- **Complexité indicative** : À compléter.
+- **Statut** : Réalisé (2026-12-27)
+- **Tests** : 685 tests verts ; QA PASS ; revue PASS (cycle de correction 1
+  puis vérification PASS).
+- **Références** : MTT-036.
+- **Historique** : 2026-12-27 — créé (À faire).
+  2026-12-27 — Rangement fait dans `emuci-mobile` (commits locaux `b9b5ecd`
+  et `5ea25ca`, non poussés). Statut : À faire → Réalisé.
+  2026-12-27 — Précision sur les commits : MTT-052 est dans `b9b5ecd` ;
+  `5ea25ca` est le cycle de correction de MTT-049.
+
+## MTT-053 — Garde anti-double envoi levée sur une copie de cache
+
+- **Objectif** : empêcher un second envoi de la décision du GSB quand la
+  relecture après action renvoie une copie de cache.
+- **Contexte** : relevé le 2026-12-27 lors de la correction de MTT-049. La
+  garde anti-double envoi tombe si la relecture renvoie une copie de cache
+  antérieure à la décision (`cached_read.dart` l. 57-59, sur
+  `NetworkException`). Sans effet sur les données simulées ; concerne le
+  branchement sur l'API (lot HTTP).
+- **Périmètre** : application (lecture avec cache, écran Stock matin du
+  GSB).
+- **Priorité** : À fixer (sévérité basse)
+- **Dépendances** : MTT-049 ; MTT-023.
+- **Critères d'acceptation** : ne lever la garde que si la fiche relue n'est
+  pas issue du cache, ou invalider le cache du site après une action (piste
+  à choisir).
+- **Risques** : double envoi ou décision affichée périmée en réseau
+  instable.
 - **Complexité indicative** : À compléter.
 - **Statut** : À faire
 - **Tests** : À compléter.
-- **Références** : MTT-036.
+- **Références** : MTT-049, MTT-023, TRV-015.
 - **Historique** : 2026-12-27 — créé (À faire).
+
+## MTT-054 — API mobile v1 — L0 socle + authentification
+
+- **Objectif** : réaliser le lot L0 de l'API mobile (socle et
+  authentification) selon `ROADMAP_API_V1.md` et DEC-040.
+- **Contexte** : code dans `api-mobile/v1/` du fork de l'ERP, branche
+  `feature/mobile-api` (worktree séparé) ; aucun fichier existant modifié ;
+  non commité au moment de l'écriture (2026-12-27), puis commit local
+  `98410f6` (2026-12-27, non poussé). Le sujet transverse
+  reste TRV-015.
+- **Périmètre** : routes `POST /auth/login`, `POST /auth/refresh`,
+  `POST /auth/logout` (par `Bearer` ou `refresh_token`), `GET /me` ; jetons
+  selon l'option B ; interrupteur `API_MOBILE_ENABLED` ; listes blanches
+  d'adresses e-mail et d'appareils ; neutralisation des en-têtes
+  `X-Forwarded-For` et `X-Real-IP` ; réponse 415 sur type de contenu non
+  accepté ; migration `api_tokens` (colonne `famille_debut`, index sur
+  `expires_at`) et `api_idempotence`, appliquée **sur Docker local
+  uniquement**, ainsi que la migration existante de verrouillage des
+  connexions (non chargée par `initdb.sh`, TRV-013) en local.
+- **Priorité** : À fixer
+- **Dépendances** : TRV-015 ; DEC-040 ; Q-013.
+- **Critères d'acceptation** : 17 critères de QA (détail dans le compte
+  rendu de QA, non reproduit ici).
+- **Risques** : RSK-021 (XSS de la fenêtre de détail du journal d'audit,
+  TRV-024) ; activation sur un environnement partagé subordonnée à TRV-024.
+- **Complexité indicative** : À compléter.
+- **Statut** : Réalisé (2026-12-27 ; revue de vérification du cycle 2 PASS ;
+  commit local `98410f6` sur `feature/mobile-api`, non poussé)
+- **Tests** : scénarios 103 réussis / 0 échec ; QA PASS (17 critères) ;
+  revue de sécurité FAIL (XSS stockée via `device_label` vers la fenêtre de
+  détail du journal d'audit) → cycle de correction 1 → vérification PASS
+  avec la remarque M-A (`X-Forwarded-For`) → cycle de correction 2 →
+  revue de vérification du cycle 2 PASS (2026-12-27), aucun constat sur le
+  périmètre. Corrigés : M-A (en-têtes `X-Forwarded-For` et `X-Real-IP`
+  neutralisés avant `auth_login`, `index.php`) et L-A (listes blanches
+  réappliquées dans `api_audit`). Scénarios 103/0.
+- **Hors périmètre signalé (LOW)** : `get_ip()` de l'ERP accepte toujours
+  une adresse IP valide mais fausse (intégrité du journal d'audit, TRV-018).
+- **Restes** : M-1 fenêtre de grâce du rafraîchissement (Q-013 point 13) ;
+  L-3 avertissements PHP de l'ERP transformés en 500 (choix volontaire) ;
+  purge des jetons ; CORS ; accès depuis le réseau local (port non publié
+  sans modifier `docker-compose.yml`) ; test avec la colonne
+  `sites.operation` ; tests sous PHP-FPM.
+- **Références** : TRV-015, DEC-040, Q-013, TRV-013, TRV-018, TRV-024,
+  RSK-021, `ROADMAP_API_V1.md`, MTT-023.
+- **Historique** : 2026-12-27 — créé (Réalisé, non commité ; vérification
+  finale de la revue de sécurité du cycle 2 en cours).
+  2026-12-27 — revue de vérification du cycle 2 PASS (aucun constat sur le
+  périmètre) ; M-A et L-A corrigés ; scénarios 103/0 ; commit local
+  `98410f6` sur `feature/mobile-api` (seuls des fichiers sous
+  `api-mobile/v1/`), non poussé.

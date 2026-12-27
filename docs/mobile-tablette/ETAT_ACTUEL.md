@@ -2,6 +2,45 @@
 
 Dernière mise à jour : 2026-12-27.
 
+## Situation au 2026-12-27 (après-midi) — points mineurs MTT-049 à MTT-052, API L0
+
+- **MTT-049 à MTT-052 Réalisé** dans `emuci-mobile` : commits **locaux,
+  non poussés** `b9b5ecd` et `5ea25ca` ; 685 tests verts ; QA PASS ; revue
+  PASS (cycle de correction 1 puis vérification PASS). **Essai sur appareil
+  non fait** (Samsung S23 débranché). MTT-050 : cause = jeu de
+  démonstration sans point du jour avant 13h ; points 9h/13h ajoutés aux
+  sites Est, Ouest, Centre selon l'heure de lancement (données figées à
+  l'heure de lancement). MTT-049 : commentaire du GSB prérempli
+  (`commentaire_saisi`), révision = choix ou commentaire différent.
+  Répartition des commits : `b9b5ecd` = MTT-049 (préremplissage initial),
+  MTT-050, MTT-051, MTT-052 ; `5ea25ca` = cycle de correction de MTT-049
+  (anti-double envoi, `commentaire_saisi`, révision sur le commentaire).
+- **Nouveau point** : MTT-053 (garde anti-double envoi levée sur une copie
+  de cache, sévérité basse, lot HTTP).
+- **API mobile v1, lot L0** (MTT-054) : socle et authentification dans
+  `api-mobile/v1/`, branche `feature/mobile-api`, **worktree séparé**, aucun
+  fichier existant modifié ; **commit local `98410f6`** (seuls des fichiers
+  sous `api-mobile/v1/`), **non poussé** ; Docker local du worktree API
+  démarré ; migrations appliquées sur Docker local uniquement. QA PASS
+  (17 critères) ; revue de sécurité FAIL → cycle 1 → vérification PASS avec
+  M-A → cycle 2 → **revue de vérification du cycle 2 PASS** (2026-12-27),
+  aucun constat sur le périmètre ; M-A (`X-Forwarded-For`/`X-Real-IP`
+  neutralisés avant `auth_login`, `index.php`) et L-A (listes blanches
+  réappliquées dans `api_audit`) corrigés ; scénarios 103/0. Hors périmètre
+  signalé (LOW) : `get_ip()` de l'ERP accepte toujours une IP valide mais
+  fausse (intégrité du journal, TRV-018). Restes : M-1 (Q-013 point 13),
+  L-3 (choix volontaire), purge des jetons, CORS, accès réseau local,
+  colonne `sites.operation`, PHP-FPM.
+- **Propositions au mainteneur de l'ERP** : TRV-016 à TRV-025 (À
+  transmettre, non transmises). TRV-018 et TRV-024 complétés (second
+  vecteur de la XSS du journal d'audit via `X-Forwarded-For`, exploitable
+  par tout utilisateur authentifié ; RSK-021). **Recommandation de
+  l'orchestrateur : transmettre TRV-024 rapidement** (décision du chef de
+  projet attendue). DEC-040 inchangée.
+- **Prochaines étapes** : push de l'API (accord du chef de projet) ; APK n°10 et essai sur S23
+  des corrections MTT-049 à MTT-052 ; décision sur M-1 ; transmission de
+  TRV-024 ; lot L1 (lecture seule).
+
 ## Situation au 2026-12-27 (suite 2) — défauts mineurs corrigés, APK n°9
 
 - **Défauts mineurs MTT-036 à MTT-040** corrigés dans `emuci-mobile`

@@ -2,6 +2,39 @@
 
 Dernière mise à jour : 2026-12-27.
 
+## À lire d'abord (situation au 2026-12-27, après-midi) — MTT-049 à MTT-052, API L0
+
+- **MTT-049 à MTT-052 Réalisé** (`emuci-mobile`, commits locaux
+  `b9b5ecd` et `5ea25ca`, **non poussés** ; 685 tests verts ; QA PASS ;
+  revue PASS). Essai sur appareil **non fait** (S23 débranché) : à faire
+  avec l'APK n°10. Nouveau point MTT-053 (lot HTTP). Commits : `b9b5ecd` =
+  MTT-049 (préremplissage initial), MTT-050, MTT-051, MTT-052 ; `5ea25ca` =
+  cycle de correction de MTT-049 (anti-double envoi, `commentaire_saisi`,
+  révision sur le commentaire).
+- **API L0 Réalisé** (MTT-054) : `api-mobile/v1/` sur `feature/mobile-api`,
+  dans un **worktree séparé** du dépôt ERP ; **commit local `98410f6`**
+  (seuls des fichiers sous `api-mobile/v1/`), **non poussé** ; Docker local
+  du worktree API démarré. Revue de vérification du cycle 2 **PASS**
+  (2026-12-27), aucun constat sur le périmètre ; M-A (`X-Forwarded-For`/
+  `X-Real-IP` neutralisés avant `auth_login`, `index.php`) et L-A (listes
+  blanches réappliquées dans `api_audit`) corrigés ; scénarios 103/0. Hors
+  périmètre signalé (LOW) : `get_ip()` de l'ERP accepte toujours une IP
+  valide mais fausse (intégrité du journal, TRV-018).
+- **Sécurité** : TRV-024 / TRV-018 / RSK-021 complétés (XSS du détail du
+  journal d'audit déclenchable aussi par tout utilisateur authentifié via
+  `X-Forwarded-For`). Recommandation de l'orchestrateur : transmettre
+  TRV-024 rapidement ; non transmis.
+- **Propositions au mainteneur** : TRV-016 à TRV-025, À transmettre.
+
+### Prochaines étapes
+
+1. Push de l'API L0 (`98410f6`, `feature/mobile-api`) : accord du chef de
+   projet requis ; non fait.
+2. APK n°10 et essai sur S23 des corrections MTT-049 à MTT-052.
+3. Décision du chef de projet sur M-1 (Q-013 point 13).
+4. Transmission de TRV-024 (décision du chef de projet).
+5. Lot L1 de l'API (lecture seule).
+
 ## À lire d'abord (situation au 2026-12-27, suite 2) — défauts mineurs, APK n°9
 
 - **MTT-036 à MTT-040 Réalisé** avec QA ciblée PASS (669 tests, analyze 0),

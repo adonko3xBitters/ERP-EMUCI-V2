@@ -14,7 +14,7 @@ Aucun gain n'est inscrit sans mesure. Un champ inconnu porte « À étudier ».
 
 | ID | Domaine | Opportunité | Statut | Décision associée | Date |
 |---|---|---|---|---|---|
-| ARCH-001 | Architecture applicative | Extraire la logique métier des pages vers des services de domaine | Identifiée | — | 2026-12-14 |
+| ARCH-001 | Architecture applicative | Extraire la logique métier des pages vers des services de domaine | Identifiée | DEC-040 (PR d'extraction à proposer, 2026-12-27) | 2026-12-14 |
 | ARCH-002 | API | API v1 versionnée au-dessus des services | En cours d'étude | DEC-011 | 2026-12-14 |
 | ARCH-003 | Base de données | Outillage de migrations avec table de suivi | Identifiée | — | 2026-12-14 |
 | ARCH-004 | Qualité | Socle de tests | Identifiée | — | 2026-12-14 |
@@ -59,8 +59,22 @@ Aucun gain n'est inscrit sans mesure. Un champ inconnu porte « À étudier ».
 - **Priorité** : À étudier.
 - **Recommandation** : à confronter aux scénarios de la phase 3.
 - **Statut** : Identifiée
-- **Décision associée** : aucune.
+- **Décision associée** : aucune ; DEC-040 depuis le 2026-12-27 (voir Historique).
 - **Historique** : 2026-12-14 — Identifiée.
+  2026-12-27 — Complétée comme **proposition d'amélioration destinée au
+  mainteneur de l'ERP** (DEC-040 ; pas de nouvelle fiche, sujet identique).
+  Constat de l'analyse d'architecture (lecture du code) : les règles
+  d'écriture utiles à l'application (enregistrement du point `save_point`,
+  validations, commandes) sont écrites dans les pages et non dans
+  `includes/`. Impact : l'API mobile (`api-mobile/v1/`, qui ne modifie aucun
+  fichier existant) ne peut pas les réutiliser sans les recopier. Proposition :
+  extraire ces règles, une action à la fois, en fonctions partagées de
+  `includes/` appelées par la page web et par l'API (`ROADMAP_API_V1.md` § 1
+  principe 2, § 6 point 3). Prérequis des lots L2 et suivants de l'API ;
+  décision du chef de projet du 2026-12-27 : **proposer au mainteneur une PR
+  d'extraction** (DEC-040). Effort : À estimer action par action (non fourni
+  par l'analyse). Rien n'est transmis ni appliqué ; statut inchangé
+  (Identifiée).
 
 ## ARCH-002 — API v1 versionnée au-dessus des services
 

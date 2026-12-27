@@ -31,6 +31,16 @@ Les secrets ne sont jamais recopiés dans ce registre.
 | TRV-013 | `docker/initdb.sh` : liste de migrations en dur, non à jour (53 chargées, 69 PostgreSQL manquantes) | Environnement local / base de données | P1 | Identifié | 2026-12-14 |
 | TRV-014 | Nombre de tables : cahier des charges (114 / 133) contre base locale (103 / 128) | Documentation / base de données | P3 | À qualifier | 2026-12-14 |
 | TRV-015 | API pour l'application native (backend commun, authentification, sécurité) | API / authentification / sécurité | Non fixée (à arbitrer) | Identifié | 2026-12-24 |
+| TRV-016 | Proposition : échec de connexion à la base affiché en HTML avec le message PDO (`get_db()`) | Sécurité / composant partagé | Non fixée (à arbitrer) | À transmettre | 2026-12-27 |
+| TRV-017 | Proposition : `audit_log()` ne renseigne pas `user_agent` | Audit | Non fixée (à arbitrer) | À transmettre | 2026-12-27 |
+| TRV-018 | Proposition : `get_ip()` fait confiance à `X-Forwarded-For` sans proxy de confiance | Sécurité / audit | Non fixée (à arbitrer) | À transmettre | 2026-12-27 |
+| TRV-019 | Proposition : limitation des tentatives de connexion par adresse IP | Authentification / sécurité | Non fixée (à arbitrer) | À transmettre | 2026-12-27 |
+| TRV-020 | Proposition : table `sessions` écrite à la connexion mais jamais lue | Sessions / sécurité | Non fixée (à arbitrer) | À transmettre | 2026-12-27 |
+| TRV-021 | Proposition : mode sans session ni redirection dans `includes/session.php` pour les API | Authentification / composant partagé | Non fixée (à arbitrer) | À transmettre | 2026-12-27 |
+| TRV-022 | Proposition : `php -S` sert toute la racine de l'image (document root non restreint, sans script de routage) | Sécurité / infrastructure | Non fixée (à arbitrer) | À transmettre | 2026-12-27 |
+| TRV-023 | Proposition : publication automatique de `main` sur Render sans étape de recette | Déploiement / infrastructure | Non fixée (à arbitrer) | À transmettre | 2026-12-27 |
+| TRV-024 | Proposition : XSS stockée sans authentification dans le détail du journal d'audit (`pages/admin/audit.php`, `viewLog`) — sévérité haute | Sécurité | Non fixée (à arbitrer par le chef de projet) | À transmettre | 2026-12-27 |
+| TRV-025 | Proposition : sortie non échappée dans `pages/admin/reglages.php` et contrôle d'échappement aveugle aux gabarits `innerHTML` | Sécurité / CI / qualité | Non fixée (à arbitrer) | À transmettre | 2026-12-27 |
 
 ---
 
@@ -305,6 +315,16 @@ Les secrets ne sont jamais recopiés dans ce registre.
   migrations avec table de suivi).
 - **Statut de coordination** : non engagé (coordination à prévoir avec le développeur web).
 - **Priorité** : P1 — **Statut** : Identifié — **Historique** : 2026-12-14 — Identifié.
+  2026-12-27 — Conséquence précisée par la relecture de sécurité de l'API
+  mobile L0 (`upstream/main` `c26ced4`) : `docker/initdb.sh` ne charge pas
+  `sql/migration_securite_verrouillage_brute_force.sql` ; sur une base locale
+  neuve, les colonnes `users.failed_login_attempts` et `users.locked_until`
+  sont absentes → avertissement PHP masqué sur le web et verrouillage contre
+  la force brute inopérant en local ; l'API mobile répond 500 sans cette
+  migration (prérequis documenté dans `api-mobile/v1/README.md`).
+  Proposition au mainteneur de l'ERP : ajouter cette migration à
+  `docker/initdb.sh` (dans le cadre du choix (a) ou (b) ci-dessus). Non
+  transmise (DEC-040). Statut et priorité inchangés.
 
 ## TRV-014 — Nombre de tables : cahier des charges contre base locale
 
@@ -407,3 +427,475 @@ Les secrets ne sont jamais recopiés dans ce registre.
   avant la date) et par la fiche du stock du matin (veille) à aligner
   (MTT-048). Aucune intervention côté ERP. Statut et priorité inchangés :
   Identifié, non fixée.
+  2026-12-27 (API) — Décisions du chef de projet (DEC-040) : code de l'API
+  dans `api-mobile/v1/` du fork (point d'entrée
+  `api-mobile/v1/index.php`), sur la branche `feature/mobile-api` tirée de
+  `upstream/main` sans suivi d'upstream ; **aucun fichier existant modifié** ;
+  `can()`, `current_user()` et `auth_login()` réutilisés tels quels
+  derrière une session en mémoire sans cookie (une ligne d'audit web en plus
+  à chaque connexion, accepté) ; API éteinte tant que
+  `API_MOBILE_ENABLED=1` n'est pas posée sur le serveur ; essais sur Docker
+  local avec deux nouvelles tables `api_tokens` et `api_idempotence`
+  (PostgreSQL seulement, MySQL reporté, jamais sur Neon) ; écritures des lots
+  L2 et suivants : PR d'extraction des règles vers `includes/` à proposer au
+  mainteneur de l'ERP (ARCH-001). `ROADMAP_API_V1.md` § 6 points 1 et 2
+  remplacés. Faiblesses du code existant relevées par l'analyse
+  d'architecture (lecture du code, 2026-12-27), consignées comme
+  propositions au mainteneur, non transmises : TRV-016 à TRV-023 et
+  ARCH-001 (complété). Point d'attention : l'API dépend du comportement
+  actuel de `includes/session.php` sans le modifier (TRV-021). Statut et
+  priorité inchangés : Identifié, non fixée.
+  2026-12-27 (relecture de sécurité L0) — Constats sur le code existant
+  (`upstream/main` `c26ced4`), consignés comme propositions au mainteneur,
+  non transmises : TRV-024 (XSS stockée sans authentification dans le
+  détail du journal d'audit, sévérité haute, **prérequis avant toute
+  activation de l'API sur un environnement partagé**, RSK-021), TRV-025
+  (`reglages.php` et contrôle d'échappement) ; compléments à TRV-013
+  (migration de verrouillage absente d'`initdb.sh`), TRV-019 (énumération
+  de comptes) et TRV-020 (ligne orpheline dans `sessions`). Contrat :
+  champ `commentaire_saisi` et point 13 du § 6 de `ROADMAP_API_V1.md`
+  (Q-013). Statut et priorité inchangés : Identifié, non fixée.
+  2026-12-27 (après-midi) — Lot L0 de l'API réalisé (MTT-054) dans
+  `api-mobile/v1/`, branche `feature/mobile-api` (worktree séparé), aucun
+  fichier existant modifié, non commité au moment de l'écriture : routes
+  `POST /auth/login`, `/auth/refresh`, `/auth/logout`, `GET /me` ; jetons
+  option B ; interrupteur `API_MOBILE_ENABLED` ; listes blanches d'adresses
+  e-mail et d'appareils ; neutralisation de `X-Forwarded-For` et
+  `X-Real-IP` ; 415. Migrations `api_tokens` et `api_idempotence` appliquées
+  sur Docker local uniquement (jamais sur Neon). Scénarios 103/0 ; QA PASS
+  (17 critères) ; revue de sécurité : FAIL puis cycles 1 et 2, vérification
+  finale en cours. Restes : M-1 (Q-013 point 13), purge des jetons, CORS,
+  accès depuis le réseau local, tests PHP-FPM (détail : MTT-054). Constats
+  sur le code existant complétés : TRV-018 et TRV-024 (second vecteur de
+  la XSS d'audit, RSK-021). DEC-040 inchangée. Statut et priorité
+  inchangés : Identifié, non fixée.
+
+## TRV-016 — Proposition : échec de connexion à la base affiché en HTML avec le message PDO
+
+- **Pourquoi** (constat de l'analyse d'architecture, lecture du code,
+  2026-12-27) : en cas d'échec de connexion, `get_db()` journalise l'erreur
+  puis répond 500 et arrête le script par `die()` avec un bloc HTML qui
+  contient le message de l'exception PDO (échappé). Impact : fuite
+  d'information vers le client (le message PDO peut décrire l'hôte, la base
+  ou l'utilisateur de connexion) ; réponse HTML et non JSON pour les appels
+  AJAX et pour l'API ; l'appelant ne peut pas intercepter l'erreur.
+- **Modules concernés** : `includes/db.php` l. 127-129 (`upstream/main`,
+  vérifié le 2026-12-27).
+- **Parcours impactés** : tous, en cas d'indisponibilité de la base.
+- **Risques de régression** : faibles ; pages qui supposeraient l'arrêt
+  immédiat du script (à vérifier).
+- **Alternatives étudiées** : proposition : lever une exception (ou laisser
+  remonter la `PDOException`), journaliser le détail par `error_log()`
+  (déjà fait), et n'afficher qu'un message générique ; réponse JSON quand la
+  requête est un appel AJAX ou API. Autres : À étudier.
+- **Stratégie de compatibilité** : À étudier.
+- **Stratégie de tests** : base Docker locale arrêtée : vérifier le message
+  générique côté page et côté appel AJAX, et le détail dans le journal.
+- **Stratégie de déploiement** : proposition au mainteneur de l'ERP (PR ou
+  transmission).
+- **Stratégie de retour arrière** : retour au code actuel (une fonction).
+- **Effort** : À estimer (non fourni par l'analyse) ; changement localisé dans
+  une fonction.
+- **Lien avec l'API mobile** : l'API (`api-mobile/v1/`) ne modifie pas
+  `includes/db.php` ; sans cette correction, une panne de base renvoie à
+  l'application du HTML au lieu de l'erreur JSON prévue (`ROADMAP_API_V1.md`
+  § 4 : 500 avec message générique, détail au journal).
+- **Arbitrages nécessaires** : accord du mainteneur de l'ERP (composant
+  partagé).
+- **Statut de coordination** : non engagé ; proposition non transmise
+  (DEC-040).
+- **Priorité** : non fixée (à arbitrer) — **Statut** : À transmettre —
+  **Historique** : 2026-12-27 — Consignée comme proposition d'amélioration
+  (DEC-040), non appliquée.
+
+## TRV-017 — Proposition : `audit_log()` ne renseigne pas `user_agent`
+
+- **Pourquoi** (constat de l'analyse d'architecture, 2026-12-27) : la table
+  `audit_log` a une colonne `user_agent`, mais `audit_log()` n'écrit que
+  l'utilisateur, l'action, le module, l'entité, la description et
+  `REMOTE_ADDR`. Impact : impossible de distinguer dans le journal le
+  navigateur, le téléphone ou l'application à l'origine d'une action.
+- **Modules concernés** : `includes/audit.php` l. 5-14 ; colonne existante
+  `sql/stockapp_pg.sql` l. 96 (`upstream/main`, vérifié le 2026-12-27).
+- **Parcours impactés** : aucun parcours utilisateur ; exploitation du
+  journal d'audit (`pages/admin/audit.php`).
+- **Risques de régression** : faibles (colonne existante, facultative) ;
+  ligne MySQL à aligner (TRV-004).
+- **Alternatives étudiées** : proposition : renseigner `user_agent` à partir
+  de l'en-tête de la requête, tronqué à 255 caractères. Autres : À étudier.
+- **Stratégie de compatibilité** : aucune migration (colonne existante).
+- **Stratégie de tests** : action web et action par l'API sur Docker local,
+  puis lecture de la colonne.
+- **Stratégie de déploiement** : proposition au mainteneur de l'ERP.
+- **Stratégie de retour arrière** : retour au code actuel.
+- **Effort** : À estimer (non fourni par l'analyse) ; changement localisé dans
+  une fonction.
+- **Lien avec l'API mobile** : la feuille de route prévoit la mention
+  « application mobile » et l'appareil dans l'audit (`ROADMAP_API_V1.md`
+  § 2 et § 4) ; la colonne `user_agent` porterait cette information sans
+  toucher au texte des descriptions.
+- **Arbitrages nécessaires** : accord du mainteneur de l'ERP.
+- **Statut de coordination** : non engagé ; proposition non transmise
+  (DEC-040).
+- **Priorité** : non fixée (à arbitrer) — **Statut** : À transmettre —
+  **Historique** : 2026-12-27 — Consignée comme proposition d'amélioration
+  (DEC-040), non appliquée.
+
+## TRV-018 — Proposition : `get_ip()` fait confiance à `X-Forwarded-For` sans proxy de confiance
+
+- **Pourquoi** (constat de l'analyse d'architecture, 2026-12-27) : `get_ip()`
+  renvoie d'abord l'en-tête `X-Forwarded-For`, puis `X-Real-IP`, puis
+  `REMOTE_ADDR`, sans vérifier que la requête vient d'un proxy connu. Un
+  client peut donc fournir l'adresse de son choix. Impact : adresse usurpable
+  dans la description d'audit de la connexion réussie et dans la table
+  `sessions` (seuls usages relevés, `includes/auth.php` l. 81 et 86) ; base
+  inutilisable pour une future limitation par adresse (TRV-019).
+- **Modules concernés** : `includes/auth.php` l. 295 (`upstream/main`,
+  vérifié le 2026-12-27).
+- **Parcours impactés** : connexion ; journal d'audit.
+- **Risques de régression** : adresse enregistrée différente derrière Render
+  si la liste des proxys est mal réglée.
+- **Alternatives étudiées** : proposition : ne lire `X-Forwarded-For` que
+  lorsque la requête vient d'un proxy de confiance (Render), à partir d'une
+  liste configurable, et prendre l'adresse ajoutée par ce proxy ; sinon
+  `REMOTE_ADDR`. Autres : À étudier.
+- **Stratégie de compatibilité** : À étudier (comportement de l'en-tête chez
+  Render à vérifier sur un environnement autorisé).
+- **Stratégie de tests** : requêtes avec en-tête forgé sur Docker local.
+- **Stratégie de déploiement** : proposition au mainteneur de l'ERP.
+- **Stratégie de retour arrière** : retour au code actuel.
+- **Effort** : À estimer (non fourni par l'analyse) ; fonction de quelques
+  lignes, plus un paramètre de configuration.
+- **Lien avec l'API mobile** : la connexion par l'API passe par
+  `auth_login()` réutilisé tel quel (DEC-040), donc par `get_ip()` ; l'adresse
+  consignée pour les connexions de l'application a la même faiblesse.
+- **Arbitrages nécessaires** : accord du mainteneur de l'ERP (sécurité,
+  composant partagé).
+- **Statut de coordination** : non engagé ; proposition non transmise
+  (DEC-040).
+- **Priorité** : non fixée (à arbitrer) — **Statut** : À transmettre —
+  **Historique** : 2026-12-27 — Consignée comme proposition d'amélioration
+  (DEC-040), non appliquée.
+  2026-12-27 (après-midi, revue de sécurité de l'API L0) — **Second impact :
+  vecteur de XSS.** `get_ip()` (`includes/auth.php` l. 294-299) recopie
+  `X-Forwarded-For` ou `X-Real-IP` sans contrôle dans la description d'audit
+  « Connexion réussie — IP: » (l. 85-86). Tout utilisateur authentifié peut
+  donc, dès aujourd'hui et depuis `login.php`, enregistrer du HTML dans le
+  journal d'audit et déclencher la XSS de la fenêtre de détail (TRV-024,
+  RSK-021). L'API mobile neutralise ces en-têtes pour ses propres
+  connexions ; elle ne corrige pas le web. Statut et priorité inchangés :
+  À transmettre, non fixée.
+
+## TRV-019 — Proposition : limitation des tentatives de connexion par adresse IP
+
+- **Pourquoi** (constat de l'analyse d'architecture, 2026-12-27) :
+  `auth_login()` verrouille un compte 15 minutes après 5 échecs consécutifs
+  sur ce compte ; aucune limite n'existe par adresse IP. Impact : un
+  attaquant peut essayer un mot de passe courant sur de nombreux comptes
+  sans déclencher de verrouillage, ou verrouiller volontairement des comptes
+  connus.
+- **Modules concernés** : `includes/auth.php` (`auth_login()`, verrouillage
+  l. 29-48, `upstream/main`, vérifié le 2026-12-27).
+- **Parcours impactés** : connexion de tous les rôles.
+- **Risques de régression** : blocage d'utilisateurs légitimes partageant une
+  même adresse (réseau d'un site, proxy) ; dépend d'une adresse fiable
+  (TRV-018).
+- **Alternatives étudiées** : proposition : compter les échecs par adresse
+  sur une fenêtre de temps et répondre « trop de tentatives » au-delà d'un
+  seuil. Mécanisme de stockage (table ou autre) : À étudier — un stockage en
+  base serait un changement de schéma (accord requis).
+- **Stratégie de compatibilité** : À étudier.
+- **Stratégie de tests** : rafale d'échecs sur Docker local, sur un et
+  plusieurs comptes.
+- **Stratégie de déploiement** : proposition au mainteneur de l'ERP.
+- **Stratégie de retour arrière** : À étudier.
+- **Effort** : À estimer (non fourni par l'analyse).
+- **Lien avec l'API mobile** : `POST /auth/login` de l'API expose la même
+  connexion ; la feuille de route prévoit un code 429 « trop de tentatives »
+  (`ROADMAP_API_V1.md` § 4) que seul le verrouillage par compte alimente
+  aujourd'hui.
+- **Arbitrages nécessaires** : accord du mainteneur de l'ERP et du chef de
+  projet (sécurité ; schéma éventuel).
+- **Statut de coordination** : non engagé ; proposition non transmise
+  (DEC-040).
+- **Priorité** : non fixée (à arbitrer) — **Statut** : À transmettre —
+  **Historique** : 2026-12-27 — Consignée comme proposition d'amélioration
+  (DEC-040), non appliquée.
+  2026-12-27 — Complétée par la relecture de sécurité de l'API mobile L0
+  (`upstream/main` `c26ced4`) : **énumération de comptes** — le message de
+  verrouillage n'existe que pour un compte réel, et `auth_login()` ne fait
+  pas de `password_verify` pour un e-mail inconnu (écart de temps de réponse
+  mesurable entre compte existant et inexistant) ; le verrouillage par compte
+  permet de bloquer un utilisateur à distance. Proposition complémentaire :
+  réponse identique (message et temps, par exemple vérification factice d'un
+  mot de passe) pour un e-mail inconnu ; modalités : À étudier. Lien API :
+  `POST /auth/login` expose le même comportement. Statut et priorité
+  inchangés.
+
+## TRV-020 — Proposition : table `sessions` écrite à la connexion mais jamais lue
+
+- **Pourquoi** (constat de l'analyse d'architecture, 2026-12-27) :
+  `auth_login()` enregistre chaque connexion dans la table `sessions`
+  (identifiant de session, utilisateur, adresse, navigateur, dernière
+  activité), erreurs ignorées (« table sessions optionnelle ») ; aucune
+  lecture de cette table n'a été trouvée dans le code PHP de `upstream/main`.
+  Impact : données écrites sans usage ; aucune liste des sessions actives ni
+  révocation d'une session à distance.
+- **Modules concernés** : `includes/auth.php` l. 76-83 (`upstream/main`,
+  vérifié le 2026-12-27).
+- **Parcours impactés** : connexion ; administration des utilisateurs.
+- **Risques de régression** : faibles en cas de suppression de l'écriture ;
+  une exploitation (révocation) toucherait `includes/session.php`.
+- **Alternatives étudiées** : proposition : (a) supprimer l'écriture (et la
+  table, après accord : changement de schéma) ; ou (b) l'exploiter : liste des
+  sessions actives par utilisateur et révocation (compte perdu, départ).
+  Choix : À étudier.
+- **Stratégie de compatibilité** : À étudier.
+- **Stratégie de tests** : À étudier.
+- **Stratégie de déploiement** : proposition au mainteneur de l'ERP.
+- **Stratégie de retour arrière** : À étudier.
+- **Effort** : À estimer (non fourni par l'analyse) ; (a) faible, (b) écran
+  et contrôle à concevoir.
+- **Lien avec l'API mobile** : `auth_login()` étant réutilisé tel quel
+  (DEC-040), chaque connexion de l'application écrit aussi dans cette table
+  (avec l'identifiant de la session en mémoire ; comportement à vérifier).
+  Les jetons de l'application ont leur propre révocation (`api_tokens`) ; une
+  option (b) pourrait offrir à l'administrateur un écran commun web et
+  application.
+- **Arbitrages nécessaires** : accord du mainteneur de l'ERP ; schéma si (a)
+  avec suppression de table.
+- **Statut de coordination** : non engagé ; proposition non transmise
+  (DEC-040).
+- **Priorité** : non fixée (à arbitrer) — **Statut** : À transmettre —
+  **Historique** : 2026-12-27 — Consignée comme proposition d'amélioration
+  (DEC-040), non appliquée.
+  2026-12-27 — Complétée par la relecture de sécurité de l'API mobile L0 :
+  chaque connexion par l'application ajoute aussi une ligne orpheline dans
+  `sessions` (liée à la session en mémoire de l'API), ce qui confirme
+  le point « comportement à vérifier » ci-dessus. Statut et priorité
+  inchangés.
+
+## TRV-021 — Proposition : mode sans session ni redirection dans `includes/session.php` pour les API
+
+- **Pourquoi** (constat de l'analyse d'architecture, 2026-12-27) :
+  `includes/session.php` démarre la session PHP dès son inclusion
+  (`session_start`, l. 21) et `require_auth()` (l. 107) répond à un
+  non-connecté par une redirection 302 vers `login.php` au lieu d'un 401.
+  Impact : un point d'entrée API ne peut pas utiliser ces fonctions sans
+  contournement. L'API mobile contourne aujourd'hui par une session en
+  mémoire sans cookie (DEC-040) : elle dépend du comportement interne actuel
+  de `session.php`, et une modification de ce fichier pourrait la casser
+  sans signal (couplage silencieux).
+- **Modules concernés** : `includes/session.php` l. 21 et l. 107-109
+  (`upstream/main`, vérifié le 2026-12-27).
+- **Parcours impactés** : aucun parcours web si le mode est facultatif ;
+  tous les appels de l'API.
+- **Risques de régression** : composant partagé chargé par toutes les pages.
+- **Alternatives étudiées** : proposition : un mode explicite « API » (sans
+  démarrage de session ni cookie, utilisateur fourni par l'appelant, erreurs
+  401/403 au lieu des redirections), sans changement pour les pages web.
+  C'était la recommandation initiale (`ROADMAP_API_V1.md` § 6 point 2),
+  remplacée le 2026-12-27 par la session en mémoire pour ne modifier aucun
+  fichier existant. Autres : À étudier.
+- **Stratégie de compatibilité** : mode activé seulement par les points
+  d'entrée API ; pages web inchangées.
+- **Stratégie de tests** : matrice de non-régression desktop (MTT-003) ;
+  scénarios de l'API sur Docker local.
+- **Stratégie de déploiement** : proposition au mainteneur de l'ERP.
+- **Stratégie de retour arrière** : l'API garde son contournement actuel.
+- **Effort** : À estimer (non fourni par l'analyse).
+- **Lien avec l'API mobile** : supprimerait le contournement et le couplage
+  silencieux ; en attendant, toute évolution de `session.php` dans
+  `upstream/main` est à revérifier par les scénarios de l'API.
+- **Arbitrages nécessaires** : accord du mainteneur de l'ERP (composant
+  partagé, authentification).
+- **Statut de coordination** : non engagé ; proposition non transmise
+  (DEC-040).
+- **Priorité** : non fixée (à arbitrer) — **Statut** : À transmettre —
+  **Historique** : 2026-12-27 — Consignée comme proposition d'amélioration
+  (DEC-040), non appliquée.
+
+## TRV-022 — Proposition : `php -S` sert toute la racine de l'image
+
+- **Pourquoi** (constat de l'analyse d'architecture, 2026-12-27, précisé par
+  lecture de `.dockerignore`) : le `Dockerfile` copie tout le dépôt dans
+  `/var/www/html` (l. 47, `COPY . .`) et lance le serveur intégré PHP avec ce
+  dossier comme racine, sans script de routage (l. 55). Le serveur intégré
+  ne lit pas `.htaccess` : les blocages qui y figurent (`includes/`,
+  `templates/`, `cron/`, `vendor/`) sont sans effet. **Précision** :
+  `.dockerignore` exclut déjà de l'image `sql/`, `docs/`, `tools/`, `*.md`,
+  `.git`, `.github`, `docker/`, `.env` et quelques fichiers de configuration
+  (son en-tête documente ce risque, constaté par le mainteneur) ; le constat
+  initial de l'analyse (« `sql/` et `tools/` accessibles par HTTP ») ne vaut
+  donc pas pour l'image Render actuelle. Restent servis : les fichiers PHP
+  de `includes/`, `templates/`, `cron/` et `cron_mails.php`, exécutables
+  directement par URL, et les fichiers non exclus (par exemple
+  `composer.json`, `composer.lock`, `render.yaml`, `Dockerfile`). Effet réel
+  d'un appel direct à ces scripts : à vérifier (non testé par requête HTTP).
+- **Modules concernés** : `Dockerfile` l. 47 et l. 55 ; `.dockerignore` ;
+  `.htaccess` (`upstream/main`, vérifié le 2026-12-27).
+- **Parcours impactés** : aucun parcours utilisateur ; surface exposée.
+- **Risques de régression** : pages ou ressources statiques devenues
+  inaccessibles si le routage est trop restrictif.
+- **Alternatives étudiées** : proposition : (a) script de routage pour
+  `php -S` qui refuse `includes/`, `templates/`, `cron/`, `vendor/` et les
+  fichiers de configuration ; ou (b) racine restreinte (dossier public
+  dédié), plus structurant. Autres : À étudier.
+- **Stratégie de compatibilité** : À étudier.
+- **Stratégie de tests** : requêtes directes vers les dossiers concernés sur
+  l'image construite en local ; matrice desktop.
+- **Stratégie de déploiement** : proposition au mainteneur de l'ERP.
+- **Stratégie de retour arrière** : retour à la commande actuelle.
+- **Effort** : À estimer (non fourni par l'analyse) ; (a) un fichier de
+  routage et une ligne du `Dockerfile`.
+- **Lien avec l'API mobile** : `api-mobile/v1/` serait servi de la même
+  façon ; ses fichiers internes éventuels seraient eux aussi exécutables par
+  URL. Le point d'entrée prévu reste `api-mobile/v1/index.php` ; l'API est
+  éteinte par défaut (`API_MOBILE_ENABLED`, DEC-040). Un script de routage
+  devrait laisser passer ce point d'entrée.
+- **Arbitrages nécessaires** : accord du mainteneur de l'ERP et du chef de
+  projet (infrastructure).
+- **Statut de coordination** : non engagé ; proposition non transmise
+  (DEC-040).
+- **Priorité** : non fixée (à arbitrer) — **Statut** : À transmettre —
+  **Historique** : 2026-12-27 — Consignée comme proposition d'amélioration
+  (DEC-040), non appliquée ; constat initial corrigé par la lecture de
+  `.dockerignore`.
+
+## TRV-023 — Proposition : publication automatique de `main` sur Render sans étape de recette
+
+- **Pourquoi** (constat de l'analyse d'architecture, 2026-12-27) :
+  `render.yaml` déclare `autoDeploy: true` et un contrôle de santé sur
+  `/login.php`. Toute fusion dans `main` est publiée immédiatement, sans
+  environnement ni étape de recette intermédiaire ; le contrôle de santé ne
+  vérifie que l'affichage de la page de connexion. Impact : une régression
+  fusionnée part directement sur le service.
+- **Modules concernés** : `render.yaml` l. 14-15 (`upstream/main`, vérifié
+  le 2026-12-27) ; hébergement Render (TRV-010).
+- **Parcours impactés** : tous, à chaque fusion.
+- **Risques de régression** : délai de publication allongé.
+- **Alternatives étudiées** : proposition : étape de recette avant
+  publication (environnement de recette, publication manuelle ou
+  conditionnée à une vérification). Choix : À étudier ; lien avec
+  l'environnement de recette (`ROADMAP_API_V1.md` § 6 point 10, Q-001) et
+  l'absence de tests (TRV-006).
+- **Stratégie de compatibilité** : À étudier.
+- **Stratégie de tests** : À étudier.
+- **Stratégie de déploiement** : proposition au mainteneur de l'ERP.
+- **Stratégie de retour arrière** : remettre `autoDeploy: true`.
+- **Effort** : À estimer (non fourni par l'analyse).
+- **Lien avec l'API mobile** : une fusion de `api-mobile/` dans `main` serait
+  publiée aussitôt ; c'est la raison de l'API éteinte par défaut
+  (`API_MOBILE_ENABLED=1`, DEC-040).
+- **Arbitrages nécessaires** : accord du mainteneur de l'ERP et du chef de
+  projet (infrastructure, déploiement).
+- **Statut de coordination** : non engagé ; proposition non transmise
+  (DEC-040).
+- **Priorité** : non fixée (à arbitrer) — **Statut** : À transmettre —
+  **Historique** : 2026-12-27 — Consignée comme proposition d'amélioration
+  (DEC-040), non appliquée.
+
+## TRV-024 — Proposition : XSS stockée sans authentification dans le détail du journal d'audit
+
+- **Pourquoi** (constat de la relecture de sécurité de l'API mobile L0,
+  2026-12-27, sur le code existant ; **sévérité haute**) : dans
+  `pages/admin/audit.php`, la liste échappe bien la description par `h()`
+  (l. 299), mais la fenêtre de détail ouverte par le bouton « Voir »
+  (`viewLog`, l. 305) est construite avec `r.description` injecté par
+  `innerHTML` sans `escHtml` (l. 350). Or `includes/auth.php` l. 52
+  journalise « Tentative de connexion échouée pour : » suivi de l'e-mail
+  saisi, et `FILTER_VALIDATE_EMAIL` (PHP 8.2) accepte une partie locale entre
+  guillemets contenant du HTML (forme `"<svg/onload=…>"@domaine`). Un
+  inconnu, **sans authentification**, qui tente une connexion depuis
+  `login.php` peut donc faire exécuter du script dans la session d'un
+  administrateur qui ouvre le détail de cette ligne d'audit. La politique
+  CSP de `templates/header.php` l. 8 autorise `'unsafe-inline'` (et
+  `'unsafe-eval'`) : elle ne bloque pas ce cas. Exploitable aujourd'hui sur
+  le web.
+- **Modules concernés** : `pages/admin/audit.php` l. 299, 305, 350 ;
+  `includes/auth.php` l. 52 ; `templates/header.php` l. 8 (`upstream/main`
+  `c26ced4`, lignes vérifiées le 2026-12-27).
+- **Parcours impactés** : administration (journal d'audit) ; connexion
+  (point d'injection).
+- **Risques de régression** : faibles ; affichage du détail (texte
+  auparavant interprété comme HTML affiché littéralement, à vérifier sur les
+  descriptions existantes).
+- **Alternatives étudiées** : proposition : échapper `r.description`,
+  `r.user_nom`, `r.module` et `r.ip_address` dans `viewLog` (fonction
+  `escHtml` déjà définie dans la page, l. 360, et utilisée pour les valeurs
+  avant/après, l. 355-356 ; elle n'échappe pas les guillemets, à prendre en
+  compte si une valeur est placée dans un attribut). Durcissement de la CSP : À
+  étudier séparément (impact sur toutes les pages).
+- **Stratégie de compatibilité** : sans migration ; les lignes d'audit déjà
+  enregistrées restent en base et deviennent inoffensives à l'affichage.
+- **Stratégie de tests** : sur Docker local, tentative de connexion avec une
+  adresse de la forme ci-dessus, puis ouverture du détail de la ligne
+  d'audit par un administrateur : aucun script exécuté, texte affiché
+  littéralement ; liste inchangée. Non exécuté à la date de la fiche.
+- **Stratégie de déploiement** : proposition au mainteneur de l'ERP.
+- **Stratégie de retour arrière** : retour au code actuel (une fonction
+  JavaScript).
+- **Effort** : faible (selon la relecture).
+- **Lien avec l'API mobile** : `POST /auth/login` de l'API passe par
+  `auth_login()` (DEC-040) et alimente le même journal ; l'API filtre ses
+  propres champs (correction en cours côté API) mais ne peut pas corriger
+  l'affichage de `audit.php`. **Prérequis avant toute activation de l'API
+  sur un environnement partagé.** Risque : RSK-021.
+- **Arbitrages nécessaires** : priorité à fixer par le chef de projet ;
+  accord du mainteneur de l'ERP (sécurité).
+- **Statut de coordination** : non engagé ; proposition non transmise
+  (DEC-040).
+- **Priorité** : non fixée (à arbitrer par le chef de projet ; sévérité
+  haute) — **Statut** : À transmettre — **Historique** : 2026-12-27 —
+  Consignée comme proposition d'amélioration (DEC-040), non appliquée.
+  2026-12-27 (après-midi, revue de sécurité de l'API L0) — **Second vecteur
+  d'injection** : `get_ip()` (`includes/auth.php` l. 294-299) recopie
+  `X-Forwarded-For` ou `X-Real-IP` sans contrôle dans la description
+  « Connexion réussie — IP: » (l. 85-86) ; tout utilisateur authentifié peut
+  donc déclencher la XSS de la fenêtre de détail dès aujourd'hui via
+  `login.php` (TRV-018). Champs non échappés dans `viewLog` : outre
+  `r.description`, aussi `r.user_nom`, `r.module` et `r.ip_address`
+  (`pages/admin/audit.php` l. 345-350). La revue de sécurité de l'API L0 a
+  aussi relevé un vecteur propre à l'API (`device_label` vers la même
+  fenêtre de détail), corrigé côté API au cycle 1 ; l'API neutralise
+  `X-Forwarded-For` et `X-Real-IP` pour ses propres connexions (MTT-054).
+  **Recommandation de l'orchestrateur au chef de projet : transmettre
+  TRV-024 rapidement au mainteneur de l'ERP.** Décision du chef de projet :
+  non consignée. Statut inchangé : À transmettre (aucune transmission
+  confirmée).
+
+## TRV-025 — Proposition : sortie non échappée dans `reglages.php` et contrôle d'échappement aveugle aux gabarits `innerHTML`
+
+- **Pourquoi** (constat de la relecture de sécurité de l'API mobile L0,
+  2026-12-27) : `tools/controle_echappement.php` échoue (code de retour 1)
+  sur `pages/admin/reglages.php` l. 864 (`r.site` dans un gabarit HTML non
+  échappé). Le même contrôle ne détecte pas le cas de `pages/admin/audit.php`
+  (TRV-024) : il ne couvre pas les gabarits construits en JavaScript et
+  injectés par `innerHTML`.
+- **Modules concernés** : `pages/admin/reglages.php` l. 864 ;
+  `tools/controle_echappement.php` (`upstream/main` `c26ced4`).
+- **Parcours impactés** : administration (réglages) ; qualité des
+  livraisons.
+- **Risques de régression** : faibles pour l'échappement ; contrôle étendu
+  susceptible de signaler d'autres fichiers existants (CI rouge, comme
+  TRV-003).
+- **Alternatives étudiées** : proposition : (a) échapper `r.site` dans
+  `reglages.php` ; (b) étendre le contrôle aux gabarits `innerHTML` (valeurs
+  interpolées sans fonction d'échappement). Modalités de (b) : À étudier.
+- **Stratégie de compatibilité** : sans objet (pas de schéma).
+- **Stratégie de tests** : `tools/controle_echappement.php` à code de retour
+  0 après (a) ; détection du cas d'`audit.php` par le contrôle étendu avant
+  sa correction. Non exécuté à la date de la fiche.
+- **Stratégie de déploiement** : proposition au mainteneur de l'ERP.
+- **Stratégie de retour arrière** : retour au code actuel.
+- **Effort** : À estimer (non fourni par la relecture) ; (a) une ligne.
+- **Lien avec l'API mobile** : aucun direct ; le contrôle sert de garde-fou
+  aux PR d'extraction prévues (ARCH-001). Lien avec TRV-003 (contrôle non
+  branché sur `main` ni sur la CI).
+- **Arbitrages nécessaires** : accord du mainteneur de l'ERP (outil et CI
+  communs).
+- **Statut de coordination** : non engagé ; proposition non transmise
+  (DEC-040).
+- **Priorité** : non fixée (à arbitrer) — **Statut** : À transmettre —
+  **Historique** : 2026-12-27 — Consignée comme proposition d'amélioration
+  (DEC-040), non appliquée.

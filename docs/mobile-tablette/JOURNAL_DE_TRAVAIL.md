@@ -4,6 +4,54 @@ Entrées datées, de la plus récente à la plus ancienne.
 
 ---
 
+## 2026-12-27 (après-midi) — Points mineurs MTT-049 à MTT-052, API mobile L0
+
+### Objectif
+
+Corriger les points mineurs MTT-049 à MTT-052 de l'application et réaliser
+le lot L0 de l'API mobile (DEC-040).
+
+### Réalisé
+
+- `emuci-mobile` : MTT-049 (commentaire du GSB prérempli, révision par
+  choix ou commentaire, garde anti-double envoi, vide bloqué), MTT-050
+  (cause : jeu de démonstration sans point du jour avant 13h ; points
+  9h/13h pour Est, Ouest, Centre ; « Engins aujourd'hui » hors brouillons),
+  MTT-051 (tests Sites 200 % Sud/Est, couleur de l'encadré), MTT-052
+  (`valeurStockMatin` dans `lecture_widgets.dart`, raison en
+  `ValeurTexte`). Commits locaux `b9b5ecd` et `5ea25ca`, non poussés →
+  Réalisé. Nouveau point : MTT-053.
+- API mobile v1, lot L0 (MTT-054) : `api-mobile/v1/`, branche
+  `feature/mobile-api` dans un worktree séparé, aucun fichier existant
+  modifié, non commité ; Docker local du worktree API démarré ; migrations
+  `api_tokens` / `api_idempotence` et migration existante de verrouillage
+  des connexions appliquées sur Docker local uniquement.
+- Sécurité : TRV-018, TRV-024 et RSK-021 complétés (second vecteur de la
+  XSS du journal d'audit par `X-Forwarded-For` / `X-Real-IP`) ; TRV-015
+  complété ; propositions au mainteneur TRV-016 à TRV-025 (À transmettre).
+  Recommandation de l'orchestrateur : transmettre TRV-024 rapidement.
+- Documentation : `BACKLOG.md`, `SUIVI_TRANSVERSE.md`, `RISQUES.md`,
+  `ETAT_ACTUEL.md`, `HANDOFF.md`.
+
+### Tests
+
+- Application : 685 tests verts (dont `accueil_compteurs_horloge_test`,
+  8 tests) ; QA PASS ; revue PASS (cycle de correction 1 puis vérification
+  PASS). Essai sur appareil non fait (S23 débranché).
+- API L0 : scénarios 103 réussis / 0 échec ; QA PASS (17 critères) ; revue
+  de sécurité FAIL (XSS stockée via `device_label`) → cycle 1 →
+  vérification PASS avec M-A (`X-Forwarded-For`) → cycle 2 → vérification
+  finale en cours au moment de l'écriture.
+
+### Suites
+
+- Commit local de l'API ; APK n°10 et essai sur S23 ; décision M-1 (Q-013
+  point 13) ; transmission de TRV-024 ; lot L1 (lecture seule).
+- Restes L0 : L-3 (choix volontaire), purge des jetons, CORS, accès réseau
+  local, colonne `sites.operation`, tests PHP-FPM.
+
+---
+
 ## 2026-12-27 — Défauts mineurs MTT-036 à MTT-040 : QA, APK n°9, essai sur appareil
 
 ### Objectif

@@ -12,6 +12,19 @@
 > supplémentaires (DEC-038) ; endpoints et contrats correspondants ajoutés au
 > § 3 (« Profils supplémentaires »), points 11 et 12 ajoutés au § 6. Même
 > statut : proposition, rien n'est engagé.
+>
+> *Complément du 27/12/2026 (DEC-040)* : décisions du chef de projet sur le
+> socle. Code de l'API dans `api-mobile/v1/` du fork, branche
+> `feature/mobile-api` ; point d'entrée `api-mobile/v1/index.php` ; les
+> chemins de ce document (`/auth/login`, `/me`, …) se lisent désormais
+> `…/api-mobile/v1/index.php/auth/login`, etc. Aucun fichier existant de
+> l'ERP n'est modifié : `can()`, `current_user()` et `auth_login()` sont
+> réutilisés tels quels derrière une session en mémoire sans cookie ; API
+> éteinte tant que `API_MOBILE_ENABLED=1` n'est pas posée ; tables
+> `api_tokens` et `api_idempotence` sur Docker local, PostgreSQL seulement.
+> Points 1 et 2 du § 6 remplacés ; points 3 à 5 complétés. Les faiblesses du
+> code existant sont consignées comme propositions au mainteneur
+> (TRV-016 à TRV-023, ARCH-001).
 
 ## 1. Objectif et principes
 
@@ -83,6 +96,10 @@ destructive, à valider avant écriture, jamais appliquée par nous en productio
 
 Chemins relatifs à `/api/v1`. 403 hors du rôle prévu, et 403 quand un
 coordinateur interroge un autre site.
+*Complément du 27/12/2026 (DEC-040)* : base réelle
+`/api-mobile/v1/index.php` (par exemple `/api-mobile/v1/index.php/me`).
+Pour `POST /auth/login`, `auth_login()` est réutilisé tel quel (session en
+mémoire sans cookie), et non extrait.
 
 ### Authentification et profil (L0)
 
@@ -207,6 +224,11 @@ Contrats signalés par l'application :
   l'écran Sites affichera « À valider » au lieu de « Action impossible ».
   Point ouvert : la synthèse prend le dernier point 18h envoyé avant la
   date, la fiche du stock du matin toujours la veille (MTT-048).
+- **Fiche du stock du matin d'un site** (ajout du 27/12/2026) : champ
+  facultatif `commentaire_saisi` — texte brut saisi par le GSB, distinct de
+  `commentaire`, qui est composé par l'ERP (`pages/validation_stock_matin.php`
+  l. 498 : `$mixte ? implode(' · ', $parts) . " — $commentaire" :
+  $commentaire`, `upstream/main` `c26ced4`).
 - **Lectures multi-sites** : les profils de supervision lisent plusieurs
   sites ; le contrôle de site du coordinateur ne s'applique pas à eux, le
   contrôle par `can()` si.
@@ -281,13 +303,28 @@ Chaque mise en production demande un accord explicite.
 1. **Routage** — recommandé : contrôleur unique `api/v1/index.php` (URL
    `…/api/v1/index.php/points/12`, base configurable dans l'app), sans toucher
    Dockerfile ni serveur web. Alternative : script de routage + règle Nginx.
+   **Caduc — remplacé le 27/12/2026 (DEC-040)** : contrôleur unique
+   `api-mobile/v1/index.php` (URL `…/api-mobile/v1/index.php/points/12`),
+   dossier neuf du fork, sans toucher Dockerfile ni serveur web ; API
+   éteinte tant que `API_MOBILE_ENABLED=1` n'est pas posée.
 2. **Session** — recommandé : constante `API_MODE` avant `session.php` (pas de
    session ni cookie, utilisateur désigné par le jeton) ; quelques lignes dans
    un composant partagé.
+   **Caduc — remplacé le 27/12/2026 (DEC-040)** : aucun fichier existant
+   modifié ; `can()`, `current_user()` et `auth_login()` réutilisés tels
+   quels derrière une session en mémoire sans cookie (une ligne d'audit web
+   en plus à chaque connexion, accepté). Un mode API dans `session.php`
+   reste proposé au mainteneur (TRV-021).
 3. **Extraction des règles** — recommandé : une action à la fois ; exceptions
    métier ; la page web garde messages et format.
+   *Décidé le 27/12/2026 (DEC-040)* : pour les lots L2 et suivants, PR
+   d'extraction vers `includes/` à proposer au mainteneur (ARCH-001).
 4. **Authentification** — recommandé : option B + table `api_tokens`.
+   *Complément du 27/12/2026 (DEC-040)* : table `api_tokens` autorisée sur Docker
+   local seulement, PostgreSQL ; MySQL reporté ; jamais sur Neon.
 5. **Idempotence** — recommandé : table `api_idempotence`, purge 48 h.
+   *Complément du 27/12/2026 (DEC-040)* : mêmes conditions que la table
+   `api_tokens`.
 6. **Point rejeté** — l'ERP bloque les autres points du site tant qu'un point
    rejeté n'est pas corrigé et validé ; l'app le considère « fait ».
    Recommandé : garder la règle ERP et aligner l'app (afficher le blocage,
@@ -312,6 +349,13 @@ Chaque mise en production demande un accord explicite.
     (MTT-036). Complément du 27/12/2026 : champ facultatif
     `stock_raison_impossible` (§ 3, contrats signalés) ; date du point 18h
     retenue à aligner avec la fiche du stock du matin (MTT-048).
+13. **Rafraîchissement rejoué** (ajout du 27/12/2026, question M-1 de la
+    relecture de sécurité de l'API L0) — aujourd'hui, un jeton de
+    rafraîchissement présenté une seconde fois révoque toute la session
+    (détection de réutilisation, § 2). Question ouverte : accorder une
+    fenêtre de grâce de 10 à 30 s pour un rafraîchissement rejoué (requêtes
+    simultanées, reprise réseau) ; sans elle, l'application devra sérialiser
+    ses rafraîchissements (§ 7, `AuthInterceptor`). Suivi : Q-013.
 
 Complément du 27/12/2026 au point 9 : l'application de démonstration couvre
 neuf profils (DEC-038) ; le périmètre des rôles de l'API V1 est à revoir en

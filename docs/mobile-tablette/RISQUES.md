@@ -27,6 +27,7 @@ mesurée). Statuts : Actif, Maîtrisé, Clos. Un identifiant n'est jamais réuti
 | RSK-018 | Dépôt `emuci-mobile` sans sauvegarde distante (aucun remote) | À évaluer | À évaluer | Chef de projet | Maîtrisé (2026-12-26 : dépôt distant privé, `main` poussée ; commits postérieurs à `d836fe5` poussés le 2026-12-26, `d836fe5..6cdea1f` ; 6 commits postérieurs poussés le 2026-12-27, `6cdea1f..94d899e`) |
 | RSK-019 | Règles décidées côté application absentes de l'ERP (ordre des créneaux, journée sans production, point rejeté = fait) | À évaluer | À évaluer | Chef de projet | Actif |
 | RSK-020 | APK de test signé avec la clé debug publique | À évaluer | À évaluer | Chef de projet | Actif (diffusion limitée au groupe IT) |
+| RSK-021 | XSS stockée sans authentification dans le détail du journal d'audit (web), aussi déclenchable par tout utilisateur authentifié via `X-Forwarded-For` (complété le 2026-12-27) ; correction prérequise avant activation de l'API mobile sur un environnement partagé | À évaluer | Élevé (sévérité haute selon la relecture) | Chef de projet | Actif |
 
 ---
 
@@ -387,3 +388,36 @@ mesurée). Statuts : Actif, Maîtrisé, Clos. Un identifiant n'est jamais réuti
   2026-12-27 — Les APK `EMUCI-test-1.0.0-test.7.apk` et
   `EMUCI-test-1.0.0-test.8.apk` sont aussi signés avec la clé debug
   (MTT-016). Partage éventuel de test.8 : non décidé. Statut inchangé.
+
+## RSK-021 — XSS stockée sans authentification dans le détail du journal d'audit
+
+- **Description** : relevé par la relecture de sécurité de l'API mobile L0
+  (2026-12-27, code existant `upstream/main` `c26ced4`). Un inconnu, sans
+  compte, peut enregistrer du HTML dans le journal d'audit en tentant une
+  connexion avec une adresse e-mail à partie locale entre guillemets
+  (acceptée par `FILTER_VALIDATE_EMAIL`) ; la fenêtre de détail de
+  `pages/admin/audit.php` (`viewLog`) l'injecte sans échappement, et la CSP
+  autorise `'unsafe-inline'`. Un script s'exécute alors dans la session de
+  l'administrateur qui ouvre le détail. Exploitable aujourd'hui sur le web ;
+  l'API mobile, qui alimente le même journal par `auth_login()`, ne peut pas
+  corriger l'affichage.
+- **Probabilité** : À évaluer — **Impact** : Élevé (sévérité haute selon la
+  relecture ; non mesuré)
+- **Mesure** : proposition au mainteneur de l'ERP (TRV-024 : échapper les
+  champs de `viewLog`) ; extension du contrôle d'échappement aux gabarits
+  `innerHTML` (TRV-025) ; **prérequis avant toute activation de l'API sur un
+  environnement partagé** ; priorité à fixer par le chef de projet.
+- **Propriétaire** : Chef de projet — **Statut** : Actif
+- **Historique** : 2026-12-27 — créé (Actif).
+  2026-12-27 (après-midi) — Second vecteur relevé par la revue de sécurité
+  de l'API L0 : `get_ip()` (`includes/auth.php` l. 294-299) recopie
+  `X-Forwarded-For` / `X-Real-IP` sans contrôle dans la description
+  « Connexion réussie — IP: » (l. 85-86) ; tout utilisateur authentifié peut
+  déclencher la XSS via `login.php` dès aujourd'hui (TRV-018). Autres champs
+  non échappés dans `viewLog` : `r.user_nom`, `r.module`, `r.ip_address`
+  (`pages/admin/audit.php` l. 345-350). L'API mobile neutralise ces
+  en-têtes pour ses propres connexions et a corrigé son propre vecteur
+  (`device_label`, MTT-054) ; le risque côté web reste entier. Mesure
+  complétée : recommandation de l'orchestrateur au chef de projet de
+  transmettre TRV-024 rapidement (non transmise à ce jour). Statut
+  inchangé : Actif.

@@ -25,7 +25,7 @@ listées dans la fiche.
 | Q-010 | Rôle de GayeGuy dans l'extraction des services et l'API `/api/v1` | Chef de projet / collaborateur web | Ouverte | 2026-12-25 |
 | Q-011 | Budget de l'application native | Chef de projet / donneur d'ordre | Ouverte | 2026-12-25 |
 | Q-012 | Ordre 9h → 13h → 18h imposé dans la saisie du point du jour ? | Chef de projet | Répondue (2026-12-26, DEC-035 ; côté serveur : Q-013) | 2026-12-26 |
-| Q-013 | API `/api/v1` : décisions de la feuille de route `ROADMAP_API_V1.md` (§ 6) | Chef de projet / mainteneur de l'ERP | Ouverte (complétée le 2026-12-27 : points 11 et 12) | 2026-12-26 |
+| Q-013 | API `/api/v1` : décisions de la feuille de route `ROADMAP_API_V1.md` (§ 6) | Chef de projet / mainteneur de l'ERP | Ouverte (complétée le 2026-12-27 : points 11, 12 et 13) | 2026-12-26 |
 | Q-014 | Profils supplémentaires de l'application : confirmer D3 (DEC-039), les arbitrages de l'orchestrateur (DEC-038) et les écarts de libellé | Chef de projet | Partiellement répondue (2026-12-27 : points 1 et 3 ; points 2 et 4 ouverts) | 2026-12-27 |
 
 ---
@@ -293,6 +293,11 @@ listées dans la fiche.
   restaure le stock et retire la correction, l'ERP non (MTT-035) ; point 12
   ajouté : enrichir la synthèse des sites (import présent, point 18h validé,
   MTT-036). Statut inchangé : Ouverte.
+  2026-12-27 — Complétée par la relecture de sécurité de l'API L0 : point 13
+  ajouté (question M-1) — fenêtre de grâce de 10 à 30 s pour un
+  rafraîchissement rejoué ; aujourd'hui toute la session est révoquée, et
+  l'application devra sérialiser ses rafraîchissements
+  (`ROADMAP_API_V1.md` § 6 point 13). Statut inchangé : Ouverte.
 
 ## Q-014 — Profils supplémentaires : confirmations attendues du chef de projet
 

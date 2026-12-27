@@ -47,6 +47,7 @@ fichier avec le statut « Remplacée » et un renvoi vers la nouvelle.
 | DEC-037 | Application : réglage du verrou conservé à la déconnexion, remis à faux si le téléphone n'a plus de code | Validée (décision d'implémentation) | 2026-12-26 | Orchestrateur |
 | DEC-038 | Application : six profils supplémentaires (superviseur d'opération, GSB, gestionnaire d'opération, gestionnaire de stock, superviseur achat, lecteur/PDG) et leurs fonctions ; « aucune régression » | Validée (demande et arbitrages du chef de projet ; arbitrages d'implémentation de l'orchestrateur signalés comme tels) | 2026-12-26/27 | Chef de projet (arbitrages d'implémentation : orchestrateur) |
 | DEC-039 | Application (D3, alignement ERP) : point 18h sans écart validé et stock déduit une fois ; avec écart, attente du superviseur sans déduction ; la validation du superviseur déduit | Validée (2026-12-27, confirmée par le chef de projet, Q-014 ; Proposée auparavant) | 2026-12-27 | Chef de projet |
+| DEC-040 | API mobile dans `api-mobile/v1/` sans modifier le code existant : réutilisation de `can()`, `current_user()`, `auth_login()` derrière une session en mémoire sans cookie ; API éteinte par défaut (`API_MOBILE_ENABLED=1`) ; Docker local + tables `api_tokens` et `api_idempotence` (PostgreSQL seulement) ; écritures L2+ par PR d'extraction proposée au mainteneur ; faiblesses du code existant consignées comme propositions d'amélioration | Validée | 2026-12-27 | Chef de projet (branche : voir fiche) |
 
 ---
 
@@ -773,3 +774,64 @@ fichier avec le statut « Remplacée » et un renvoi vers la nouvelle.
   du coordinateur baisse quand le superviseur valide un point 18h avec écart,
   et non plus à la soumission. Commits de l'application poussés le
   2026-12-27 (`6cdea1f..94d899e`, RSK-018).
+
+## DEC-040 — API mobile : `api-mobile/v1/` sans modifier le code existant ; propositions d'amélioration au mainteneur de l'ERP
+
+- **Contexte** : le chef de projet demande le 2026-12-27 de créer, dans le
+  dépôt fork de l'ERP, un dossier `api-mobile` contenant un dossier `v1`
+  consacré à l'API mobile, sans toucher au code du collaborateur web
+  (mainteneur de l'ERP). Les choix structurants ont été posés par l'outil de
+  questions interactives (DEC-006) le 2026-12-27. Suivi : TRV-015 ;
+  feuille de route : `ROADMAP_API_V1.md`.
+- **Décision** (chef de projet, réponses du 2026-12-27) :
+  1. **Emplacement** : tout le code de l'API est dans `api-mobile/v1/` ;
+     point d'entrée `api-mobile/v1/index.php` (URL
+     `…/api-mobile/v1/index.php/<ressource>`) ; aucun fichier existant de
+     l'ERP n'est modifié.
+  2. **Réutilisation telle quelle** des fonctions existantes : droits
+     (`can()`), utilisateur courant (`current_user()`) et connexion avec
+     verrouillage après 5 échecs (`auth_login()`), chargées derrière une
+     session en mémoire sans cookie. Effet accepté : une ligne d'audit web en
+     plus de celle de l'application à chaque connexion. Réponse : « Oui,
+     réutiliser ».
+  3. **API éteinte par défaut** : elle ne répond que si la variable
+     `API_MOBILE_ENABLED=1` est posée sur le serveur, pour qu'une fusion du
+     dossier dans `main` ne la publie pas automatiquement (Render redéploie
+     `main`). Réponse : « Oui, éteinte par défaut ».
+  4. **Essais** : base Docker locale démarrée ; deux nouvelles tables
+     `api_tokens` (jetons de l'application) et `api_idempotence` (anti-double
+     envoi), **PostgreSQL uniquement** (comme Render/Neon) ; ligne MySQL
+     reportée (TRV-004) ; jamais appliquées sur Neon. Réponse : « Oui,
+     Docker local + 2 tables ».
+  5. **Écritures (lots L2 et suivants** : saisie des points, validations,
+     commandes) : les règles étant écrites dans les pages et non dans des
+     fonctions réutilisables, **proposer au mainteneur de l'ERP une PR
+     d'extraction** de ces règles vers `includes/` (ARCH-001). Réponse :
+     « Proposer une PR ».
+  6. **Principe des propositions d'amélioration** — consigne du chef de
+     projet du 2026-12-27 : « Réutiliser le code [du mainteneur] tel quel
+     n'exclut pas les propositions d'améliorations ! ». L'API mobile ne
+     modifie aucun fichier existant ; chaque faiblesse ou amélioration
+     repérée dans le code existant est consignée comme **proposition
+     destinée au mainteneur de l'ERP** (constat, fichier et ligne, impact,
+     proposition, effort, lien avec l'API mobile), jamais appliquée sans son
+     accord. Dans les registres, une telle fiche porte le statut
+     « À transmettre » (TRV) ou « Identifiée » (ARCH) tant qu'elle n'est pas
+     transmise ; « Transmis » seulement sur confirmation.
+  7. **Branche** : `feature/mobile-api`, tirée de `upstream/main`, sans suivi
+     d'upstream (constat Git du 2026-12-27 : aucune branche amont
+     configurée ; même commit que `upstream/main`, `c26ced4`). Conforme à
+     DEC-004 ; décideur de ce point précis non consigné dans le brief reçu.
+- **Alternatives écartées** : constante `API_MODE` ajoutée à
+  `includes/session.php` et extraction préalable de la connexion sans
+  session (recommandations antérieures de `ROADMAP_API_V1.md` § 2 et § 6,
+  points 1 et 2, devenues caduques) ; contrôleur `api/v1/index.php` (dossier
+  `api/` existant de l'ERP). Autres options présentées au chef de projet :
+  non consignées dans le brief reçu.
+- **Conséquences** : `ROADMAP_API_V1.md` § 6 points 1 et 2 remplacés ;
+  TRV-015 complété ; couplage silencieux de l'API avec
+  `includes/session.php` (TRV-021) ; propositions d'amélioration
+  consignées : TRV-016 à TRV-023, ARCH-001 complété (extraction des règles
+  d'écriture). Rien n'est transmis au mainteneur à cette date.
+- **Historique** : 2026-12-27 — **Validée** par le chef de projet (outil de
+  questions interactives et consigne écrite du même jour).
