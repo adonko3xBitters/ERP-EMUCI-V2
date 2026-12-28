@@ -1,9 +1,12 @@
 openapi: 3.0.3
 info:
   title: API mobile ERP EMUCI
-  version: 1.0.0-l0
+  version: 1.1.0-l1
   description: |
     Lot L0 : socle et authentification de l'application mobile.
+    Lot L1 : lectures (notifications, stock du site, points journaliers,
+    blocage de saisie, sources de l'accueil du coordinateur). Listes :
+    `{"items": [...]}`. Horodatages « AAAA-MM-JJ HH:MM:SS » (heure du serveur).
 
     - Contrôleur unique : la route suit `index.php` dans le chemin
       (`/api-mobile/v1/index.php/auth/login`) ; repli `index.php?route=/auth/login`.
@@ -16,8 +19,8 @@ info:
       jamais de cookie.
     - Toute requête POST portant un corps doit avoir
       `Content-Type: application/json` (paramètres tels que `charset` tolérés),
-      sinon 415 `unsupported_media_type`. Seule exception : `/auth/logout`
-      sans corps.
+      sinon 415 `unsupported_media_type`. Exceptions, corps vide seulement :
+      `/auth/logout` et les POST `/notifications/...`.
     - Plusieurs champs du client sont écrits dans le journal d'audit de l'ERP ;
       ils sont donc filtrés par liste blanche (400 `invalid_request` sinon).
     - Jeton d'accès : 15 min. Jeton de rafraîchissement : à usage unique
@@ -212,7 +215,258 @@ paths:
         '405': { $ref: '#/components/responses/MethodNotAllowed' }
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ApiDisabled' }
+  # ── Lot L1 : lectures ───────────────────────────────────────
+  # Ordre des contrôles : jeton (401) → droit can() du module (403 forbidden)
+  # → site existant et actif (404 site_not_found) → coordinateur hors de son
+  # site (403 site_forbidden) → paramètres (400 invalid_request).
+  /notifications:
+    get:
+      summary: 50 dernières notifications visibles (personnelles + diffusées), état de lecture propre à l'utilisateur
+      operationId: notifications
+      security: [ { bearer: [] } ]
+      parameters:
+        - { name: non_lues, in: query, required: false, schema: { type: string, enum: ['0', '1'] } }
+      responses:
+        '200':
+          description: Liste
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NotificationList' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/TokenError' }
+  /notifications/{id}/lue:
+    post:
+      summary: Marque une notification lue pour l'utilisateur (corps vide accepté)
+      description: |
+        Personnelle : notifications.lu = 1 (notif_mark_read de l'ERP).
+        Diffusée (user_id NULL) : ligne dans api_notifications_lues seulement ;
+        la notification reste non lue pour les autres utilisateurs.
+      operationId: notificationLue
+      security: [ { bearer: [] } ]
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      responses:
+        '204': { description: Marquée lue (idempotent) }
+        '401': { $ref: '#/components/responses/TokenError' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+  /notifications/tout-lu:
+    post:
+      summary: Marque lues, pour l'utilisateur seulement, ses notifications personnelles et les diffusées de la liste GET /notifications (50 dernières) (corps vide accepté)
+      operationId: notificationsToutLu
+      security: [ { bearer: [] } ]
+      responses:
+        '204': { description: Fait }
+        '401': { $ref: '#/components/responses/TokenError' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+  /sites/{id}/bobines:
+    get:
+      summary: Bobines en utilisation et non réservées du site (droit operations.read)
+      operationId: siteBobines
+      security: [ { bearer: [] } ]
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      responses:
+        '200':
+          description: Liste triée par série puis numéro
+          content:
+            application/json:
+              schema: { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/Bobine' } } } }
+        '401': { $ref: '#/components/responses/TokenError' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/SiteNotFound' }
+  /sites/{id}/pmma:
+    get:
+      summary: Stock PMMA du site, quantités > 0 (droit operations.read)
+      operationId: sitePmma
+      security: [ { bearer: [] } ]
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      responses:
+        '200':
+          description: Liste
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { type: object, required: [type_pmma, quantite], properties: { type_pmma: { type: string }, quantite: { type: integer } } } }
+        '401': { $ref: '#/components/responses/TokenError' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/SiteNotFound' }
+  /sites/{id}/rivets:
+    get:
+      summary: Stock de rivets du site (droit operations.read)
+      operationId: siteRivets
+      security: [ { bearer: [] } ]
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      responses:
+        '200':
+          description: Stock
+          content:
+            application/json:
+              schema: { type: object, required: [gonflable, eclate, stock], properties: { gonflable: { type: integer }, eclate: { type: integer }, stock: { type: integer } } }
+        '401': { $ref: '#/components/responses/TokenError' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/SiteNotFound' }
+  /sites/{id}/points:
+    get:
+      summary: Points journaliers du site (droit operations.read)
+      description: |
+        `date` (un jour) ou `mois` (AAAA-MM), exclusifs ; sans paramètre : 31
+        derniers jours, aujourd'hui compris. Tri date_point DESC, type_point DESC.
+        Brouillons visibles du seul coordinateur de site. Sans films/pmma/endommagements.
+      operationId: sitePoints
+      security: [ { bearer: [] } ]
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+        - { name: date, in: query, required: false, schema: { type: string, format: date } }
+        - { name: mois, in: query, required: false, schema: { type: string, pattern: '^\d{4}-\d{2}$' } }
+      responses:
+        '200':
+          description: Liste
+          content:
+            application/json:
+              schema: { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/Point' } } } }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/TokenError' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/SiteNotFound' }
+  /points/{id}:
+    get:
+      summary: Point complet (films, PMMA, endommagements) — droit operations.read ; brouillon = 404 hors coordinateur ; point d'un autre site = 404 pour un coordinateur
+      operationId: point
+      security: [ { bearer: [] } ]
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      responses:
+        '200':
+          description: Point
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PointDetail' }
+        '401': { $ref: '#/components/responses/TokenError' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /sites/{id}/blocage:
+    get:
+      summary: Blocage de saisie d'un nouveau point (coordinateur de site seul ; autres rôles 403)
+      description: |
+        Premier motif dans l'ordre du web : point_a_corriger, reception_attendue,
+        reajustement_attendu, ecart_gsb_non_valide, ecart_gsb_refuse.
+        `sauf_sans_production` = true : le web lève ce blocage pour une journée
+        déclarée sans production. `date` : défaut aujourd'hui.
+      operationId: siteBlocage
+      security: [ { bearer: [] } ]
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+        - { name: date, in: query, required: false, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: Blocage ou null
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [blocage]
+                properties:
+                  blocage:
+                    nullable: true
+                    type: object
+                    required: [code, message, date_stock, autres, sauf_sans_production]
+                    properties:
+                      code: { type: string, enum: [point_a_corriger, reception_attendue, reajustement_attendu, ecart_gsb_non_valide, ecart_gsb_refuse] }
+                      message: { type: string }
+                      date_stock: { type: string, format: date, nullable: true }
+                      autres:
+                        type: array
+                        description: "reception_attendue : numéros de commande (string) ; reajustement_attendu : objets {date, ou: point|validation, bobines: [numéros]} ; sinon vide"
+                        items: {}
+                      sauf_sans_production: { type: boolean }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/TokenError' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/SiteNotFound' }
+  /sites/{id}/corrections:
+    get:
+      summary: Corrections de bobines demandées par le GSB (droit operations.read), 200 plus récentes
+      operationId: siteCorrections
+      security: [ { bearer: [] } ]
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+        - { name: statut, in: query, required: false, description: "Une ou plusieurs valeurs séparées par des virgules : en_attente, approuvee, contreproposee, refusee, coord_repond, valide, annule. Absent : toutes.", schema: { type: string } }
+      responses:
+        '200':
+          description: Liste
+          content:
+            application/json:
+              schema: { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/Correction' } } } }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/TokenError' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/SiteNotFound' }
+  /sites/{id}/reajustements:
+    get:
+      summary: Stocks du matin réajustés par le GSB, 60 plus récents — accès comme la page web (validation_stock.create, ou support_it gestionnaire_bobines, ou coordinateur_site sur son site)
+      operationId: siteReajustements
+      security: [ { bearer: [] } ]
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      responses:
+        '200':
+          description: Liste
+          content:
+            application/json:
+              schema: { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/Reajustement' } } } }
+        '401': { $ref: '#/components/responses/TokenError' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/SiteNotFound' }
+  /sites/{id}/receptions:
+    get:
+      summary: Réceptions d'équipements et consommables du site (droit receptions.read), 200 plus récentes
+      operationId: siteReceptions
+      security: [ { bearer: [] } ]
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+        - { name: statut, in: query, required: false, description: "en_attente, receptionnee, litige (virgules)", schema: { type: string } }
+      responses:
+        '200':
+          description: Liste
+          content:
+            application/json:
+              schema: { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/Reception' } } } }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/TokenError' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/SiteNotFound' }
+  /sites/{id}/commandes:
+    get:
+      summary: Commandes du site avec leurs lignes, sans prix (droit commandes.read), 100 plus récentes
+      description: >-
+        Commandes destinées au site {id} (site_id), restreintes au périmètre du rôle comme sur le web
+        (cmd_visible, pages/commandes.php) : le livreur ne reçoit que les commandes qui lui sont confiées,
+        le magasinier d'entrepôt celles dont une ligne est servie par son entrepôt ou qui arrivent à son
+        entrepôt ; le coordinateur ne lit que son site. Les commandes inter-sites dont le site est
+        fournisseur (site_source_id) ne sont pas renvoyées par cette route.
+      operationId: siteCommandes
+      security: [ { bearer: [] } ]
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+        - { name: statut, in: query, required: false, description: "Valeurs de commandes.statut séparées par des virgules (ex. livree_site)", schema: { type: string } }
+      responses:
+        '200':
+          description: Liste
+          content:
+            application/json:
+              schema: { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/Commande' } } } }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/TokenError' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/SiteNotFound' }
 components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      description: Entier de 1 à 2147483647 (sinon 404 not_found)
+      schema: { type: integer, minimum: 1, maximum: 2147483647 }
   securitySchemes:
     bearer:
       type: http
@@ -232,7 +486,8 @@ components:
               enum: [invalid_request, invalid_credentials, account_locked, password_change_required,
                      refresh_invalid, refresh_expired, refresh_reused,
                      token_missing, token_invalid, token_expired, token_revoked,
-                     not_found, method_not_allowed, unsupported_media_type, api_disabled, internal_error]
+                     not_found, method_not_allowed, unsupported_media_type, api_disabled, internal_error,
+                     forbidden, site_not_found, site_forbidden]
             message: { type: string, description: Message en français, affichable }
     LoginRequest:
       type: object
@@ -306,7 +561,244 @@ components:
             commandes_bobines: { $ref: '#/components/schemas/Droit' }
             stock_bobines: { $ref: '#/components/schemas/Droit' }
             validation_stock: { $ref: '#/components/schemas/Droit' }
+    # ── Lot L1 ──
+    NotificationList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [id, titre, message, lien, lu, created_at]
+            properties:
+              id: { type: integer }
+              titre: { type: string, description: "Texte brut (balises HTML retirées, entités décodées, espaces normalisés)" }
+              message: { type: string, description: "Texte brut : le HTML simple de l'ERP (<strong>…) est retiré, les entités décodées, les espaces normalisés" }
+              lien: { type: string, nullable: true }
+              lu: { type: boolean }
+              created_at: { type: string, example: '2026-12-28 08:00:00' }
+    Bobine:
+      type: object
+      required: [id, numero, type_code, serie, type_vehicule, films_restants, stock_systeme, statut]
+      properties:
+        id: { type: integer }
+        numero: { type: string }
+        type_code: { type: string }
+        serie: { type: string }
+        type_vehicule: { type: string }
+        films_restants: { type: integer }
+        stock_systeme: { type: integer }
+        statut: { type: string, example: en_cours }
+    Point:
+      type: object
+      description: "Entiers absents de la base (migration non jouée) renvoyés à 0"
+      required: [id, site_id, site_nom, date_point, type_point, statut, elements_modif, ecart_optoplate, validation_auto, sans_production]
+      properties:
+        id: { type: integer }
+        site_id: { type: integer }
+        site_nom: { type: string, nullable: true }
+        date_point: { type: string, format: date }
+        type_point: { type: string, enum: [point_9h, point_13h, point_18h, final, intermediaire] }
+        statut: { type: string, example: valide }
+        nb_vp: { type: integer }
+        nb_camion: { type: integer }
+        nb_semi: { type: integer }
+        nb_moto: { type: integer }
+        nb_vp_duplicata: { type: integer }
+        nb_camion_duplicata: { type: integer }
+        nb_semi_duplicata: { type: integer }
+        nb_moto_duplicata: { type: integer }
+        plaques_vp_duplicata: { type: integer }
+        plaques_camion_duplicata: { type: integer }
+        nb_vp_postimmat: { type: integer }
+        nb_camion_postimmat: { type: integer }
+        nb_semi_postimmat: { type: integer }
+        nb_moto_postimmat: { type: integer }
+        rivets_gonflables: { type: integer }
+        rivets_gonflables_end: { type: integer }
+        rivets_eclates: { type: integer }
+        rivets_eclates_end: { type: integer }
+        non_poses_concessionnaires: { type: integer }
+        non_poses_usagers: { type: integer }
+        total_engins: { type: integer }
+        total_plaques: { type: integer }
+        nb_heures_travail: { type: number, nullable: true }
+        observations: { type: string, nullable: true }
+        sans_production: { type: boolean }
+        motif_sans_production: { type: string, nullable: true }
+        commentaire_sans_production: { type: string, nullable: true }
+        motif_rejet: { type: string, nullable: true }
+        elements_modif: { type: array, items: { type: string } }
+        justification_superviseur: { type: string, nullable: true }
+        ecart_optoplate: { type: boolean, description: "has_ecart de la comparaison OptoPlate enregistrée" }
+        validation_auto: { type: boolean, description: "pj_est_valide_auto() de l'ERP" }
+        created_at: { type: string, nullable: true }
+        validated_at: { type: string, nullable: true }
+    PointDetail:
+      allOf:
+        - { $ref: '#/components/schemas/Point' }
+        - type: object
+          required: [films, pmma, endommagements]
+          properties:
+            films:
+              type: array
+              items:
+                type: object
+                properties:
+                  id: { type: integer }
+                  bobine_id: { type: integer }
+                  bobine_numero: { type: string }
+                  type_code: { type: string }
+                  type_vehicule_id: { type: integer, nullable: true }
+                  type_vehicule: { type: string, nullable: true }
+                  films_utilises: { type: integer }
+                  films_endommages: { type: integer }
+                  non_conformes: { type: integer }
+            pmma:
+              type: array
+              items:
+                type: object
+                properties:
+                  type_pmma: { type: string }
+                  utilises: { type: integer }
+                  endommages: { type: integer }
+                  non_conformes: { type: integer }
+            endommagements:
+              type: array
+              items:
+                type: object
+                properties:
+                  id: { type: integer }
+                  objet: { type: string, enum: [film, rivet, pmma] }
+                  bobine_id: { type: integer, nullable: true }
+                  film_no: { type: integer, nullable: true }
+                  sous_type: { type: string, nullable: true }
+                  personne: { type: string, nullable: true }
+                  etape: { type: string, nullable: true }
+                  cause: { type: string, nullable: true }
+                  heure: { type: string, nullable: true }
+                  observations: { type: string, nullable: true }
+                  numero_consommable: { type: string, nullable: true }
+    Correction:
+      type: object
+      required: [id, point_id, bobine_id, bobine_numero, date_point, films_original, films_proposes, motif_gsb, statut, reponse_coord, films_final]
+      properties:
+        id: { type: integer }
+        point_id: { type: integer }
+        bobine_id: { type: integer }
+        bobine_numero: { type: string }
+        date_point: { type: string, format: date }
+        films_original: { type: integer }
+        films_proposes: { type: integer }
+        motif_gsb: { type: string }
+        statut: { type: string }
+        reponse_coord: { type: string, nullable: true }
+        films_final: { type: integer, nullable: true }
+        created_at: { type: string, nullable: true }
+    Reajustement:
+      type: object
+      required: [id, site_id, date, statut, bobines]
+      properties:
+        id: { type: integer, description: validations_stock_matin.id }
+        site_id: { type: integer }
+        date: { type: string, format: date }
+        statut: { type: string, enum: [reajuste, coord_repond], description: "reajuste = au moins une bobine sans réponse du coordinateur" }
+        bobines:
+          type: array
+          items:
+            type: object
+            required: [bobine_id, bobine_numero, films_original, films_proposes, motif_gsb, films_final, reponse_coord]
+            properties:
+              bobine_id: { type: integer }
+              bobine_numero: { type: string }
+              films_original: { type: integer, description: Films déclarés par le point }
+              films_proposes: { type: integer, description: Stock système retenu par le GSB }
+              motif_gsb: { type: string }
+              films_final: { type: integer, nullable: true }
+              reponse_coord: { type: string, nullable: true }
+    Reception:
+      type: object
+      required: [id, site_id, type_reception, libelle, quantite, date_reception, notes, statut, litige_motif, fichier_fiche, messages]
+      properties:
+        id: { type: integer }
+        site_id: { type: integer }
+        type_reception: { type: string, example: consommable }
+        libelle: { type: string }
+        quantite: { type: integer }
+        date_reception: { type: string, format: date, nullable: true }
+        notes: { type: string, nullable: true }
+        statut: { type: string, enum: [en_attente, receptionnee, litige] }
+        litige_motif: { type: string, nullable: true }
+        fichier_fiche: { type: string, nullable: true }
+        messages:
+          type: array
+          items:
+            type: object
+            required: [id, auteur_nom, message, created_at]
+            properties:
+              id: { type: integer }
+              auteur_nom: { type: string }
+              message: { type: string }
+              created_at: { type: string }
+    Commande:
+      type: object
+      required: [id, numero_commande, site_id, site_nom, statut, lignes]
+      properties:
+        id: { type: integer }
+        numero_commande: { type: string }
+        site_id: { type: integer }
+        site_nom: { type: string }
+        statut: { type: string, example: livree_site }
+        notes: { type: string, nullable: true }
+        notes_livraison: { type: string, nullable: true }
+        livreur_id: { type: integer, nullable: true }
+        livreur_affecte_at: { type: string, nullable: true }
+        livree_at: { type: string, nullable: true }
+        photo_livraison: { type: string, nullable: true }
+        recu_at: { type: string, nullable: true }
+        created_at: { type: string, nullable: true }
+        lignes:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: integer }
+              type_article: { type: string }
+              libelle: { type: string }
+              quantite: { type: integer }
+              unite: { type: string }
+              quantite_livree: { type: integer, nullable: true }
+              motif_ecart: { type: string, nullable: true }
+              statut_ligne: { type: string }
+              prepare_par: { type: integer, nullable: true }
+              prepare_at: { type: string, nullable: true }
+              depot_source_id: { type: integer, nullable: true }
+              quantite_recue: { type: integer, nullable: true }
+              motif_reception: { type: string, nullable: true }
+              bobines:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    bobine_id: { type: integer }
+                    numero_bobine: { type: string }
+                    statut: { type: string }
   responses:
+    Forbidden:
+      description: "`forbidden` (droit can() absent, ou blocage demandé par un autre rôle que coordinateur_site) ou `site_forbidden` (coordinateur hors de son site)"
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          examples:
+            droit: { value: { error: { code: forbidden, message: "Accès refusé : droit insuffisant pour cette ressource." } } }
+            site: { value: { error: { code: site_forbidden, message: "Accès refusé : ce site n'est pas le vôtre." } } }
+    SiteNotFound:
+      description: "`site_not_found` (site inexistant ou inactif) ou `not_found` (identifiant hors bornes)"
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: { code: site_not_found, message: Site introuvable. } }
     InvalidRequest:
       description: Corps absent, JSON invalide ou champ manquant / trop long
       content:

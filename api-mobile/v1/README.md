@@ -2,6 +2,7 @@
 
 API JSON de l'application mobile. Lot L0 : socle et authentification
 (`POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`, `GET /me`).
+Lot L1 : lectures (voir « Lot L1 » plus bas).
 Contrat détaillé : [`openapi.yaml`](openapi.yaml).
 
 Tout est contenu dans `api-mobile/v1/` : **aucun fichier existant de l'ERP
@@ -18,8 +19,14 @@ mémoire, sans cookie, qui disparaît avec la requête.
 | `src/bootstrap.php` | Session mémoire sans cookie + chargement des `includes/` de l'ERP |
 | `src/tokens.php` | Émission, vérification, révocation des jetons |
 | `src/auth_routes.php` | Les quatre routes du lot L0 |
+| `src/acces.php` | L1 : droits (`can()`), périmètre de site, paramètres de requête |
+| `src/blocage.php` | L1 : copie documentée des règles de blocage de `pages/operations/point_journalier.php` |
+| `src/lecture_routes.php` | L1a : notifications, stock du site, points, blocage |
+| `src/accueil_routes.php` | L1b : corrections, réajustements, réceptions, commandes (accueil du coordinateur) |
 | `sql/migration_api_mobile_v1_l0.sql` | Tables `api_tokens` et `api_idempotence` (PostgreSQL) |
-| `tests/scenarios_l0.php` | Scénarios de recette (ligne de commande uniquement) |
+| `sql/migration_api_mobile_v1_l1.sql` | Table `api_notifications_lues` (lecture par utilisateur) |
+| `tests/scenarios_l0.php` | Scénarios de recette L0 (ligne de commande uniquement) |
+| `tests/scenarios_l1.php` | Scénarios de recette L1 : matrice des droits, comparaisons web/API, blocage |
 
 Les fichiers de `src/` et `tests/` renvoient une réponse vide s'ils sont
 appelés directement par HTTP.
@@ -94,6 +101,9 @@ Le script d'initialisation de la base Docker (`docker/initdb.sh`) ne la
 charge pas : sur une base locale neuve, l'appliquer avec la même commande,
 sinon `auth_login()` lève un avertissement et la connexion répond 500.
 
+Lot L1 : `sql/migration_api_mobile_v1_l1.sql` (même commande), idempotente,
+ne crée que la table `api_notifications_lues`.
+
 ## Jetons
 
 - Jeton = 32 octets aléatoires en base64url (43 caractères). Seule son
@@ -144,4 +154,65 @@ docker compose exec -T -e API_TEST_PASSWORD='<mot de passe des comptes de test>'
 ```
 
 Arguments facultatifs : URL de l'API active (défaut port 8081) et URL de
-l'API éteinte (défaut port 8080). Code de sortie 0 si tout passe.
+l'API éteinte (défaut port 8080). Lancé depuis le conteneur alors que l'API
+active tourne sur la machine hôte, passer les **deux URL complètes**,
+jusqu'à `…/api-mobile/v1/index.php` (une URL de site seule ne suffit pas) :
+
+```bash
+docker compose exec -T -e API_TEST_PASSWORD='<mot de passe des comptes de test>' \
+    app php api-mobile/v1/tests/scenarios_l0.php \
+    http://host.docker.internal:8081/api-mobile/v1/index.php \
+    http://127.0.0.1:8080/api-mobile/v1/index.php
+```
+
+Code de sortie 0 si tout passe.
+
+Lot L1 (l'API de la machine hôte n'est pas joignable par `127.0.0.1` depuis
+le conteneur : passer `host.docker.internal`) :
+
+```bash
+docker compose exec -T -e API_TEST_PASSWORD='<mot de passe des comptes de test>' \
+    app php api-mobile/v1/tests/scenarios_l1.php \
+    http://host.docker.internal:8081/api-mobile/v1/index.php http://127.0.0.1:8080
+```
+
+Le script crée puis supprime des lignes de test (notifications, point
+rejeté, commandes et lignes de commande, corrections, validation du stock) sur le site du
+coordinateur de test, et vérifie que l'état final est identique à l'état
+initial. Il appelle l'action web `save_point` UNIQUEMENT quand l'API annonce
+un blocage (le web refuse alors avant toute écriture ; une écriture
+inattendue serait détectée, supprimée et comptée en échec).
+
+## Lot L1 — lectures
+
+Règle mixte (DEC-041) : droits par `can()` de l'ERP ; fonctions métier de
+`includes/` appelées telles quelles (`cmdbob_sql_libre`, `cmdbob_actif`,
+`notif_mark_read`, `pj_est_valide_auto`, `cflux_livreur_actif`,
+`inv_bobines_recompte_apres`, `_pj_sans_prod_ok`, `db_colonne_existe`) ;
+requêtes de lecture simples recopiées des pages web avec leur source ;
+règles de blocage copiées de `pages/operations/point_journalier.php`
+(`@source …@c26ced4` en tête de chaque fonction de `src/blocage.php`).
+
+Ordre des contrôles : jeton (401) → droit du module (403 `forbidden`) →
+site existant et actif (404 `site_not_found`) → coordinateur hors de son
+site ou sans site (403 `site_forbidden`) → paramètres (400 `invalid_request`).
+Les autres rôles ayant le droit du module lisent tous les sites (comme
+`_pj_site_autorise` et `$site_force` sur le web).
+
+### Correspondance web / API
+
+| Route API | Droit | Source web | Écarts volontaires |
+|---|---|---|---|
+| `GET /notifications[?non_lues=1]` | connecté | `api/notifications.php?action=get` (`notif_get_unread`, 20 non lues) | 50 dernières, lues comprises sauf `non_lues=1` ; lecture des diffusées propre à l'utilisateur ; titre et message en texte brut (HTML retiré) |
+| `POST /notifications/{id}/lue` | connecté | `api/notifications.php` `mark_read` | diffusée : `api_notifications_lues` seulement (le web la marque lue pour tous, WEB-011) ; 404 si non visible |
+| `POST /notifications/tout-lu` | connecté | `mark_all` (`notif_mark_all_read`) | n'appelle pas `notif_mark_all_read` (qui touche les diffusées pour tous) ; diffusées limitées aux 50 de la liste |
+| `GET /sites/{id}/bobines` | operations.read | `point_journalier.php` `get_bobines_site` (l.864-884) | sans le cas « point rouvert » ; contrôle de site ajouté (absent du web) |
+| `GET /sites/{id}/pmma` | operations.read | `get_stock_pmma` (l.888-895) | contrôle de site ajouté |
+| `GET /sites/{id}/rivets` | operations.read | `get_stock_rivets` (l.923-928) | contrôle de site ajouté |
+| `GET /sites/{id}/points` (`?date=` ou `?mois=`) | operations.read | liste de la page (historique) | un jour, un mois, ou 31 jours ; brouillons au seul coordinateur |
+| `GET /points/{id}` | operations.read | `load_point` (l.948-961) + `get_point_detail` (l.931-946) | brouillon : 404 hors coordinateur ; coordinateur, point d'un autre site : 404 `not_found` |
+| `GET /sites/{id}/blocage?date=` | operations.read + coordinateur_site | `save_point` (l.413-430) | message sans émoji ; code, date de stock, `autres`, `sauf_sans_production` |
+| `GET /sites/{id}/corrections?statut=` | operations.read | `get_corrections_coord` (l.1247-1261) | filtre de statut ; sans statut : toutes |
+| `GET /sites/{id}/reajustements` | validation_stock.create, ou support_it + gestionnaire_bobines, ou coordinateur_site (garde de `validation_stock_matin.php` l.25-31) | `validation_stock_matin.php` vue coordinateur (l.1140-1167) | une entrée par jour réajusté, tous jours confondus |
+| `GET /sites/{id}/receptions?statut=` | receptions.read | `reception_site.php` liste (l.211-228) + messages (l.188-193) | libellé calculé comme l'affichage web |
+| `GET /sites/{id}/commandes?statut=` | commandes.read | `commandes.php` liste (l.2408-2423) + `cmd_visible` (l.97-112, copié : `api_commande_visible`) | sans prix ; commandes destinées au site ; livreur : les siennes ; magasinier : celles de son entrepôt ; inter-sites fournies par le site non renvoyées ; N+1 sans droit du module : 403 |

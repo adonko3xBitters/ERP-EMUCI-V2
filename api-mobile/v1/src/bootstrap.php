@@ -48,6 +48,15 @@ require_once dirname(__DIR__, 3) . '/includes/db.php';
 require_once dirname(__DIR__, 3) . '/includes/session.php';
 require_once dirname(__DIR__, 3) . '/includes/audit.php';
 require_once dirname(__DIR__, 3) . '/includes/auth.php';
+// Lot L1 (lectures) : fonctions métier réutilisées telles quelles (DEC-041).
+// Ces fichiers ne déclarent que des fonctions et constantes (vérifié : aucune
+// sortie ni session à l'inclusion ; point_validation.php inclut aussi
+// helpers.php, validation_stock.php, optoplate_comparaison.php…).
+require_once dirname(__DIR__, 3) . '/includes/notifications.php';
+require_once dirname(__DIR__, 3) . '/includes/commande_bobines.php';
+require_once dirname(__DIR__, 3) . '/includes/commande_flux.php';
+require_once dirname(__DIR__, 3) . '/includes/inventaire.php';
+require_once dirname(__DIR__, 3) . '/includes/point_validation.php';
 
 // Ceinture et bretelles : aucun cookie ne doit jamais sortir de l'API.
 header_remove('Set-Cookie');

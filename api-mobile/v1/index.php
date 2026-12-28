@@ -38,6 +38,10 @@ unset($cle_ip, $premiere_ip);
 require __DIR__ . '/src/bootstrap.php';
 require __DIR__ . '/src/tokens.php';
 require __DIR__ . '/src/auth_routes.php';
+require __DIR__ . '/src/acces.php';
+require __DIR__ . '/src/blocage.php';
+require __DIR__ . '/src/lecture_routes.php';
+require __DIR__ . '/src/accueil_routes.php';
 
 // Recette Achats : l'application est réduite au module Achats, l'API aussi.
 if (defined('RECETTE_ACHATS') && RECETTE_ACHATS) {
@@ -56,20 +60,58 @@ $routes = [
     '/auth/refresh' => ['POST' => 'api_route_refresh'],
     '/auth/logout'  => ['POST' => 'api_route_logout'],
     '/me'           => ['GET'  => 'api_route_me'],
+    // Lot L1 — lectures (src/lecture_routes.php, src/accueil_routes.php)
+    '/notifications'         => ['GET'  => 'api_route_notifications'],
+    '/notifications/tout-lu' => ['POST' => 'api_route_notifications_tout_lu'],
 ];
 
-if (!isset($routes[$route])) {
-    api_error(404, 'not_found', 'Ressource introuvable.');
-}
-if (!isset($routes[$route][$methode])) {
-    api_error(405, 'method_not_allowed', 'Méthode non autorisée pour cette ressource.',
-        ['Allow: ' . implode(', ', array_keys($routes[$route]))]);
+// Routes à paramètre : {id} = entier strictement positif (1 à 2147483647,
+// colonnes integer PostgreSQL), sinon 404 comme une ressource inconnue.
+$motifs = [
+    '#^/notifications/(\d+)/lue$#'      => ['POST' => 'api_route_notification_lue'],
+    '#^/sites/(\d+)/bobines$#'          => ['GET'  => 'api_route_site_bobines'],
+    '#^/sites/(\d+)/pmma$#'             => ['GET'  => 'api_route_site_pmma'],
+    '#^/sites/(\d+)/rivets$#'           => ['GET'  => 'api_route_site_rivets'],
+    '#^/sites/(\d+)/points$#'           => ['GET'  => 'api_route_site_points'],
+    '#^/sites/(\d+)/blocage$#'          => ['GET'  => 'api_route_site_blocage'],
+    '#^/sites/(\d+)/corrections$#'      => ['GET'  => 'api_route_site_corrections'],
+    '#^/sites/(\d+)/reajustements$#'    => ['GET'  => 'api_route_site_reajustements'],
+    '#^/sites/(\d+)/receptions$#'       => ['GET'  => 'api_route_site_receptions'],
+    '#^/sites/(\d+)/commandes$#'        => ['GET'  => 'api_route_site_commandes'],
+    '#^/points/(\d+)$#'                 => ['GET'  => 'api_route_point'],
+];
+
+$cible = null;
+$params = [];
+if (isset($routes[$route])) {
+    $cible = $routes[$route];
+} else {
+    foreach ($motifs as $motif => $methodes) {
+        if (preg_match($motif, $route, $m) !== 1) continue;
+        $id = ltrim($m[1], '0');
+        if ($id === '' || strlen($id) > 10 || (int)$id > 2147483647) {
+            api_error(404, 'not_found', 'Ressource introuvable.');
+        }
+        $cible  = $methodes;
+        $params = [(int)$id];
+        break;
+    }
 }
 
-// Toute requête POST porte un corps JSON (415 sinon). Seule exception :
-// /auth/logout par « Authorization: Bearer » seul, sans corps.
-if ($methode === 'POST' && !($route === '/auth/logout' && api_corps_brut() === '')) {
+if ($cible === null) {
+    api_error(404, 'not_found', 'Ressource introuvable.');
+}
+if (!isset($cible[$methode])) {
+    api_error(405, 'method_not_allowed', 'Méthode non autorisée pour cette ressource.',
+        ['Allow: ' . implode(', ', array_keys($cible))]);
+}
+
+// Toute requête POST porte un corps JSON (415 sinon). Exceptions, corps vide
+// seulement : /auth/logout (« Authorization: Bearer » seul) et les POST des
+// notifications (marquer lu), qui n'ont rien à transmettre.
+$post_sans_corps = $route === '/auth/logout' || strncmp($route, '/notifications/', 15) === 0;
+if ($methode === 'POST' && !($post_sans_corps && api_corps_brut() === '')) {
     api_exiger_json();
 }
 
-$routes[$route][$methode]();
+$cible[$methode](...$params);
