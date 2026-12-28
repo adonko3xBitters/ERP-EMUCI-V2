@@ -241,7 +241,7 @@ $lignes_reception_dept = $peut_voir_etape3 ? db_fetch_all(
     $params3
 ) : [];
 
-// Lignes DAI : rattachement optionnel à une nomenclature avant réception
+// Lignes DAI : rattachement obligatoire à une nomenclature avant réception
 // (Étape 3 du chantier équipements, décision du 2026-08-20) — référentiel
 // chargé une seule fois, utilisé par la modale de réception magasin.
 $nomenclatures = db_fetch_all("SELECT id, code, libelle, categorie FROM nomenclatures ORDER BY categorie, libelle");
@@ -261,7 +261,7 @@ function ach_rc_render_zone(array $lignes_magasin, array $lignes_expedition, arr
       <div style="overflow-x:auto">
       <table data-paginer="25" class="ach-table">
         <thead><tr>
-          <th>FEB</th><th>Article</th><th>Nomenclature</th><th>Fournisseur</th><th>Commandée</th><th>Déjà reçue</th><th>Reste à recevoir</th>
+          <th>FEB</th><th>Article</th><th>Type d'équipement</th><th>Fournisseur</th><th>Commandée</th><th>Déjà reçue</th><th>Reste à recevoir</th>
           <th>Livraison prévue</th><th>Actions</th>
         </tr></thead>
         <tbody>
@@ -277,7 +277,7 @@ function ach_rc_render_zone(array $lignes_magasin, array $lignes_expedition, arr
               <?php elseif ($l['nomenclature_libelle']): ?>
                 <span class="ach-badge on"><?= h($l['nomenclature_libelle']) ?></span>
               <?php else: ?>
-                <span class="ach-badge off" style="background:#FEF3C7;color:#92400E">DAI — non rattachée</span>
+                <span class="ach-badge off" style="background:#FEF3C7;color:#92400E">Type à choisir</span>
               <?php endif; ?>
             </td>
             <td><?= h($l['fournisseur_nom'] ?: '—') ?></td>
@@ -449,15 +449,15 @@ include __DIR__ . '/../../templates/header.php';
       <div><div class="rc-lbl">Reste à recevoir</div><div class="rc-val big" id="rc-reste"></div></div>
     </div>
     <div class="ach-fg" id="rc-nomenclature-wrap" style="display:none">
-      <label for="rc-nomenclature">Nomenclature (immobilisation — facultatif)</label>
+      <label for="rc-nomenclature">Type d'équipement (immobilisation) *</label>
       <select id="rc-nomenclature">
-        <option value="">— Ne pas créer de fiche équipement —</option>
+        <option value="">— Choisir le type d'équipement —</option>
         <?php foreach ($nomenclatures as $n): ?>
           <option value="<?= $n['id'] ?>"><?= h($n['libelle']) ?> (<?= h($n['categorie']) ?>)</option>
         <?php endforeach; ?>
       </select>
       <div class="ach-hint" style="font-size:11.5px;color:var(--muted);margin-top:4px">
-        Rattachée, chaque unité reçue crée une fiche équipement individuelle en attente d'affectation. Laissé vide, aucune fiche n'est créée.
+        Obligatoire : chaque unité reçue crée sa fiche équipement, en attente d'affectation. Type absent de la liste ? L'administrateur le crée dans Administration &gt; Nomenclatures.
       </div>
     </div>
     <div class="ach-fg">
@@ -597,6 +597,7 @@ function rcValider() {
   const err = document.getElementById('rc-err');
   const quantite = parseInt(document.getElementById('rc-quantite').value, 10);
   if (!quantite || quantite < 1) { err.textContent = 'La quantité reçue doit être strictement positive.'; err.style.display = 'block'; return; }
+  if (document.getElementById('rc-nomenclature-wrap').style.display !== 'none' && !document.getElementById('rc-nomenclature').value) { err.textContent = "Immobilisation : choisissez le type d'équipement."; err.style.display = 'block'; document.getElementById('rc-nomenclature').focus(); return; }
   if (!document.getElementById('rc-bl').files[0]) { err.textContent = 'Le bon de livraison est obligatoire.'; err.style.display = 'block'; return; }
   const seriesActives = document.getElementById('rc-series-wrap').style.display !== 'none';
   const series = seriesActives ? rcSeries() : [];

@@ -174,6 +174,35 @@ include __DIR__ . '/../../templates/header.php';
   <?php endif; ?>
 </div>
 
+<?php $livraison = ach_livraisons_feb([$feb_id])[$feb_id] ?? []; if ($livraison): ?>
+<div class="ach-table-wrap">
+  <div class="feb-lignes-ttl">Suivi de la livraison</div>
+  <div style="overflow-x:auto;margin-top:12px">
+    <table class="ach-table">
+      <thead><tr><th>Désignation</th><th>Commandé</th><th>Reçu</th><th>Avancement</th><th>Livraison prévue</th></tr></thead>
+      <tbody>
+        <?php foreach ($livraison as $l): ?>
+        <tr>
+          <td><?= h($l['designation']) ?></td>
+          <td><?= $l['commandee'] ?> <?= h($l['unite'] ?: '') ?></td>
+          <td><?= $l['recue'] ?></td>
+          <td><?= h($l['etape']) ?></td>
+          <td>
+            <?php if ($l['soldee']): ?><?= $l['reelle'] ? 'Reçu le ' . fmt_date($l['reelle']) : '—' ?>
+            <?php else: ?>
+              <span style="font-weight:700;<?= $l['retard'] ? 'color:#991B1B' : '' ?>"><?= $l['date'] ? fmt_date($l['date']) : '—' ?></span>
+              <?php if ($l['retard']): ?><span style="font-size:12px;color:#991B1B">date dépassée</span>
+              <?php elseif ($l['estimee'] && $l['date']): ?><span style="font-size:12px;color:var(--muted)">estimation, avant commande</span><?php endif; ?>
+            <?php endif; ?>
+          </td>
+        </tr>
+        <?php endforeach; ?>
+      </tbody>
+    </table>
+  </div>
+</div>
+<?php endif; ?>
+
 <div class="feb-hdr-card">
   <div class="feb-lignes-ttl" style="padding:0 0 12px">Pièces jointes</div>
   <?php if (empty($pieces)): ?>

@@ -318,9 +318,9 @@ function ach_crediter_stock_departement(int $article_id, int $departement_id, in
 //    la FEB : une ligne DAI n'a le plus souvent pas d'article_id (saisie
 //    libre), et même quand elle en a un, ce n'est pas la même chose qu'une
 //    nomenclature (referentiel equipements, distinct du référentiel achats
-//    articles). Décision du 2026-08-20 : rattachement optionnel, sans lui
-//    la ligne reste réceptionnable, elle ne produit simplement aucun
-//    exemplaire equipements (cf. ach_receptionner()).
+//    articles). Facultatif jusqu'au 2026-12-28 ; obligatoire depuis pour
+//    réceptionner la ligne (recommandation ACH-20, cf. ach_receptionner()) :
+//    une immobilisation reçue a toujours sa fiche équipement.
 function ach_lier_nomenclature_ligne(int $feb_ligne_id, ?int $nomenclature_id, array $user): void {
     $ligne = db_fetch_one("SELECT * FROM feb_lignes WHERE id=?", [$feb_ligne_id]);
     if (!$ligne) throw new AchValidationException('Ligne introuvable.');
@@ -2309,6 +2309,38 @@ function ach_statut_suivi_calcule(array $ligne): string {
     return 'commande';
 }
 
+// ── Livraison d'une ou plusieurs FEB vue par le demandeur (ACH-16) : où en
+//    est chaque ligne achetée et quand elle est attendue. Rend
+//    feb_id => lignes [designation, unite, commandee, recue, etape, date,
+//    estimee, retard, reelle, soldee]. La date est une estimation (délai
+//    standard) tant que le bon de commande n'est pas passé.
+function ach_livraisons_feb(array $feb_ids): array {
+    $feb_ids = array_values(array_unique(array_map('intval', $feb_ids)));
+    if (!$feb_ids) return [];
+    $res = [];
+    foreach (db_fetch_all(
+        "SELECT fs.*, fl.designation, fl.unite, fl.type_achat
+           FROM feb_suivi fs JOIN feb_lignes fl ON fl.id = fs.feb_ligne_id
+          WHERE fs.feb_id IN (" . implode(',', array_fill(0, count($feb_ids), '?')) . ")
+          ORDER BY fs.feb_id, fl.numero_ligne", $feb_ids) as $l) {
+        $cmd = (int)$l['quantite_commandee']; $recue = (int)$l['quantite_recue']; $dept = (int)$l['quantite_receptionnee_departement'];
+        $soldee = !empty($l['cloture_reliquat']) || ($cmd > 0 && $recue >= $cmd);
+        $avec_bc = !empty($l['numero_bc']);
+        if ($recue > 0 && $dept >= $recue && $soldee) $etape = 'Reçu par votre service';
+        elseif ($soldee)     $etape = 'Reçu au magasin' . ($recue < $cmd ? " ($recue sur $cmd, reste annulé)" : '');
+        elseif ($recue > 0)  $etape = "Reçu en partie au magasin ($recue sur $cmd)";
+        elseif ($avec_bc)    $etape = 'Commandé au fournisseur';
+        else                 $etape = 'Commande en préparation';
+        $res[(int)$l['feb_id']][] = [
+            'designation' => $l['designation'], 'unite' => $l['unite'], 'commandee' => $cmd, 'recue' => $recue,
+            'etape' => $etape, 'soldee' => $soldee, 'date' => $l['date_livraison_prevue'], 'estimee' => !$avec_bc,
+            'reelle' => $l['date_livraison_reelle'],
+            'retard' => !$soldee && $l['date_livraison_prevue'] && (string)$l['date_livraison_prevue'] < date('Y-m-d'),
+        ];
+    }
+    return $res;
+}
+
 // ── Saisie du N° DA (Bloc 2). date_da horodatée à la première saisie
 //    seulement — une correction ultérieure par un administrateur change le
 //    numéro sans réécrire la date d'origine. Toute saisie ou modification
@@ -2445,6 +2477,9 @@ function ach_receptionner(int $suivi_id, int $quantite, string $date, ?string $b
     if (empty($ligne['numero_bc'])) throw new AchValidationException("Cette ligne n'a pas de N° BC — elle n'est pas réceptionnable.");
     if (!empty($ligne['cloture_reliquat'])) throw new AchValidationException('Ce reliquat est clôturé — aucune réception supplémentaire possible.');
 
+    if ($ligne['type_achat'] === 'DAI' && !$ligne['nomenclature_id'])
+        throw new AchValidationException("Immobilisation : choisissez le type d'équipement avant de réceptionner. S'il manque dans la liste, demandez à l'administrateur de le créer (Administration > Nomenclatures).");
+
     $commandee = (int)$ligne['quantite_commandee'];
 
     $pdo = get_db();
@@ -2505,8 +2540,7 @@ function ach_receptionner(int $suivi_id, int $quantite, string $date, ?string $b
         // tôt à cette réception, cf. ach_lier_nomenclature_ligne()) produit
         // un exemplaire equipements PAR UNITÉ reçue, jamais un par ligne —
         // une quantité de 5 donne 5 fiches affectables séparément
-        // (Étape 4). Sans rattachement, la ligne reste réceptionnable
-        // normalement : c'est le choix retenu, pas un blocage silencieux.
+        // (Étape 4). Le rattachement est exigé plus haut (ACH-20).
         if ($numeros_serie && !($ligne['type_achat'] === 'DAI' && $ligne['nomenclature_id']))
             throw new AchValidationException("Les N° de série ne s'enregistrent que sur une ligne DAI rattachée à une nomenclature : choisissez-la pour créer les fiches équipement.");
         if ($numeros_serie) {

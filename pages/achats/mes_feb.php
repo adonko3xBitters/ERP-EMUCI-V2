@@ -67,6 +67,8 @@ $febs  = db_fetch_all(
     [...$params, (int)$user['id'], $perPage, ($page - 1) * $perPage]
 );
 
+$livraisons = ach_livraisons_feb(array_column($febs, 'id'));   // ACH-16
+
 $qs = [];
 if ($statut !== '') $qs[] = 'statut=' . urlencode($statut);
 if ($du !== '')     $qs[] = 'du=' . urlencode($du);
@@ -134,7 +136,7 @@ include __DIR__ . '/../../templates/header.php';
       <th>Numéro</th><th>Objet</th>
       <?php if ($voit_tout || $est_n1): ?><th>Demandeur</th><?php endif; ?>
       <?php if ($est_n1 && !$voit_tout): ?><th>Mon rôle</th><?php endif; ?>
-      <th>Urgence</th><th>Date</th><th>Montant</th><th>Statut</th><th>Actions</th>
+      <th>Urgence</th><th>Date</th><th>Montant</th><th>Statut</th><th>Livraison</th><th>Actions</th>
     </tr></thead>
     <tbody>
       <?php foreach ($febs as $f):
@@ -154,6 +156,17 @@ include __DIR__ . '/../../templates/header.php';
         <td><?= fmt_date($f['date_creation'], 'd/m/Y') ?></td>
         <td><?= fmt_number((float)$f['montant_total']) ?> XOF</td>
         <td><span class="ach-badge" style="background:<?= $s['bg'] ?>;color:<?= $s['color'] ?>"><?= h($s['label']) ?></span></td>
+        <td><?php
+          $liv = $livraisons[(int)$f['id']] ?? [];
+          $att = array_filter($liv, fn($l) => !$l['soldee']);
+          if (!$liv): ?>—<?php
+          elseif (!$att): ?>Reçue<?php $r = max(array_map(fn($l) => (string)$l['reelle'], $liv)); if ($r !== ''): ?> le <?= fmt_date($r) ?><?php endif;
+          else:
+            // Date à laquelle tout doit être arrivé : la plus lointaine des lignes attendues.
+            usort($att, fn($x, $y) => strcmp((string)$y['date'], (string)$x['date'])); $l = $att[0]; ?>
+            <span style="font-weight:700;color:<?= $l['retard'] ? '#991B1B' : 'var(--navy)' ?>"><?= $l['date'] ? fmt_date($l['date']) : '—' ?></span>
+            <div style="font-size:12px;color:<?= $l['retard'] ? '#991B1B' : 'var(--muted)' ?>"><?= $l['retard'] ? 'date dépassée' : ($l['estimee'] ? 'estimation' : 'prévue') ?><?php if (count($att) < count($liv)): ?> · <?= count($liv) - count($att) ?>/<?= count($liv) ?> ligne(s) reçue(s)<?php endif; ?></div>
+          <?php endif; ?></td>
         <td onclick="event.stopPropagation()" style="white-space:nowrap">
           <?php if ($a_corriger): ?>
           <a href="feb_fiche.php?id=<?= $f['id'] ?>" class="btn btn-primary btn-sm">Corriger</a>
