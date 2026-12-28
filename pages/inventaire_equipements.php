@@ -295,6 +295,7 @@ include __DIR__ . '/../templates/header.php';
           <td style="font-size:12px;color:var(--muted)"><?= h($inv['createur']??'—') ?></td>
           <td style="text-align:center;white-space:nowrap;display:flex;gap:4px;justify-content:center">
             <a href="inventaire_detail_equipements.php?id=<?= $inv['id'] ?>" class="btn btn-secondary btn-sm"><i class="ph ph-eye" aria-hidden="true"></i> Détail</a>
+            <?= inv_boutons_export_site('equipements', $inv) ?>
             <?php if($inv['statut']==='brouillon' && $can_validate): ?>
             <button class="btn btn-success btn-sm" onclick="valider(<?= $inv['id'] ?>)"><i class="ph ph-check-circle" aria-hidden="true"></i> Valider</button>
             <?php endif; ?>

@@ -786,6 +786,7 @@ input.saisie:disabled{background:#f1f5f9;color:#64748b;cursor:not-allowed;opacit
     <?= inv_moment_html('bobines', $inv, $can_edit || $can_validate) ?>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <?= inv_boutons_export_site('bobines', $inv) ?>
     <?php if(!$is_coord && can('inventaire_bobines','can_export')): /* exports refusés au coordinateur côté serveur —
          cf. la garde en tête de fichier ; on masque aussi les boutons pour
          ne pas lui proposer un lien qui renverra 403. */ ?>

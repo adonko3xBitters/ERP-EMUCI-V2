@@ -407,6 +407,7 @@ input.saisie:disabled{background:#f1f5f9;color:#64748b;cursor:not-allowed;opacit
     <?= inv_moment_html('rivets', $inv, $can_edit || $can_validate) ?>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <?= inv_boutons_export_site('rivets', $inv) ?>
     <?php if($can_edit): ?>
     <button class="btn btn-secondary" id="btnSauverTout" onclick="sauverTout()"><i class="ph ph-floppy-disk" aria-hidden="true"></i> Tout sauver</button>
     <?php endif; ?>

@@ -465,6 +465,7 @@ include __DIR__ . '/../templates/header.php';
     <?= inv_moment_html('equipements', $inv, $can_edit || $can_validate) ?>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <?= inv_boutons_export_site('equipements', $inv) ?>
     <?php if($peut_declarer): ?>
     <button class="btn btn-secondary" onclick="ouvrirDeclaration()" title="Équipement présent sur le site mais absent de la liste"><i class="ph ph-plus-circle" aria-hidden="true"></i> Déclarer un équipement trouvé</button>
     <?php endif; ?>

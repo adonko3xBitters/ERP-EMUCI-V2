@@ -30,7 +30,11 @@ $active_page = 'inventaire_export';
 
 // Les exports contiennent la quantité de référence et l'écart, masqués au
 // coordinateur pendant le comptage (même règle que inventaire_detail.php).
-if (($user['role_slug'] ?? '') === 'coordinateur_site') {
+// Il n'exporte donc qu'un inventaire à la fois, VALIDÉ, et de son seul site
+// (pour signature) : contrôlé plus bas, une fois l'inventaire demandé connu.
+$est_coord = ($user['role_slug'] ?? '') === 'coordinateur_site';
+$site_coord = $est_coord ? (int)($user['site_id'] ?? 0) : 0;
+if ($est_coord && (!$site_coord || !in_array($_GET['export'] ?? '', ['xlsx', 'pdf'], true) || empty($_GET['une']))) {
     http_response_code(403);
     exit('Export réservé aux profils de validation.');
 }
@@ -75,8 +79,19 @@ $site_id = (int)($_GET['site'] ?? 0);
 $export  = $_GET['export'] ?? '';
 // Export d'un seul inventaire (bouton de la ligne) : « type-id ».
 $une_type = ''; $une_id = 0;
-if ($export !== '' && preg_match('/^([a-z]+)-(\d+)$/', (string)($_GET['une'] ?? ''), $m) && isset($types_dispo[$m[1]])) {
+if ($export !== '' && preg_match('/^([a-z]+)-(\d+)$/', is_string($_GET['une'] ?? '') ? ($_GET['une'] ?? '') : '', $m) && isset($types_dispo[$m[1]])) {
     $une_type = $m[1]; $une_id = (int)$m[2]; $types_sel = [$une_type];
+}
+if ($est_coord) {
+    // La session et le statut viennent de l'inventaire lui-même, jamais de l'URL.
+    $inv_c = $une_id ? db_fetch_one("SELECT session_id FROM inventaires_$une_type WHERE id = ? AND site_id = ? AND statut = 'valide'",
+        [$une_id, $site_coord]) : null;
+    if (!$inv_c) { http_response_code(403); exit("Seuls les inventaires validés de votre site s'exportent."); }
+    $statut     = 'valide';
+    $site_id    = $site_coord;
+    $session    = $inv_c['session_id']
+        ? db_fetch_one("SELECT id, libelle, date_debut, date_fin FROM inventaire_sessions WHERE id = ?", [(int)$inv_c['session_id']]) : null;
+    $session_id = $session ? (int)$session['id'] : -1;
 }
 
 // Export : seuls les types dont l'utilisateur a le droit « Exporter ».
@@ -341,8 +356,36 @@ if ($export === 'pdf') {
         $sections .= '<tr class="tot"><td colspan="3">Total</td><td class="n">' . $nb($T[0]) . ' / ' . $nb($T[1]) . '</td><td class="n">' . $nb($T[2]) . '</td><td class="n">' . $nb($T[3]) . '</td><td class="n">' . $ecart_html($T[4]) . '</td><td class="n">' . $nb($T[5]) . '</td></tr></tbody></table>';
     }
 
+    // Un seul inventaire : le détail compté et les cadres de signature.
+    if ($une_id) {
+        $inv = $donnees[$une_type][0];
+        $sections .= '<h2>Détail <span class="cnt">' . count($inv['lignes']) . ' ligne(s)</span></h2><table><thead><tr>';
+        if ($une_type === 'equipements') {
+            $sections .= '<th>N° série interne</th><th>N° série fabricant</th><th>Type</th><th>Marque / Modèle</th><th>Constat</th><th>Notes</th></tr></thead><tbody>';
+            foreach ($inv['lignes'] as $l)
+                $sections .= '<tr><td>' . $e($l['article']) . '</td><td>' . $e($l['numero_serie_origine'] ?? '') . '</td><td>' . $e($l['sous_type'] ?? '') . '</td><td>'
+                    . $e(trim(($l['marque'] ?? '') . ' ' . ($l['modele'] ?? ''))) . '</td><td>'
+                    . ($l['trouve'] === null ? 'Non vérifié' : ((int)$l['trouve'] === 1 ? 'Trouvé' : '<strong style="color:#DC2626">Manquant</strong>')) . '</td><td>' . $e($l['notes'] ?? '') . '</td></tr>';
+        } else {
+            $sections .= '<th>' . ($une_type === 'bobines' ? 'Bobine</th><th>Type' : 'Format') . '</th><th class="n">' . $e($ref_lbl($une_type)) . '</th><th class="n">Qté comptée</th><th class="n">Écart</th><th>Notes</th></tr></thead><tbody>';
+            foreach ($inv['lignes'] as $l) {
+                $c = inv_export_compte($l);
+                $sections .= '<tr><td>' . $e($l['article']) . '</td>' . ($une_type === 'bobines' ? '<td>' . $e($l['sous_type'] ?? '') . '</td>' : '')
+                    . '<td class="n">' . $nb($c ? (int)$l['stock_physique'] - (int)$l['ecart'] : (int)$l['stock_systeme']) . '</td>'
+                    . '<td class="n">' . ($c ? (!empty($l['absente']) ? 'Absente' : $nb($l['stock_physique'])) : 'Non compté') . '</td>'
+                    . '<td class="n">' . ($c ? $ecart_html((int)$l['ecart']) : '') . '</td><td>' . $e($l['notes'] ?? '') . '</td></tr>';
+            }
+        }
+        $sections .= '</tbody></table>';
+        $validateur = $inv['valide_par'] ? (string)db_fetch_value("SELECT CONCAT(prenom,' ',nom) FROM users WHERE id=?", [(int)$inv['valide_par']]) : '';
+        $sections .= '<table class="sign"><tr><td><strong>Coordinateur du site</strong><br>Nom :<br>Date et signature :</td>'
+            . '<td><strong>Validé dans l\'ERP par</strong><br>' . ($validateur !== '' ? $e($validateur) . ', le ' . fmt_datetime($inv['valide_at']) : 'Nom :') . '<br>Date et signature :</td></tr></table>';
+    }
+
     $html = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>
     @page{margin:14mm 12mm}
+    .sign{margin-top:22px;page-break-inside:avoid}
+    .sign td{width:50%;height:85px;border:1px solid #94a3b8;background:#fff!important;padding:8px 10px;vertical-align:top;line-height:1.7}
     body{font-family:DejaVu Sans,Arial,sans-serif;font-size:9px;color:#1e293b}
     h2{font-size:11px;color:#06033A;margin:16px 0 6px;padding-bottom:3px;border-bottom:1.5px solid #06033A}
     h2 .cnt{font-size:8.5px;color:#64748b;font-weight:normal}
@@ -359,12 +402,12 @@ if ($export === 'pdf') {
     <table style="margin-bottom:6px"><tr>
       <td style="width:85px;border:none;background:none">' . pdf_logo_img('38px') . '</td>
       <td style="border:none;background:none;border-left:3px solid #06033A;padding-left:12px">
-        <div style="font-size:13px;font-weight:bold;color:#06033A">Inventaires ' . $e($periode_txt) . '</div>
+        <div style="font-size:13px;font-weight:bold;color:#06033A">' . $e($une_id ? 'Inventaire ' . ($une_type === 'pmma' ? 'PMMA' : mb_strtolower($TYPES[$une_type])) . ' du ' . fmt_date($donnees[$une_type][0]['date_inventaire'] ?? null) . ($session ? ' — ' . $session_nom($session) : '') : "Inventaires $periode_txt") . '</div>
         <div style="font-size:9px;color:#64748b;margin-top:2px">' . $e($site_txt) . ' · ' . ($statut === 'valide' ? 'inventaires validés' : 'inventaires validés et en cours')
             . ' · généré le ' . date('d/m/Y H:i') . '</div>
       </td>
     </tr></table>' . $sections . '
-    <p class="note">Qté de référence : stock physique déclaré (bobines) ou stock système (rivets, PMMA) au moment de l\'inventaire. Les totaux ne portent que sur les lignes comptées. Le détail ligne par ligne est dans l\'export Excel.</p>
+    <p class="note">Qté de référence : stock physique déclaré (bobines) ou stock système (rivets, PMMA) au moment de l\'inventaire. Les totaux ne portent que sur les lignes comptées.' . ($une_id ? '' : ' Le détail ligne par ligne est dans l\'export Excel.') . '</p>
     </body></html>';
 
     $opts = new Options();

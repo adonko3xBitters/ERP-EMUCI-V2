@@ -746,6 +746,20 @@ function inv_moment_html(string $type, array $inv, bool $modifiable): string {
 // ── Date saisie à la création d'un inventaire : AAAA-MM-JJ valide, pas dans
 //    le futur (un inventaire daté d'après aujourd'hui, une fois validé,
 //    bloquait toute correction de point du site jusqu'à cette date).
+/**
+ * Boutons d'export d'un inventaire validé, pour le coordinateur du site
+ * (signature). Les autres profils passent par l'export global.
+ */
+function inv_boutons_export_site(string $type, array $inv): string {
+    $u = current_user();
+    if (($u['role_slug'] ?? '') !== 'coordinateur_site' || ($inv['statut'] ?? '') !== 'valide'
+        || !can("inventaire_$type", 'can_export')
+        || (int)($u['site_id'] ?? 0) === 0 || (int)$u['site_id'] !== (int)($inv['site_id'] ?? 0)) return '';
+    $url = APP_URL . '/pages/inventaire_export.php?une=' . $type . '-' . (int)$inv['id'] . '&export=';
+    return '<a href="' . h($url . 'pdf') . '" class="btn btn-secondary btn-sm" title="PDF détaillé, à signer"><i class="ph ph-file-pdf" aria-hidden="true"></i> PDF</a>'
+         . '<a href="' . h($url . 'xlsx') . '" class="btn btn-secondary btn-sm" title="Export Excel"><i class="ph ph-file-xls" aria-hidden="true"></i> Excel</a>';
+}
+
 function inv_date_valide(string $d): ?string {
     $dt = DateTime::createFromFormat('!Y-m-d', $d);
     if (!$dt || $dt->format('Y-m-d') !== $d) return 'Date invalide.';

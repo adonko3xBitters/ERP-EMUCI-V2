@@ -171,8 +171,9 @@ function _groupes_def(): array {
                  'url'=>'pages/inventaire_sessions.php','active_keys'=>['inventaire_sessions'],
                  'perm'=>['inventaire_sessions','can_read']],
                 // Export global (tous sites, période, types au choix) : ouvert à
-                // qui lit les inventaires bobines, sauf le coordinateur (la
-                // page le refuse aussi, cf. pages/inventaire_export.php).
+                // qui lit les inventaires bobines, sauf le coordinateur (il
+                // n'exporte que les inventaires validés de son site, un par un,
+                // depuis la liste ; cf. pages/inventaire_export.php).
                 ['label'=>'Export des inventaires', 'icon'=>'ph-export',
                  'url'=>'pages/inventaire_export.php','active_keys'=>['inventaire_export'],
                  'perm'=>['inventaire_bobines','can_read'],
