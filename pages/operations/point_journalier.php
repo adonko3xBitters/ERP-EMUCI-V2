@@ -1022,14 +1022,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && is_ajax()) {
         $point = db_fetch_one("SELECT * FROM op_points_journaliers WHERE id=?", [$point_id]);
         if (!$point) json_response(false, 'Point introuvable.');
         $site_nom = db_fetch_value("SELECT nom FROM sites WHERE id=?", [(int)$point['site_id']]);
-        $dernier_import = db_fetch_value(
-            "SELECT MAX(date_installation)::date FROM import_optoplate WHERE site_id=? AND date_installation::date=?",
-            [(int)$point['site_id'], $point['date_point']]
-        );
         json_response(true, '', [
             'comparaison'    => op_comparer_point($point),
             'site_nom'       => $site_nom,
-            'import_present' => (bool)$dernier_import,
+            'import_present' => op_import_present((int)$point['site_id'], (string)$point['date_point']),
         ]);
     }
 
@@ -1051,8 +1047,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && is_ajax()) {
         $ecart_json = null;
         if (($point['type_point'] ?? '') === 'point_18h' && _pj_optoplate_comparaison_ok()) {
             $comparaison = op_comparer_point($point);
-            if ($comparaison['has_ecart'] && $justification === '')
-                json_response(false, "Un écart a été constaté avec OptoPlate : une justification est obligatoire pour valider malgré cet écart (ou demandez une modification du point).");
+            if ($comparaison['has_ecart']) {
+                if (op_import_present((int)$point['site_id'], (string)$point['date_point'])) {
+                    // Cause choisie dans la liste : codes gardés avec la
+                    // comparaison, libellés + précision dans la justification.
+                    try {
+                        [$comparaison['causes'], $justification] = op_causes_ecart(
+                            array_filter(explode(',', (string)($_POST['causes_ecart'] ?? ''))), $justification);
+                    } catch (InvalidArgumentException $e) {
+                        json_response(false, 'Un écart a été constaté avec OptoPlate. ' . $e->getMessage());
+                    }
+                } elseif ($justification === '') {
+                    json_response(false, "Aucun import OptoPlate pour ce jour : une justification est obligatoire pour valider ce point.");
+                }
+            }
             $ecart_json = json_encode($comparaison);
         }
 
@@ -4303,13 +4311,16 @@ function compBandeau(hasEcart, nbEcarts){
   return hasEcart
     ? `<div style="display:flex;align-items:center;gap:12px;background:#fef2f2;border:1px solid #fca5a5;border-radius:10px;padding:12px 16px">
          <div style="width:36px;height:36px;border-radius:50%;background:#fee2e2;display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="ph ph-warning" style="color:#991b1b;font-size:18px" aria-hidden="true"></i></div>
-         <div><div style="font-weight:800;color:#991b1b;font-size:13.5px">${nbEcarts} écart(s) constaté(s) avec OptoPlate</div><div style="font-size:12px;color:#991b1b">Demandez une modification, ou justifiez pour valider quand même.</div></div>
+         <div><div style="font-weight:800;color:#991b1b;font-size:13.5px">${nbEcarts} écart(s) constaté(s) avec OptoPlate</div><div style="font-size:12px;color:#991b1b">Demandez une modification, ou indiquez la cause pour valider quand même.</div></div>
        </div>`
     : `<div style="display:flex;align-items:center;gap:12px;background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:12px 16px">
          <div style="width:36px;height:36px;border-radius:50%;background:#dcfce7;display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="ph ph-check-circle" style="color:#166534;font-size:18px" aria-hidden="true"></i></div>
          <div style="font-weight:800;color:#166534;font-size:13.5px">Aucun écart avec OptoPlate</div>
        </div>`;
 }
+
+const CAUSES_ECART = <?= json_encode(OP_CAUSES_ECART, JSON_UNESCAPED_UNICODE) ?>;
+const causesCochees = () => [...document.querySelectorAll('#comp-causes input:checked')].map(c => c.value);
 
 async function ouvrirComparaisonOptoplate(id, date){
   document.getElementById('comp-point-id').value = id;
@@ -4370,8 +4381,14 @@ async function ouvrirComparaisonOptoplate(id, date){
       <div style="border:1px solid var(--border);border-radius:10px;overflow:hidden">${pmmaList}</div>
       ${c.has_ecart ? `
       <div class="form-group" style="margin-top:16px">
-        <label>Justification (obligatoire pour valider malgré l'écart) *</label>
-        <textarea class="form-control" id="comp-justif" rows="3" placeholder="Expliquer l'écart constaté…"></textarea>
+        <fieldset style="border:0;padding:0;margin:0 0 12px">
+          <legend style="font-size:13px;font-weight:600;padding:0;margin-bottom:8px">Cause de l'écart (obligatoire pour valider) *</legend>
+          <div id="comp-causes" style="display:flex;flex-wrap:wrap;gap:8px">
+            ${Object.entries(CAUSES_ECART).map(([k,l]) => `<label style="display:inline-flex;align-items:center;gap:7px;margin:0;padding:8px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-weight:500;cursor:pointer"><input type="checkbox" value="${k}" style="width:auto;margin:0"> ${escEndo(l)}</label>`).join('')}
+          </div>
+        </fieldset>
+        <label for="comp-justif">Précision (obligatoire pour « Autre cause »)</label>
+        <textarea class="form-control" id="comp-justif" rows="2" placeholder="Ex. : 2 plaques en TimeOut, reposées le lendemain…"></textarea>
       </div>` : ''}`;
   }
 
@@ -4387,15 +4404,20 @@ function demanderModifDepuisComparaison(){
   document.getElementById('mCompOpto').classList.remove('open');
   ouvrirDemandeModification(id, date);
   const justif = document.getElementById('comp-justif');
-  if(justif && justif.value.trim()) document.getElementById('dmod-motif').value = 'Écart OptoPlate : ' + justif.value.trim();
+  const texte = [causesCochees().map(c => CAUSES_ECART[c]).join(', '), justif ? justif.value.trim() : ''].filter(Boolean).join(' — ');
+  if(texte) document.getElementById('dmod-motif').value = 'Écart OptoPlate : ' + texte;
 }
 
 function validerDepuisComparaison(){
   const id    = document.getElementById('comp-point-id').value;
   const justifEl = document.getElementById('comp-justif');
   const justif = justifEl ? justifEl.value.trim() : '';
-  if(justifEl && !justif){ toast('La justification est obligatoire.', 'danger'); return; }
-  ap({action:'valider_point', point_id:id, justification_superviseur:justif}).then(d=>{
+  const causes = causesCochees();
+  if(document.getElementById('comp-causes')){
+    if(!causes.length){ toast("Choisissez au moins une cause de l'écart.", 'danger'); return; }
+    if(causes.includes('autre') && !justif){ toast('Précisez la cause : « Autre cause » demande une explication.', 'danger'); justifEl.focus(); return; }
+  } else if(justifEl && !justif){ toast('La justification est obligatoire.', 'danger'); return; }
+  ap({action:'valider_point', point_id:id, justification_superviseur:justif, causes_ecart:causes.join(',')}).then(d=>{
     toast(d.message, d.success?'success':'danger');
     if(d.success){ document.getElementById('mCompOpto').classList.remove('open'); setTimeout(()=>location.reload(),800); }
   });

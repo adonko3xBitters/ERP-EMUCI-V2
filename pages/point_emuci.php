@@ -10,6 +10,7 @@ require_once __DIR__ . '/../includes/audit.php';
 require_once __DIR__ . '/../includes/helpers.php';
 require_once __DIR__ . '/../includes/notifications.php';
 require_once __DIR__ . '/../includes/point_emuci_corrections.php';
+require_once __DIR__ . '/../includes/optoplate_comparaison.php';
 
 require_auth();
 
@@ -37,6 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && is_ajax()) {
         $pj = db_fetch_one("SELECT * FROM op_points_journaliers WHERE id=?", [$pj_id]);
         if (!$pj) json_response(false, 'Point journalier introuvable.');
         try {
+            [, $motif] = op_causes_ecart(array_filter(explode(',', (string)($_POST['causes_ecart'] ?? ''))), $motif);
             $id = pec_demander($pj, $user, $propose, $motif);
             audit_log($user['id'], 'CREATE', 'corrections_point_emuci', $id,
                 "Demande correction PJ#$pj_id → $propose | motif: $motif");
@@ -342,8 +344,16 @@ include __DIR__ . '/../templates/header.php';
     <input type="number" id="mCorrTotal" min="0"
            style="width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:9px;font-size:22px;font-weight:700;text-align:center;margin-bottom:16px;box-sizing:border-box">
 
-    <label style="font-size:13px;font-weight:600;display:block;margin-bottom:6px">Motif <span style="color:red">*</span></label>
-    <textarea id="mCorrMotif" rows="3" placeholder="Ex : Le coordinateur a oublié 2 engins..."
+    <fieldset style="border:0;padding:0;margin:0 0 14px">
+      <legend style="font-size:13px;font-weight:600;padding:0;margin-bottom:8px">Cause de l'écart <span style="color:red">*</span></legend>
+      <div id="mCorrCauses" style="display:flex;flex-wrap:wrap;gap:8px">
+        <?php foreach (OP_CAUSES_ECART as $code => $libelle): ?>
+        <label style="display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;cursor:pointer"><input type="checkbox" value="<?= h($code) ?>"> <?= h($libelle) ?></label>
+        <?php endforeach; ?>
+      </div>
+    </fieldset>
+    <label for="mCorrMotif" style="font-size:13px;font-weight:600;display:block;margin-bottom:6px">Précision (obligatoire pour « Autre cause »)</label>
+    <textarea id="mCorrMotif" rows="2" placeholder="Ex : Le coordinateur a oublié 2 engins..."
               style="width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;resize:vertical;box-sizing:border-box"></textarea>
 
     <p style="font-size:12px;color:var(--muted);margin:10px 0 0"><i class="ph ph-info" aria-hidden="true"></i> Le coordinateur du site sera notifié et pourra accepter cette valeur ou proposer la sienne.</p>
@@ -391,6 +401,7 @@ function openCorrection(pjId, siteId, current, siteNom){
   document.getElementById('mCorrSiteId').value = siteId;
   document.getElementById('mCorrTotal').value  = current;
   document.getElementById('mCorrMotif').value  = '';
+  document.querySelectorAll('#mCorrCauses input').forEach(c => { c.checked = false; });
   document.getElementById('mCorrAlert').innerHTML = '';
   document.getElementById('mCorrSite').textContent = siteNom + ' — ' + DATE_F;
   document.getElementById('modalCorrection').style.display = 'flex';
@@ -403,9 +414,12 @@ async function submitCorrection(){
   const siteId  = document.getElementById('mCorrSiteId').value;
   const total   = document.getElementById('mCorrTotal').value;
   const motif   = document.getElementById('mCorrMotif').value.trim();
-  if (!motif){ document.getElementById('mCorrAlert').innerHTML='<div style="color:red;font-size:13px">Motif obligatoire.</div>'; return; }
+  const causes  = [...document.querySelectorAll('#mCorrCauses input:checked')].map(c => c.value);
+  const manque  = !causes.length ? "Choisissez au moins une cause de l'écart."
+                : (causes.includes('autre') && !motif ? 'Précisez la cause : « Autre cause » demande une explication.' : '');
+  if (manque){ document.getElementById('mCorrAlert').innerHTML=`<div style="color:red;font-size:13px">${manque}</div>`; return; }
   try {
-    const d = await ap({action:'demander_correction', pj_id:pjId, new_total:total, motif});
+    const d = await ap({action:'demander_correction', pj_id:pjId, new_total:total, motif, causes_ecart:causes.join(',')});
     if(d.success){
       toast(d.message);
       closeCorrection();
@@ -449,9 +463,9 @@ function showMotif(pjId, motif, by, at){
   document.getElementById('mMotifContent').innerHTML =
     `<div style="background:#f0f4ff;border-radius:10px;padding:14px 16px;margin-bottom:12px">
       <div style="font-size:13px;color:var(--muted);margin-bottom:4px">Motif</div>
-      <div style="font-weight:600">${motif}</div>
+      <div style="font-weight:600">${echapper(motif)}</div>
     </div>
-    <div style="font-size:13px;color:var(--muted)">Corrigé par <strong>${by||'—'}</strong> le ${at||'—'}</div>`;
+    <div style="font-size:13px;color:var(--muted)">Corrigé par <strong>${echapper(by||'—')}</strong> le ${echapper(at||'—')}</div>`;
   document.getElementById('modalMotif').style.display = 'flex';
 }
 <?php endif; ?>

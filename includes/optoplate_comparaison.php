@@ -8,6 +8,37 @@
 // ============================================================
 require_once __DIR__ . '/db.php';
 
+/** Causes d'un écart avec OptoPlate, choisies dans une liste (recommandation EMU-3). */
+const OP_CAUSES_ECART = [
+    'timeout'       => 'TimeOut',
+    'non_cloture'   => 'Dossier non clôturé',
+    'duplicata'     => 'Duplicata',
+    'desactivation' => 'Désactivation',
+    'erreur_saisie' => 'Erreur de saisie',
+    'autre'         => 'Autre cause',
+];
+
+/**
+ * Causes cochées → texte enregistré (« TimeOut, Duplicata — précision »).
+ * Au moins une cause ; la précision n'est obligatoire que pour « Autre cause ».
+ * Rend [codes retenus, texte] ; lève une exception si la saisie est incomplète.
+ */
+function op_causes_ecart(array $codes, string $precision): array {
+    $codes = array_values(array_intersect(array_keys(OP_CAUSES_ECART), array_map('strval', $codes)));
+    $precision = trim($precision);
+    if (!$codes) throw new InvalidArgumentException("Choisissez au moins une cause de l'écart.");
+    if (in_array('autre', $codes, true) && $precision === '')
+        throw new InvalidArgumentException('Précisez la cause : « Autre cause » demande une explication.');
+    $texte = implode(', ', array_map(fn($c) => OP_CAUSES_ECART[$c], $codes));
+    return [$codes, $texte . ($precision !== '' ? ' — ' . $precision : '')];
+}
+
+/** Import OptoPlate présent pour ce site à cette date ? */
+function op_import_present(int $site_id, string $date): bool {
+    return (bool)db_fetch_value(
+        "SELECT 1 FROM import_optoplate WHERE site_id=? AND date_installation::date=? LIMIT 1", [$site_id, $date]);
+}
+
 /**
  * Désactivations Duplicata / Modification POST des véhicules posés
  * ($poses : lignes avec immatriculation, vin), jusqu'au $jusqua COMPRIS,
