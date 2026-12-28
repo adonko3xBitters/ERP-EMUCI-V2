@@ -17,6 +17,7 @@ require_once __DIR__ . '/../includes/helpers.php';
 require_once __DIR__ . '/../includes/notifications.php';
 require_once __DIR__ . '/../includes/referentiels.php';
 require_once __DIR__ . '/../includes/pmma_cartons.php';
+require_once __DIR__ . '/../includes/pmma_ajustements.php';
 
 require_auth();
 $user       = current_user();
@@ -63,8 +64,9 @@ sort($types_connus);
 $type_capacites = [];
 foreach ($types_connus as $t) $type_capacites[$t] = capacite_carton_pmma($t);
 
-// ── IMPORT EN MASSE (Excel/CSV) — remplace le stock (photo exacte), pas
-// une addition : un réimport (fichier corrigé) ne double jamais le stock.
+// ── IMPORT EN MASSE (Excel/CSV) — un comptage : chaque écart avec le stock
+// crée une demande d'ajustement que l'administrateur valide (cf.
+// includes/pmma_ajustements.php). Un réimport remplace la demande en attente.
 // Form classique (pas AJAX), même principe que pages/equipements.php.
 require_once __DIR__ . '/../includes/import_helpers.php';
 
@@ -80,6 +82,10 @@ $import_result = null;
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !is_ajax() && isset($_FILES['fichier_import'])) {
     if (!$can_saisie) {
         $import_result = ['ok' => false, 'erreur' => 'Accès refusé.'];
+    } elseif (!pma_pret()) {
+        $import_result = ['ok' => false, 'erreur' => 'Migration migration_pmma_ajustements.sql non jouée sur cette base.'];
+    } elseif (($motif_import = mb_substr(trim((string)($_POST['motif'] ?? '')), 0, 500)) === '') {
+        $import_result = ['ok' => false, 'erreur' => 'Le motif du comptage est obligatoire.'];
     } else {
         $ext = strtolower(pathinfo($_FILES['fichier_import']['name'], PATHINFO_EXTENSION));
         if (!in_array($ext, ['xlsx','xls','csv'], true)) {
@@ -113,7 +119,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !is_ajax() && isset($_FILES['fichie
                 $types_lookup = [];
                 foreach ($types_connus as $t) $types_lookup[mb_strtolower(trim($t))] = $t;
 
-                $nb_ok = 0; $erreurs = [];
+                $nb_ok = 0; $erreurs = []; $nb_ajust = 0; $points_att = []; $lignes_vues = [];
                 db_begin();
                 try {
                     for ($i = 1; $i < count($rows); $i++) {
@@ -148,29 +154,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !is_ajax() && isset($_FILES['fichie
                             $erreurs[] = "Ligne $ln : nombre de cartons manquant."; continue;
                         }
 
-                        $qte_old = (int)(db_fetch_value(
-                            "SELECT quantite FROM stock_pmma_site WHERE site_id=? AND type_pmma=?", [$site_id, $type]
-                        ) ?? 0);
-                        $delta = $qte_new - $qte_old;
-
-                        db_query(
-                            "INSERT INTO stock_pmma_site (site_id,type_pmma,quantite,seuil_alerte)
-                             VALUES (?,?,?,?)
-                             ON CONFLICT (site_id,type_pmma) DO UPDATE SET quantite=EXCLUDED.quantite, updated_at=CURRENT_TIMESTAMP",
-                            [$site_id, $type, $qte_new, $catalogue_pmma[$type]['seuil_defaut'] ?? 10]
-                        );
-                        if ($delta !== 0) {
-                            db_query(
-                                "INSERT INTO stock_pmma (site_id,type_pmma,quantite,type_mouvement,notes,created_by) VALUES (?,?,?,?,?,?)",
-                                [$site_id, $type, abs($delta), $delta > 0 ? 'entree' : 'sortie', 'Import stock', $user['id']]
-                            );
+                        if (isset($lignes_vues["$site_id|$type"])) { $erreurs[] = "Ligne $ln : $site_nom, $type figure déjà à la ligne " . $lignes_vues["$site_id|$type"] . '.'; continue; }
+                        $lignes_vues["$site_id|$type"] = $ln;
+                        $points_att[$site_id] ??= pma_point_en_attente($site_id) ?? '';
+                        if ($points_att[$site_id] !== '') {
+                            $erreurs[] = "Ligne $ln : le point 18h du " . fmt_date($points_att[$site_id]) . " de $site_nom n'est pas encore validé. Validez-le, puis refaites l'import.";
+                            continue;
                         }
+
+                        if (pma_demander($site_id, $type, $qte_new, $motif_import, (string)$_FILES['fichier_import']['name'], (int)$user['id']) !== 0) $nb_ajust++;
                         $nb_ok++;
                     }
                     audit_log($user['id'], 'UPDATE', 'pmma', null,
-                        "Import en masse PMMA : $nb_ok ligne(s), " . count($erreurs) . ' erreur(s)');
+                        "Import d'un comptage PMMA : $nb_ok ligne(s), $nb_ajust écart(s) à valider, " . count($erreurs) . " erreur(s) — $motif_import");
+                    if ($nb_ajust) pma_notifier_admins($nb_ajust, trim(($user['prenom'] ?? '') . ' ' . ($user['nom'] ?? '')), $motif_import);
                     db_commit();
-                    $import_result = ['ok' => true, 'nb_ok' => $nb_ok, 'erreurs' => array_slice($erreurs, 0, 50), 'nb_err' => count($erreurs)];
+                    $import_result = ['ok' => true, 'nb_ok' => $nb_ok, 'nb_ajust' => $nb_ajust, 'erreurs' => array_slice($erreurs, 0, 50), 'nb_err' => count($erreurs)];
                 } catch (Exception $e) {
                     db_rollback();
                     throw $e;
@@ -181,6 +180,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !is_ajax() && isset($_FILES['fichie
         }
     }
 }
+
+$import_result = import_apres_envoi($import_result, 'pmma');   // Post/Redirect/Get : un rechargement ne rejoue pas l'import
 
 // ── AJAX (Entrée/Sortie manuelle — GSB/admin uniquement)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && is_ajax()) {
@@ -223,6 +224,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && is_ajax()) {
         } catch (InvalidArgumentException $e) { db_rollback(); json_response(false, $e->getMessage()); }
         catch (Exception $e) { db_rollback(); json_response(false, 'Erreur : ' . $e->getMessage()); }
         json_response(true, $msg);
+    }
+
+    // ── Ajustements issus d'un import : validation ou refus (administrateur).
+    if ($action === 'ajustements_traiter') {
+        if (!pma_peut_valider($user)) json_response(false, 'Validation réservée à l\'administrateur.');
+        if (!pma_pret()) json_response(false, 'Migration migration_pmma_ajustements.sql non jouée sur cette base.');
+        $valider = ($_POST['decision'] ?? '') === 'valider';
+        $refus   = trim((string)($_POST['motif_refus'] ?? ''));
+        if (!$valider && ($_POST['decision'] ?? '') !== 'refuser') json_response(false, 'Décision inconnue.');
+        if (!$valider && $refus === '') json_response(false, 'Le motif du refus est obligatoire.');
+        $ids = array_values(array_unique(array_filter(array_map('intval', explode(',', (string)($_POST['ids'] ?? ''))))));
+        if (!$ids) json_response(false, 'Sélectionnez au moins un ajustement.');
+        $faits = []; $erreurs = [];
+        foreach ($ids as $aid) {
+            try {
+                $a = pma_traiter($aid, $valider, $refus, $user, (int)($catalogue_pmma[db_fetch_value("SELECT type_pmma FROM pmma_ajustements WHERE id=?", [$aid]) ?: '']['seuil_defaut'] ?? 10));
+                if ($a['cree_par']) $faits[(int)$a['cree_par']] = ($faits[(int)$a['cree_par']] ?? 0) + 1; else $faits[0] = ($faits[0] ?? 0) + 1;
+            } catch (InvalidArgumentException $e) { $erreurs[] = $e->getMessage(); }
+            catch (Throwable $e) { error_log("pmma ajustement #$aid : " . $e->getMessage()); $erreurs[] = "Ajustement #$aid : erreur interne."; }
+        }
+        foreach ($faits as $auteur => $nb)
+            if ($auteur && $auteur !== (int)$user['id'])
+                notif_create('info', $valider ? 'Ajustement PMMA validé' : 'Ajustement PMMA refusé',
+                    "$nb ajustement(s) de votre import PMMA " . ($valider ? 'validé(s) : le stock est à jour.' : "refusé(s). Motif : $refus"), $auteur, '/pages/pmma.php?onglet=ajustements');
+        $n = array_sum($faits);
+        $msg = "$n ajustement(s) " . ($valider ? 'validé(s), stock mis à jour.' : 'refusé(s), stock inchangé.');
+        json_response($n > 0, trim(($n ? $msg . ' ' : '') . ($erreurs ? 'Non traité(s) : ' . implode(' ', $erreurs) : '')), ['traites' => $n, 'erreurs' => $erreurs]);
     }
 
     if (!$can_saisie) json_response(false, 'Accès refusé.');
@@ -403,6 +431,21 @@ if ($pmc_ok) {
                                  FROM pmma_fournisseurs f ORDER BY f.code");
 }
 $onglet_initial = ($pmc_ok && ($_GET['onglet'] ?? '') === 'cartons') ? 'cartons' : 'stock';
+
+// ── AJUSTEMENTS (onglet Ajustements) : demandes issues des imports
+$pma_ok = pma_pret() && ($can_saisie || pma_peut_valider($user));
+$pma_valide = $pma_ok && pma_peut_valider($user);
+$ajust_attente = $ajust_histo = [];
+if ($pma_ok) {
+    $sql_aj = "SELECT a.*, s.nom AS site_nom, CONCAT(c.prenom,' ',c.nom) AS auteur, CONCAT(t.prenom,' ',t.nom) AS traiteur,
+                      COALESCE(sp.quantite, 0) AS stock_actuel
+                 FROM pmma_ajustements a JOIN sites s ON s.id = a.site_id
+                 LEFT JOIN users c ON c.id = a.cree_par LEFT JOIN users t ON t.id = a.traite_par
+                 LEFT JOIN stock_pmma_site sp ON sp.site_id = a.site_id AND sp.type_pmma = a.type_pmma";
+    $ajust_attente = db_fetch_all("$sql_aj WHERE a.statut = 'en_attente' ORDER BY a.cree_at, s.nom, a.type_pmma");
+    $ajust_histo   = db_fetch_all("$sql_aj WHERE a.statut <> 'en_attente' ORDER BY a.traite_at DESC, a.id DESC LIMIT 100");
+    if (($_GET['onglet'] ?? '') === 'ajustements') $onglet_initial = 'ajustements';
+}
 
 // Cartons numérotés présents sur chaque site (scellés, ouverts) : l'onglet
 // Stock actuel en montre le vrai nombre au lieu d'une estimation par la
@@ -836,7 +879,7 @@ include __DIR__ . '/../templates/header.php';
 .mclose{width:30px;height:30px;border-radius:7px;border:1px solid var(--border);background:none;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center}
 .mbody{padding:22px}
 .mfoot{padding:12px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;position:sticky;bottom:0;background:white}
-.pmma-tabs{display:flex;gap:6px;border-bottom:2px solid var(--border);margin-bottom:18px}
+.pmma-tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:2px solid var(--border);margin-bottom:18px}
 .entree-mode{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
 .entree-mode label{display:block;cursor:pointer}
 .entree-mode input{position:absolute;opacity:0;pointer-events:none}
@@ -902,7 +945,8 @@ include __DIR__ . '/../templates/header.php';
   <?php if(!$import_result['ok']): ?>
     <i class="ph ph-x-circle" aria-hidden="true"></i> Import échoué : <?= h($import_result['erreur']) ?>
   <?php else: ?>
-    <i class="ph ph-check-circle" aria-hidden="true"></i> Import terminé : <strong><?= $import_result['nb_ok'] ?></strong> ligne(s) de stock mise(s) à jour.
+    <i class="ph ph-check-circle" aria-hidden="true"></i> Comptage importé : <strong><?= $import_result['nb_ok'] ?></strong> ligne(s) lue(s),
+    <?php if($import_result['nb_ajust']): ?><strong><?= $import_result['nb_ajust'] ?></strong> écart(s) envoyé(s) à l'administrateur. Le stock changera après sa validation (<a href="?onglet=ajustements">voir les ajustements</a>).<?php elseif($import_result['nb_ok']): ?>aucun écart avec le stock.<?php else: ?>aucun ajustement demandé.<?php endif; ?>
     <?php if($import_result['nb_err']): ?>
       <strong><?= $import_result['nb_err'] ?></strong> ligne(s) ignorée(s) :
       <ul style="margin:8px 0 0;padding-left:20px">
@@ -921,16 +965,18 @@ include __DIR__ . '/../templates/header.php';
 <div id="modalImportPmma" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;align-items:center;justify-content:center;overflow-y:auto;padding:20px">
   <div style="background:white;border-radius:20px;padding:28px;width:480px;max-width:95vw;box-shadow:0 20px 60px rgba(0,0,0,.25)">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-      <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:800;color:var(--navy)">Importer le stock PMMA</h3>
+      <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:800;color:var(--navy)">Importer un comptage PMMA</h3>
       <button onclick="document.getElementById('modalImportPmma').style.display='none'" style="background:none;border:none;font-size:22px;cursor:pointer"><i class="ph ph-x" aria-hidden="true"></i></button>
     </div>
     <p style="font-size:13px;color:var(--muted);margin-bottom:14px">
       Fichier Excel (.xlsx/.xls) ou CSV. Colonnes : Site, Type PMMA, <strong>Cartons</strong>, Unités en vrac (facultatif, carton entamé) — téléchargez le modèle pour les exemples.
       Les unités sont calculées automatiquement : cartons × capacité du type<?php if($type_capacites): ?> (<?= h(implode(', ', array_map(fn($t, $c) => "$t : $c", array_keys($type_capacites), $type_capacites))) ?>)<?php endif; ?> + vrac.
-      <strong>Chaque ligne remplace le stock actuel</strong> du site+type (ce n'est pas un ajout).
+      <strong>Le stock ne change pas tout de suite</strong> : chaque écart avec le stock actuel est envoyé à l'administrateur, qui valide ou refuse.
     </p>
     <form method="POST" enctype="multipart/form-data">
-      <input type="file" name="fichier_import" accept=".xlsx,.xls,.csv" required class="form-control" style="margin-bottom:16px">
+      <input type="file" name="fichier_import" accept=".xlsx,.xls,.csv" required class="form-control" style="margin-bottom:12px">
+      <label for="importMotif" style="display:block;font-size:13px;font-weight:600;margin-bottom:6px">Motif du comptage *</label>
+      <textarea id="importMotif" name="motif" rows="2" maxlength="500" required class="form-control" style="margin-bottom:16px;width:100%" placeholder="Ex. : comptage physique de fin de mois à l'entrepôt"></textarea>
       <div style="display:flex;justify-content:flex-end;gap:10px">
         <button type="button" class="btn btn-secondary" onclick="document.getElementById('modalImportPmma').style.display='none'">Annuler</button>
         <button type="submit" class="btn btn-primary"><i class="ph ph-upload-simple" aria-hidden="true"></i> Importer</button>
@@ -1034,6 +1080,12 @@ include __DIR__ . '/../templates/header.php';
   <?php if ($pmc_ok): ?>
   <button type="button" class="pmma-tab-btn" data-tab="cartons" onclick="pmmaTab('cartons')">
     <i class="ph-duotone ph-barcode"></i> Cartons numérotés
+  </button>
+  <?php endif; ?>
+  <?php if ($pma_ok): ?>
+  <button type="button" class="pmma-tab-btn" data-tab="ajustements" onclick="pmmaTab('ajustements')">
+    <i class="ph-duotone ph-scales"></i> Ajustements<?php if ($ajust_attente): ?>
+    <span style="background:#fef3c7;color:#92400e;border-radius:20px;padding:1px 8px;font-size:12px"><?= count($ajust_attente) ?></span><?php endif; ?>
   </button>
   <?php endif; ?>
 </div>
@@ -1191,6 +1243,78 @@ include __DIR__ . '/../templates/header.php';
   </div>
 </div>
 </div>
+
+<?php if ($pma_ok):
+  $aj_ecart = fn(int $e): string => '<strong style="color:' . ($e < 0 ? '#b91c1c' : '#15803d') . '">' . ($e > 0 ? '+' : '−') . fmt_number(abs($e)) . '</strong>'; ?>
+<!-- AJUSTEMENTS (imports) -->
+<div class="pmma-tab-panel" id="tabPanelAjustements">
+  <p style="font-size:12.5px;color:#475569;margin:0 0 14px;max-width:80ch">
+    Un comptage importé ne modifie pas le stock : chaque écart attend ici la validation de l'administrateur.
+    À la validation, l'écart est ajouté au stock du moment, mouvements enregistrés depuis l'import compris.
+  </p>
+  <div style="background:white;border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:20px">
+    <div style="padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <strong style="color:var(--navy)">À valider (<?= count($ajust_attente) ?>)</strong>
+      <?php if ($pma_valide && $ajust_attente): ?>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;margin:0"><input type="checkbox" id="ajTous" onchange="document.querySelectorAll('.aj-choix').forEach(c=>{c.checked=this.checked})"> Tout sélectionner</label>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('ajRefusBloc').hidden=false;document.getElementById('ajRefus').focus()">Refuser</button>
+        <button type="button" class="btn btn-success btn-sm" onclick="traiterAjustements('valider',this)"><i class="ph ph-check-circle" aria-hidden="true"></i> Valider la sélection</button>
+      </div>
+      <?php endif; ?>
+    </div>
+    <?php if ($pma_valide && $ajust_attente): ?>
+    <div id="ajRefusBloc" hidden style="padding:0 16px 14px">
+      <label for="ajRefus" style="display:block;font-size:13px;font-weight:600;margin-bottom:6px">Motif du refus *</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input type="text" id="ajRefus" maxlength="500" class="form-control" style="flex:1;min-width:200px">
+        <button type="button" class="btn btn-danger btn-sm" onclick="traiterAjustements('refuser',this)">Refuser la sélection</button>
+      </div>
+    </div>
+    <?php endif; ?>
+    <?php if (!$ajust_attente): ?>
+    <p style="padding:0 16px 16px;margin:0;color:var(--muted);font-size:13px">Aucun ajustement en attente.</p>
+    <?php else: ?>
+    <div class="table-wrap" style="overflow-x:auto"><table>
+      <thead><tr><?php if ($pma_valide): ?><th>Choix</th><?php endif; ?><th>Site</th><th>Type</th><th style="text-align:right">Stock à l'import</th><th style="text-align:right">Compté</th><th style="text-align:right">Écart</th><th style="text-align:right">Stock après validation</th><th>Motif</th><th>Importé par</th></tr></thead>
+      <tbody>
+      <?php foreach ($ajust_attente as $a): $ap_ = (int)$a['stock_actuel'] + (int)$a['ecart']; ?>
+      <tr>
+        <?php if ($pma_valide): ?><td><input type="checkbox" class="aj-choix" value="<?= (int)$a['id'] ?>" aria-label="Sélectionner <?= h($a['site_nom'] . ', ' . $a['type_pmma']) ?>"></td><?php endif; ?>
+        <td style="font-weight:600"><?= h($a['site_nom']) ?></td><td><?= h($a['type_pmma']) ?></td>
+        <td style="text-align:right"><?= fmt_number((int)$a['stock_avant']) ?></td>
+        <td style="text-align:right"><?= fmt_number((int)$a['stock_compte']) ?></td>
+        <td style="text-align:right"><?= $aj_ecart((int)$a['ecart']) ?></td>
+        <td style="text-align:right"><?= fmt_number($ap_) ?><?php if ((int)$a['stock_actuel'] !== (int)$a['stock_avant']): ?><div style="font-size:11.5px;color:#92400e">stock actuel : <?= fmt_number((int)$a['stock_actuel']) ?></div><?php endif; ?></td>
+        <td style="max-width:260px"><?= h($a['motif']) ?></td>
+        <td style="font-size:12px"><?= h(trim((string)$a['auteur']) ?: '—') ?><div style="color:var(--muted)"><?= fmt_datetime($a['cree_at']) ?></div></td>
+      </tr>
+      <?php endforeach; ?>
+      </tbody></table></div>
+    <?php endif; ?>
+  </div>
+  <?php if ($ajust_histo): ?>
+  <div style="background:white;border:1px solid var(--border);border-radius:14px;overflow:hidden">
+    <div style="padding:14px 16px"><strong style="color:var(--navy)">Historique</strong></div>
+    <div class="table-wrap" style="overflow-x:auto"><table data-paginer="25">
+      <thead><tr><th>Site</th><th>Type</th><th style="text-align:right">Écart</th><th>Décision</th><th style="text-align:right">Stock après</th><th>Motif</th><th>Importé par</th><th>Traité par</th></tr></thead>
+      <tbody>
+      <?php foreach ($ajust_histo as $a): $c = ['valide' => ['#dcfce7', '#166534'], 'refuse' => ['#fee2e2', '#991b1b']][$a['statut']] ?? ['#f1f5f9', '#475569']; ?>
+      <tr>
+        <td style="font-weight:600"><?= h($a['site_nom']) ?></td><td><?= h($a['type_pmma']) ?></td>
+        <td style="text-align:right"><?= $aj_ecart((int)$a['ecart']) ?></td>
+        <td><span style="background:<?= $c[0] ?>;color:<?= $c[1] ?>;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:700"><?= h(PMA_STATUTS[$a['statut']] ?? $a['statut']) ?></span></td>
+        <td style="text-align:right"><?= $a['stock_apres'] !== null ? fmt_number((int)$a['stock_apres']) : '—' ?></td>
+        <td style="max-width:260px"><?= h($a['motif']) ?><?php if ($a['motif_refus']): ?><div style="font-size:12px;color:#991b1b">Refus : <?= h($a['motif_refus']) ?></div><?php endif; ?></td>
+        <td style="font-size:12px"><?= h(trim((string)$a['auteur']) ?: '—') ?><div style="color:var(--muted)"><?= fmt_datetime($a['cree_at']) ?></div></td>
+        <td style="font-size:12px"><?= h(trim((string)$a['traiteur']) ?: '—') ?><div style="color:var(--muted)"><?= fmt_datetime($a['traite_at']) ?></div></td>
+      </tr>
+      <?php endforeach; ?>
+      </tbody></table></div>
+  </div>
+  <?php endif; ?>
+</div>
+<?php endif; ?>
 
 <?php if ($pmc_ok): ?>
 <!-- CARTONS NUMÉROTÉS -->
@@ -1560,9 +1684,27 @@ function pmmaTab(name){
     document.getElementById('tabPanelConso').classList.toggle('active', name==='conso');
     const pc = document.getElementById('tabPanelCartons');
     if (pc) pc.classList.toggle('active', name==='cartons');
+    const pa = document.getElementById('tabPanelAjustements');
+    if (pa) pa.classList.toggle('active', name==='ajustements');
     document.getElementById('pmmaKpis').dataset.active = name === 'conso' ? 'conso' : 'stock';
 }
-<?php if ($onglet_initial === 'cartons'): ?>pmmaTab('cartons');<?php endif; ?>
+<?php if ($onglet_initial !== 'stock'): ?>pmmaTab('<?= $onglet_initial ?>');<?php endif; ?>
+<?php if ($pma_valide): ?>
+async function traiterAjustements(decision, btn){
+    const ids = [...document.querySelectorAll('.aj-choix:checked')].map(c => c.value);
+    if (!ids.length) { toast('Sélectionnez au moins un ajustement.', 'error'); return; }
+    const motif = document.getElementById('ajRefus').value.trim();
+    if (decision === 'refuser' && !motif) { toast('Le motif du refus est obligatoire.', 'error'); return; }
+    btn.disabled = true;
+    try {
+        const r = await ap({action:'ajustements_traiter', decision, ids:ids.join(','), motif_refus:motif});
+        const reste = r.data && r.data.erreurs && r.data.erreurs.length;
+        toast(r.message, r.success && !reste ? 'success' : 'error');
+        if (r.success) setTimeout(() => { location.href = location.pathname + '?onglet=ajustements'; }, reste ? 3500 : 900);
+        else btn.disabled = false;
+    } catch (e) { toast('Erreur réseau, réessayez.', 'error'); btn.disabled = false; }
+}
+<?php endif; ?>
 const escP = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 async function utiliserCarton(carton){
     carton = String(carton ?? '').trim();
