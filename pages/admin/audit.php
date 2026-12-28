@@ -278,11 +278,11 @@ include __DIR__ . '/../../templates/header.php';
             <?php if($l['user_nom']): ?>
             <div style="display:flex;align-items:center;gap:8px">
               <div style="width:28px;height:28px;border-radius:50%;background:var(--navy,#1E2B4A);display:flex;align-items:center;justify-content:center;color:white;font-size:12px;font-weight:700;flex-shrink:0">
-                <?= strtoupper(substr($l['user_nom'],0,2)) ?>
+                <?= h(mb_strtoupper(mb_substr(trim($l['user_nom']),0,2))) ?>
               </div>
               <div>
                 <div style="font-size:12.5px;font-weight:500"><?= h($l['user_nom']) ?></div>
-                <?php if($l['role_slug']): ?><span class="role-badge <?= $l['role_slug'] ?>"><?= $l['role_slug'] ?></span><?php endif; ?>
+                <?php if($l['role_slug']): ?><span class="role-badge <?= h($l['role_slug']) ?>"><?= h($l['role_slug']) ?></span><?php endif; ?>
               </div>
             </div>
             <?php else: ?>
@@ -290,19 +290,19 @@ include __DIR__ . '/../../templates/header.php';
             <?php endif; ?>
           </td>
           <td style="text-align:center">
-            <span class="audit-action-badge <?= $l['action'] ?>"><?= h(audit_action_label($l['action'])) ?></span>
+            <span class="audit-action-badge <?= h($l['action']) ?>"><?= h(audit_action_label($l['action'])) ?></span>
           </td>
-          <td style="font-size:12px;color:var(--muted)"><?= h(audit_module_label($l['module'])) ?><?= $l['entite_id']?" #".$l['entite_id']:'' ?></td>
+          <td style="font-size:12px;color:var(--muted)"><?= h(audit_module_label($l['module'])) ?><?= $l['entite_id']?" #".h($l['entite_id']):'' ?></td>
           <td style="font-size:13px;max-width:340px">
             <div style="display:flex;align-items:flex-start;gap:8px">
-              <div class="tl-dot <?= $l['action'] ?>"></div>
+              <div class="tl-dot <?= h($l['action']) ?>"></div>
               <span class="audit-desc" title="<?= h($l['description']) ?>"><?= h($l['description']) ?></span>
             </div>
           </td>
           <td style="font-size:11.5px;color:var(--muted);font-family:monospace"><?= h($l['ip_address']) ?></td>
           <td style="text-align:center">
             <?php if($l['has_old']||$l['has_new']): ?>
-            <button class="btn btn-secondary btn-sm" onclick="viewLog(<?= $l['id'] ?>)" title="Voir les modifications"><i class="ph ph-magnifying-glass" aria-hidden="true"></i></button>
+            <button class="btn btn-secondary btn-sm" onclick="viewLog(<?= (int)$l['id'] ?>)" title="Voir les modifications"><i class="ph ph-magnifying-glass" aria-hidden="true"></i></button>
             <?php else: ?>
             <span style="color:var(--border)">—</span>
             <?php endif; ?>
@@ -343,11 +343,11 @@ function viewLog(id){
 
       document.getElementById('logB').innerHTML=`
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;margin-bottom:20px">
-          ${[['Action','<span class="audit-action-badge '+r.action+'">'+(ACTION_LABELS[r.action]||r.action)+'</span>'],
-             ['Module',r.module+(r.entite_id?' #'+r.entite_id:'')],
-             ['Utilisateur',r.user_nom||'Système'],['Email',r.user_email||'—'],
-             ['Date',r.created_at],['IP',r.ip_address||'—'],
-             ['Description',r.description]
+          ${[['Action','<span class="audit-action-badge '+(Object.prototype.hasOwnProperty.call(ACTION_LABELS,r.action)?r.action:'')+'">'+escHtml(ACTION_LABELS[r.action]||r.action)+'</span>'],
+             ['Module',escHtml(r.module)+(r.entite_id?' #'+escHtml(r.entite_id):'')],
+             ['Utilisateur',escHtml(r.user_nom||'Système')],['Email',escHtml(r.user_email||'—')],
+             ['Date',escHtml(r.created_at)],['IP',escHtml(r.ip_address||'—')],
+             ['Description',escHtml(r.description)]
             ].map(([l,v])=>`<div style="padding:7px 0;border-bottom:1px solid var(--border)">
               <div style="font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">${l}</div>
               <div style="font-size:13px">${v}</div></div>`).join('')}
@@ -357,7 +357,7 @@ function viewLog(id){
         ${!oldJson&&!newJson?'<p style="color:var(--muted);text-align:center;padding:20px">Aucune donnée de modification enregistrée.</p>':''}`;
     });
 }
-function escHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escHtml(s){ return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 document.getElementById('mLog').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.classList.remove('open');});
 </script>
 
