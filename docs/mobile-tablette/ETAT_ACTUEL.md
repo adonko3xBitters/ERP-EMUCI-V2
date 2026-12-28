@@ -2,6 +2,36 @@
 
 Dernière mise à jour : 2026-12-28.
 
+## Situation au 2026-12-28 (soir) — essais sur appareil réel L0 + L1 : PASS
+
+- **Essai sur appareil réel**, 19:09-19:41, Samsung S23 Ultra (débogage
+  sans fil, `adb reverse tcp:8081` vers l'API locale) : version debug
+  serveur « 1.0.0-api-l1 » (versionCode 11, application `3006732` sur
+  `feature/mobile-api-l1` ; API `01fe705`), installée par-dessus l'APK de
+  démonstration n°10 (versionCode 10). **Verdict QA : PASS.**
+- **MTT-058 et MTT-059 → Réalisé, essai appareil PASS** (toujours non
+  poussés). Couvert : mauvais mot de passe, accueil coordinateur réel
+  (blocage réel, 2 réceptions à confirmer), stock identique à la base,
+  notifications sans balise HTML, historique par mois, modèle réel de
+  l'appareil dans l'audit, renouvellement naturel du jeton (une seule
+  rotation, ancienne paire révoquée), réouverture, déconnexion (famille de
+  jetons révoquée), 9 profils sans plantage, réseau coupé.
+- **Limites** : réouverture = reprise de session, redémarrage à froid non
+  prouvé (arrêt forcé non autorisé) ; accueils non reliés des autres profils
+  attendus (lots suivants ; DEC-044 ne couvre que l'accueil coordinateur ;
+  commandes sans site = L5). Base locale remise en état. Une première
+  tentative interrompue (appel vidéo en cours), puis une fin de session ;
+  reprise sans perte.
+- **Nouveaux suivis** : MTT-067 (empreinte proposée au super-admin, LOW),
+  MTT-068 (cache ~15 min à l'ouverture, mois initial de « Points du mois »,
+  LOW à vérifier), MTT-069 (2 lignes d'audit par connexion mobile,
+  `user_agent` vide ; information, avec TRV-017).
+- **APK de démonstration n°10 remplacée sur le S23** par la version
+  serveur ; la réinstaller exige une désinstallation (versionCode
+  inférieur) : nouvelle APK de démonstration en versionCode ≥ 12, ou accord
+  du chef de projet pour désinstaller.
+- **Prochaine étape** : voir `HANDOFF.md`.
+
 ## Situation au 2026-12-28 (suite) — application reliée à l'API L0, lot L1 « lecture »
 
 - **S23 déconnecté** : le chef de projet ne peut pas brancher le téléphone ;

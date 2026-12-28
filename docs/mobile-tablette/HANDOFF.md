@@ -2,6 +2,34 @@
 
 Dernière mise à jour : 2026-12-28.
 
+## À lire d'abord (situation au 2026-12-28, soir) — essais sur appareil L0 + L1 PASS
+
+- **Essai sur appareil réel PASS** (QA) le 2026-12-28, 19:09-19:41, S23
+  Ultra, version debug serveur « 1.0.0-api-l1 » (versionCode 11) :
+  MTT-058 et MTT-059 → Réalisé, essai appareil PASS. Toujours **rien de
+  poussé** (`feature/mobile-api-l1` `3006732`, API `01fe705`).
+- **Limite** : réouverture = reprise de session ; redémarrage à froid non
+  prouvé (arrêt forcé non autorisé). Les accueils « pas encore reliés » des
+  profils autres que coordinateur et gestionnaire des opérations sont
+  attendus (lots suivants).
+- **APK de démonstration n°10 remplacée sur le S23** par la version
+  serveur (versionCode 11). La réinstaller exigerait une désinstallation
+  (versionCode inférieur, 10) : il faut **soit une nouvelle APK de
+  démonstration avec versionCode ≥ 12, soit l'accord du chef de projet
+  pour désinstaller**.
+- Base locale remise en état après les essais.
+
+### Prochaines étapes
+
+1. Décider (chef de projet) : nouvelle APK de démonstration versionCode
+   ≥ 12, ou désinstallation pour réinstaller l'APK n°10.
+2. Pousser `feature/mobile-api` et les branches de l'application **avec
+   l'accord du chef de projet**.
+3. PR d'extraction TRV-027 à proposer au mainteneur (accord du chef de
+   projet) ; lot L2 (MTT-065).
+4. Suivis mineurs : MTT-067, MTT-068 (à vérifier), MTT-069 (avec
+   TRV-017) ; MTT-060 à MTT-064, MTT-066.
+
 ## À lire d'abord (situation au 2026-12-28, suite) — API L0 dans l'application, lot L1
 
 - **Rien de neuf n'est poussé** : `emuci-mobile` `feature/mobile-api-l0`

@@ -34,7 +34,7 @@ sans contrôle par un tiers).
 | MTT-020 | Écart app/ERP — préparation partielle (préparer par ligne) non gérée | App V1 / API | À fixer | TRV-015 | À faire |
 | MTT-021 | Écart app/ERP — endommagements simplifiés dans le point du jour | App V1 / API | À fixer | TRV-015 | À faire |
 | MTT-022 | Écart app/ERP — prise en charge (PEC) non traitée | App V1 / API | À fixer | TRV-015 ; DEC-023 (périmètre) | À faire |
-| MTT-023 | Branchement de l'application sur `/api/v1` (`HttpRepository` non implémenté) | App V1 / API | À fixer | TRV-015, MTT-011 | En cours (2026-12-28 : L0 MTT-058 et L1 MTT-059 réalisés, non essayés sur appareil ; écritures L2+ à faire) |
+| MTT-023 | Branchement de l'application sur `/api/v1` (`HttpRepository` non implémenté) | App V1 / API | À fixer | TRV-015, MTT-011 | En cours (2026-12-28 : L0 MTT-058 et L1 MTT-059 réalisés, essai sur appareil PASS le même jour ; écritures L2+ à faire) |
 | MTT-024 | Vérification tablette sur émulateur Android | App V1 | À fixer | MTT-016 ; licence éventuelle à accepter par le chef de projet | À faire |
 | MTT-025 | Clé de signature de publication de l'APK | App V1 | À fixer | MTT-016 ; RSK-020 ; décision du chef de projet | À faire |
 | MTT-026 | Son, vibration et bip au scan à vérifier à l'oreille sur appareil réel | App V1 | À fixer | MTT-014 ; DEC-032 | À faire |
@@ -69,8 +69,8 @@ sans contrôle par un tiers).
 | MTT-055 | Message temporaire « Décision enregistrée… » recouvrant brièvement le bouton du GSB | App V1 | À fixer (sévérité basse) | MTT-049 | À faire |
 | MTT-056 | Quitter la fiche du stock du matin avec un commentaire modifié non enregistré : aucune demande de confirmation | App V1 | À fixer (sévérité basse) | MTT-049 | À faire |
 | MTT-057 | Statut d'une décision mixte du GSB = « Écart autorisé » (priorité du simulateur refuse > autorise_ecart > reajuste) — à confirmer avec le métier / l'ERP | App V1 / API | À fixer | MTT-034 ; TRV-015 | À faire |
-| MTT-058 | Application ↔ API L0 : connexion, profil, déconnexion en mode serveur ; renouvellement du jeton sérialisé ; identité d'appareil | App V1 / API | À fixer | MTT-054 ; MTT-023 ; DEC-042 ; DEC-043 | Réalisé (2026-12-28, commit local `9a13f42` sur `feature/mobile-api-l0`, non poussé ; 731 tests ; relecture FAIL HIGH corrigée, vérification PASS ; **essai sur appareil non fait**, S23 déconnecté) |
-| MTT-059 | API L1 « lecture » (13 routes) et branchement de l'application | API / App V1 | À fixer | MTT-054 ; MTT-058 ; DEC-041 ; DEC-044 | Réalisé (2026-12-28, API `01fe705` sur `feature/mobile-api` et application `3006732` sur `feature/mobile-api-l1`, non poussés ; scénarios L1 129/0, L0 103/0 ; 750 tests ; QA FAIL HIGH corrigé, revue PASS + MEDIUM corrigé, vérification PASS ; **essai sur appareil non fait**) |
+| MTT-058 | Application ↔ API L0 : connexion, profil, déconnexion en mode serveur ; renouvellement du jeton sérialisé ; identité d'appareil | App V1 / API | À fixer | MTT-054 ; MTT-023 ; DEC-042 ; DEC-043 | Réalisé (2026-12-28, commit local `9a13f42` sur `feature/mobile-api-l0`, non poussé ; 731 tests ; relecture FAIL HIGH corrigée, vérification PASS ; essai sur appareil non fait à la création, S23 déconnecté) ; Réalisé, essai appareil PASS (2026-12-28, S23, version debug serveur « 1.0.0-api-l1 » ; QA PASS ; réouverture : reprise de session, redémarrage à froid non prouvé ; non poussé) |
+| MTT-059 | API L1 « lecture » (13 routes) et branchement de l'application | API / App V1 | À fixer | MTT-054 ; MTT-058 ; DEC-041 ; DEC-044 | Réalisé (2026-12-28, API `01fe705` sur `feature/mobile-api` et application `3006732` sur `feature/mobile-api-l1`, non poussés ; scénarios L1 129/0, L0 103/0 ; 750 tests ; QA FAIL HIGH corrigé, revue PASS + MEDIUM corrigé, vérification PASS ; essai sur appareil non fait à la création) ; Réalisé, essai appareil PASS (2026-12-28, S23, 9 profils sans plantage ; accueils non reliés attendus, lots suivants ; non poussé) |
 | MTT-060 | Pastille des notifications pouvant rester allumée au-delà de 50 notifications | App V1 / API | À fixer (LOW, à arbitrer) | MTT-059 | À faire |
 | MTT-061 | `TypePoint` sans valeur « historique » (affiché « Point ») | App V1 | À fixer | MTT-059 | À faire |
 | MTT-062 | `StatutCorrection` ne connaît pas `coord_repond`, `valide`, `annule` | App V1 | À fixer | MTT-059 (liste complète des corrections, L4) | À faire |
@@ -78,6 +78,9 @@ sans contrôle par un tiers).
 | MTT-064 | Fichiers `fichier_fiche` et `photo_livraison` non téléchargeables par l'application (route protégée par jeton à prévoir) | API / App V1 | À fixer | MTT-059 | À faire |
 | MTT-065 | Lot L2 : écriture du point journalier (critère : blocage recalculé côté serveur ; l'application ne se débloque pas si le blocage n'a pas pu être lu) | API / App V1 | À fixer | MTT-059 ; TRV-027 ; DEC-041 | À faire |
 | MTT-066 | Messages de blocage repris du web (« sur cette page », « menu Commandes ») à adapter au mobile | API / App V1 | À fixer | MTT-059 | À faire |
+| MTT-067 | Proposition d'activer l'empreinte affichée aussi pour un profil non pris en charge (super-admin, écran « Utilisez l'application web ») | App V1 | À fixer (LOW) | MTT-058 | À faire |
+| MTT-068 | À vérifier : Point du jour / rivets en cache (~15 min) sans rechargement visible à l'ouverture ; « Points du mois » ouvert sur juin 2026 plutôt que le mois courant | App V1 / API | À fixer (LOW, à vérifier) | MTT-059 | À faire |
+| MTT-069 | Information : chaque connexion mobile écrit 2 lignes d'audit (connexion web + « [Application mobile] »), `user_agent` vide | API / Audit | Information (à évaluer avec TRV-017) | MTT-058 ; TRV-017 ; DEC-040 | À faire |
 
 Références transverses utiles à la phase 1 : TRV-011 (zones de conflit),
 TRV-006 (aucun test automatisé), TRV-013 (`docker/initdb.sh` non à jour),
@@ -1962,8 +1965,9 @@ quittant la fiche), MTT-057 (statut d'une décision mixte, à confirmer).
 - **Critères d'acceptation** : À compléter (non fournis dans le brief).
 - **Risques** : RSK-017 (pas d'essai sur appareil de ce lot).
 - **Complexité indicative** : À compléter.
-- **Statut** : Réalisé (2026-12-28 ; essai sur appareil **non fait**, S23
-  déconnecté)
+- **Statut** : Réalisé, essai appareil PASS (2026-12-28 ; à la création :
+  essai sur appareil non fait, S23 déconnecté ; essai fait le jour même,
+  voir Historique)
 - **Tests** : relecture FAIL HIGH (course pendant le renouvellement du
   jeton) → corrigée ; vérification PASS avec 2 LOW corrigés ; 731 tests.
   Une version de débogage « serveur » est compilée, à installer sur le S23
@@ -1972,9 +1976,27 @@ quittant la fiche), MTT-057 (statut d'une décision mixte, à confirmer).
 - **Restes** : essai sur appareil L0 avec les comptes de test ; puis
   réinstaller l'APK de démonstration n°10 (MTT-016) ; push de la branche
   avec accord du chef de projet.
-- **Références** : MTT-054, MTT-023, MTT-059, DEC-042, DEC-043, Q-013.
+- **Références** : MTT-054, MTT-023, MTT-059, MTT-067, MTT-069, DEC-042,
+  DEC-043, Q-013.
 - **Historique** : 2026-12-28 — créé (Réalisé, non poussé, appareil non
   testé).
+  2026-12-28 — Essai sur appareil réel, 19:09-19:41, Samsung S23 Ultra
+  (débogage sans fil, `adb reverse tcp:8081` vers l'API locale), version
+  debug serveur « 1.0.0-api-l1 » (versionCode 11, application `3006732`
+  sur `feature/mobile-api-l1` ; API `01fe705`) installée par-dessus l'APK
+  de démonstration n°10 (versionCode 10). **Verdict QA : PASS.** Volet L0 :
+  mauvais mot de passe → « Identifiant ou mot de passe incorrect » ; audit :
+  modèle réel « samsung SM-S918B » dans la description des connexions et
+  déconnexions ; renouvellement naturel du jeton après 15 min, une seule
+  rotation, ancienne paire révoquée, sans déconnexion ; réouverture :
+  session conservée ; déconnexion : famille de jetons révoquée ; réseau
+  coupé → « Connexion au serveur impossible. Vérifiez le réseau. ».
+  **Limite** : la réouverture prouve une reprise, pas un redémarrage à
+  froid (arrêt forcé de l'application non autorisé). Base locale remise en
+  état. Une première tentative a été interrompue (appel vidéo en cours sur
+  le téléphone, l'agent s'est arrêté sans interagir), puis une fin de
+  session ; reprise sans perte. Constats ouverts : MTT-067, MTT-069.
+  Statut : Réalisé → Réalisé, essai appareil PASS (non poussé).
 
 ## MTT-059 — API L1 « lecture » et branchement de l'application
 
@@ -2001,7 +2023,8 @@ quittant la fiche), MTT-057 (statut d'une décision mixte, à confirmer).
 - **Risques** : RSK-022 (dérive des copies documentées) ; RSK-021
   (activation sur un environnement partagé).
 - **Complexité indicative** : À compléter.
-- **Statut** : Réalisé (2026-12-28 ; essai sur appareil **non fait**)
+- **Statut** : Réalisé, essai appareil PASS (2026-12-28 ; à la création :
+  essai sur appareil non fait ; essai fait le jour même, voir Historique)
 - **Tests** : scénarios L1 129/0, L0 103/0 ; application 750 tests.
   Cycles : QA FAIL HIGH (livreur et magasinier voyaient toutes les
   commandes) → corrigé ; revue PASS + MEDIUM (droit des réajustements) →
@@ -2010,9 +2033,24 @@ quittant la fiche), MTT-057 (statut d'une décision mixte, à confirmer).
   mainteneur (TRV-027) ; push avec accord du chef de projet ; essai sur
   appareil.
 - **Références** : TRV-015, DEC-041, DEC-044, WEB-011, WEB-012, WEB-013,
-  TRV-027, RSK-022, `ROADMAP_API_V1.md`.
+  TRV-027, RSK-022, MTT-068, `ROADMAP_API_V1.md`.
 - **Historique** : 2026-12-28 — créé (Réalisé, non poussé, appareil non
   testé).
+  2026-12-28 — Essai sur appareil réel (même session que MTT-058 : S23
+  Ultra, 19:09-19:41, version debug serveur « 1.0.0-api-l1 »,
+  versionCode 11). **Verdict QA : PASS.** Accueil coordinateur réel (nom,
+  site GUICHET UNIQUE ABIDJAN, blocage réel « stock du 01/06/2026 non validé
+  par le GSB », 2 réceptions à confirmer) ; stock (bobines et rivets
+  identiques à la base) ; notifications sans balise HTML ; historique des
+  points par mois. 9 profils sans plantage : coordinateur et gestionnaire
+  des opérations ont un accueil relié ; superviseur, GSB, lecteur,
+  gestionnaire de stock, superviseur achats, livreur (« À récupérer ») et
+  magasinier (« À préparer ») affichent « Cette fonction n'est pas encore
+  reliée au serveur » — **attendu** : ces lectures relèvent des lots
+  suivants (DEC-044 ne couvre que l'accueil coordinateur ; commandes sans
+  site = L5) ; super-admin → « Utilisez l'application web ». Constat
+  ouvert : MTT-068. Statut : Réalisé → Réalisé, essai appareil PASS (non
+  poussé).
 
 ## MTT-060 — Pastille des notifications au-delà de 50 notifications
 
@@ -2089,4 +2127,47 @@ quittant la fiche), MTT-057 (statut d'une décision mixte, à confirmer).
 - **Priorité** : À fixer (plus tard) — **Dépendances** : MTT-059.
 - **Critères d'acceptation** : À compléter.
 - **Statut** : À faire — **Références** : MTT-059, DEC-044.
+- **Historique** : 2026-12-28 — créé (À faire).
+
+## MTT-067 — Proposition d'empreinte affichée pour un profil non pris en charge
+
+- **Objectif** : ne pas proposer l'activation de l'empreinte à un profil
+  que l'application ne prend pas en charge.
+- **Contexte** : essai sur appareil réel du 2026-12-28 (MTT-058) : avec le
+  profil super-admin, l'application affiche l'écran « Utilisez l'application
+  web », mais la proposition d'activer l'empreinte s'affiche aussi.
+- **Priorité** : À fixer (LOW) — **Dépendances** : MTT-058.
+- **Critères d'acceptation** : À compléter.
+- **Statut** : À faire — **Références** : MTT-058.
+- **Historique** : 2026-12-28 — créé (À faire).
+
+## MTT-068 — Données en cache à l'ouverture du Point du jour et mois initial de « Points du mois »
+
+- **Objectif** : vérifier, puis corriger si besoin, la fraîcheur des données
+  affichées à l'ouverture des écrans et le mois proposé par défaut.
+- **Contexte** : essai sur appareil réel du 2026-12-28 (MTT-059) : Point du
+  jour et rivets affichent des données en cache d'environ 15 min sans
+  rechargement visible à l'ouverture de l'écran ; « Points du mois » s'ouvre
+  sur juin 2026 (peut-être le dernier mois avec données — non vérifié)
+  plutôt que sur le mois courant.
+- **Priorité** : À fixer (LOW, à vérifier) — **Dépendances** : MTT-059.
+- **Critères d'acceptation** : À compléter.
+- **Statut** : À faire — **Références** : MTT-059, MTT-053, DEC-044.
+- **Historique** : 2026-12-28 — créé (À faire).
+
+## MTT-069 — Deux lignes d'audit par connexion mobile, `user_agent` vide
+
+- **Objectif** : évaluer la trace d'audit laissée par une connexion depuis
+  l'application.
+- **Contexte** : essai sur appareil réel du 2026-12-28 (MTT-058) : chaque
+  connexion mobile écrit 2 lignes d'audit (la connexion web standard et une
+  ligne « [Application mobile] ») ; la colonne `user_agent` est vide. La
+  ligne web en plus avait été acceptée par DEC-040 (TRV-015) ; le
+  `user_agent` vide rejoint la proposition TRV-017 (`audit_log()` ne
+  renseigne pas `user_agent`).
+- **Priorité** : Information (à évaluer avec TRV-017) — **Dépendances** :
+  MTT-058, TRV-017, DEC-040.
+- **Critères d'acceptation** : À compléter.
+- **Statut** : À faire — **Références** : MTT-058, TRV-015, TRV-017,
+  DEC-040.
 - **Historique** : 2026-12-28 — créé (À faire).

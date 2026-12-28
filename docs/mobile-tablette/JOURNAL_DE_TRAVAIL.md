@@ -4,6 +4,51 @@ Entrées datées, de la plus récente à la plus ancienne.
 
 ---
 
+## 2026-12-28 (soir) — Essais sur appareil réel L0 + L1
+
+### Objectif
+
+Essayer sur appareil réel la connexion à l'API (MTT-058) et le lot L1
+« lecture » (MTT-059).
+
+### Réalisé
+
+- Essai 19:09-19:41 sur Samsung S23 Ultra (débogage sans fil,
+  `adb reverse tcp:8081` vers l'API locale) ; version debug serveur
+  « 1.0.0-api-l1 » (versionCode 11, application `3006732` sur
+  `feature/mobile-api-l1` ; API `01fe705`) installée par-dessus l'APK de
+  démonstration n°10 (versionCode 10).
+- Une première tentative a été interrompue (appel vidéo en cours sur le
+  téléphone : l'agent s'est arrêté sans interagir), puis une fin de
+  session ; reprise sans perte. Base locale remise en état.
+- Registres : MTT-058 et MTT-059 → Réalisé, essai appareil PASS ; MTT-023
+  mis à jour ; MTT-067, MTT-068, MTT-069 créés (À faire).
+
+### Tests
+
+- Verdict QA : **PASS**. (a) mauvais mot de passe → « Identifiant ou mot
+  de passe incorrect » ; (b) accueil coordinateur réel (site GUICHET UNIQUE
+  ABIDJAN, blocage « stock du 01/06/2026 non validé par le GSB »,
+  2 réceptions à confirmer) ; (c) stock identique à la base, notifications
+  sans balise HTML, historique des points par mois ; (d) audit : modèle
+  « samsung SM-S918B » ; (e) renouvellement naturel du jeton après 15 min,
+  une seule rotation, ancienne paire révoquée, sans déconnexion ;
+  (f) réouverture : session conservée ; (g) déconnexion : famille de jetons
+  révoquée ; (h) 9 profils sans plantage (accueils non reliés attendus ;
+  super-admin → « Utilisez l'application web ») ; (i) réseau coupé →
+  « Connexion au serveur impossible. Vérifiez le réseau. ».
+
+### Limites et suites
+
+- Réouverture : reprise prouvée, pas un redémarrage à froid (arrêt forcé
+  non autorisé).
+- APK de démonstration n°10 remplacée sur le S23 : réinstallation
+  impossible sans désinstallation (versionCode inférieur) → nouvelle APK
+  versionCode ≥ 12 ou accord du chef de projet pour désinstaller.
+- Rien n'est poussé.
+
+---
+
 ## 2026-12-28 (suite) — Application reliée à l'API L0, lot L1 « lecture »
 
 ### Objectif
