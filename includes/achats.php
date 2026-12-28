@@ -318,9 +318,9 @@ function ach_crediter_stock_departement(int $article_id, int $departement_id, in
 //    la FEB : une ligne DAI n'a le plus souvent pas d'article_id (saisie
 //    libre), et même quand elle en a un, ce n'est pas la même chose qu'une
 //    nomenclature (referentiel equipements, distinct du référentiel achats
-//    articles). Facultatif jusqu'au 2026-12-28 ; obligatoire depuis pour
-//    réceptionner la ligne (recommandation ACH-20, cf. ach_receptionner()) :
-//    une immobilisation reçue a toujours sa fiche équipement.
+//    articles). Décision du 2026-08-20 : rattachement optionnel, sans lui
+//    la ligne reste réceptionnable, elle ne produit simplement aucun
+//    exemplaire equipements (cf. ach_receptionner()).
 function ach_lier_nomenclature_ligne(int $feb_ligne_id, ?int $nomenclature_id, array $user): void {
     $ligne = db_fetch_one("SELECT * FROM feb_lignes WHERE id=?", [$feb_ligne_id]);
     if (!$ligne) throw new AchValidationException('Ligne introuvable.');
@@ -2477,9 +2477,6 @@ function ach_receptionner(int $suivi_id, int $quantite, string $date, ?string $b
     if (empty($ligne['numero_bc'])) throw new AchValidationException("Cette ligne n'a pas de N° BC — elle n'est pas réceptionnable.");
     if (!empty($ligne['cloture_reliquat'])) throw new AchValidationException('Ce reliquat est clôturé — aucune réception supplémentaire possible.');
 
-    if ($ligne['type_achat'] === 'DAI' && !$ligne['nomenclature_id'])
-        throw new AchValidationException("Immobilisation : choisissez le type d'équipement avant de réceptionner. S'il manque dans la liste, demandez à l'administrateur de le créer (Administration > Nomenclatures).");
-
     $commandee = (int)$ligne['quantite_commandee'];
 
     $pdo = get_db();
@@ -2540,7 +2537,8 @@ function ach_receptionner(int $suivi_id, int $quantite, string $date, ?string $b
         // tôt à cette réception, cf. ach_lier_nomenclature_ligne()) produit
         // un exemplaire equipements PAR UNITÉ reçue, jamais un par ligne —
         // une quantité de 5 donne 5 fiches affectables séparément
-        // (Étape 4). Le rattachement est exigé plus haut (ACH-20).
+        // (Étape 4). Sans rattachement, la ligne reste réceptionnable
+        // normalement : c'est le choix retenu, pas un blocage silencieux.
         if ($numeros_serie && !($ligne['type_achat'] === 'DAI' && $ligne['nomenclature_id']))
             throw new AchValidationException("Les N° de série ne s'enregistrent que sur une ligne DAI rattachée à une nomenclature : choisissez-la pour créer les fiches équipement.");
         if ($numeros_serie) {
