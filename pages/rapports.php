@@ -7,6 +7,7 @@ require_once __DIR__ . '/../includes/session.php';
 require_once __DIR__ . '/../includes/audit.php';
 require_once __DIR__ . '/../includes/helpers.php';
 require_once __DIR__ . '/../includes/notifications.php';
+require_once __DIR__ . '/../includes/equipements_consommables.php';
 
 require_auth();
 require_permission('rapports', 'can_read');
@@ -84,10 +85,10 @@ $equip_etat_site = db_fetch_all(
 
 // ── MOUVEMENTS PAR MOIS
 $mouvements_mois = db_fetch_all(
-    "SELECT TO_CHAR(created_at,'YYYY-MM') AS mois, type, COUNT(*) AS nb
-     FROM mouvements_equipements
-     WHERE created_at >= (CURRENT_DATE - INTERVAL '12 MONTH')
-     GROUP BY mois, type ORDER BY mois ASC"
+    "SELECT TO_CHAR(me.created_at,'YYYY-MM') AS mois, me.type, COUNT(*) AS nb
+     FROM mouvements_equipements me JOIN equipements e ON e.id = me.equipement_id
+     WHERE " . eqc_sql_suivi('e') . " AND me.created_at >= (CURRENT_DATE - INTERVAL '12 MONTH')
+     GROUP BY mois, me.type ORDER BY mois ASC"
 );
 
 // ── TOP ÉQUIPEMENTS PROCHES FIN DE CYCLE

@@ -1,0 +1,13 @@
+-- ============================================================
+--  Types d'équipement « consommables » (mèche acier, foret, disque…)
+--
+--  Les articles « Matériel et outillage industriel » distribués à un site y
+--  deviennent des équipements, une fiche par unité. Pour un consommable,
+--  cela remplit les inventaires et l'historique des mouvements de lignes
+--  sans intérêt. Un type coché « consommable » en est exclu ; ses fiches et
+--  ses mouvements restent enregistrés (cf. includes/equipements_consommables.php).
+--
+--  Aucun type n'est coché ici : le choix se fait dans Administration >
+--  Nomenclatures. Rejouable sans effet de bord.
+-- ============================================================
+ALTER TABLE nomenclatures ADD COLUMN IF NOT EXISTS consommable smallint NOT NULL DEFAULT 0;

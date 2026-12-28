@@ -88,7 +88,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && is_ajax()) {
         );
         if ($exist) json_response(false, "Un inventaire $type est déjà en cours pour ce site à cette date : ouvrez-le depuis la liste.");
 
-        $equipements = db_fetch_all("SELECT id FROM equipements WHERE site_id=? AND actif=1 ORDER BY numero_serie_interne", [$site_id]);
+        $equipements = db_fetch_all("SELECT e.id FROM equipements e WHERE e.site_id=? AND e.actif=1 AND " . eqc_sql_suivi('e') . " ORDER BY e.numero_serie_interne", [$site_id]);
         if (empty($equipements)) json_response(false,'Aucun équipement actif sur ce site.');
 
         db_begin();
@@ -146,8 +146,12 @@ elseif ($f_site)  { $where[] = 'i.site_id=?'; $params[] = $f_site; }
 if ($f_type)      { $where[] = 'i.type_inventaire=?'; $params[] = $f_type; }
 if ($f_mois)      { $where[] = "TO_CHAR(i.date_inventaire,'YYYY-MM')=?"; $params[] = $f_mois; }
 
+// Inventaire en cours : nombre de lignes à pointer, hors types consommables.
+$sql_nb_a_pointer = fn(string $inv) => "(SELECT COUNT(*) FROM inventaire_details_equipements d JOIN equipements e ON e.id = d.equipement_id
+                 WHERE d.inventaire_id = $inv.id AND " . eqc_sql_suivi('e') . ")";
+
 $inventaires = db_fetch_all(
-    "SELECT i.*, s.nom AS site_nom, CONCAT(u.prenom,' ',u.nom) AS createur
+    "SELECT i.*, CASE WHEN i.statut='brouillon' THEN " . $sql_nb_a_pointer('i') . " ELSE i.nb_equipements END AS nb_affiche, s.nom AS site_nom, CONCAT(u.prenom,' ',u.nom) AS createur
      FROM inventaires_equipements i
      LEFT JOIN sites s ON s.id=i.site_id
      LEFT JOIN users u ON u.id=i.cree_par
@@ -165,9 +169,9 @@ $session_active = null;
 if ($site_force) {
     $session_active = db_fetch_one(
         "SELECT se.id, se.libelle, se.date_debut, se.date_fin, se.type_periode,
-                ie.id AS inv_id, ie.statut AS inv_statut, ie.nb_equipements,
-                (SELECT COUNT(*) FROM inventaire_details_equipements d
-                 WHERE d.inventaire_id = ie.id AND d.trouve IS NOT NULL) AS nb_saisis
+                ie.id AS inv_id, ie.statut AS inv_statut, " . $sql_nb_a_pointer('ie') . " AS nb_equipements,
+                (SELECT COUNT(*) FROM inventaire_details_equipements d JOIN equipements e ON e.id = d.equipement_id
+                 WHERE d.inventaire_id = ie.id AND d.trouve IS NOT NULL AND " . eqc_sql_suivi('e') . ") AS nb_saisis
          FROM inventaire_sessions se
          JOIN inventaire_session_sites iss ON iss.session_id = se.id
          LEFT JOIN inventaires_equipements ie ON ie.session_id = se.id AND ie.site_id = iss.site_id AND ie.statut != 'annule'
@@ -278,7 +282,7 @@ include __DIR__ . '/../templates/header.php';
           <td style="font-weight:700;white-space:nowrap"><?= fmt_date($inv['date_inventaire'],'d/m/Y') ?></td>
           <td><span class="type-badge type-<?= $inv['type_inventaire'] ?>"><?= $inv['type_inventaire']==='mensuel'?'<i class="ph ph-calendar-blank" aria-hidden="true"></i> Mensuel':'<i class="ph ph-calendar" aria-hidden="true"></i> Journalier' ?></span></td>
           <td style="font-weight:600"><?= h($inv['site_nom']??'Global') ?></td>
-          <td style="text-align:center;font-weight:700"><?= $inv['nb_equipements'] ?></td>
+          <td style="text-align:center;font-weight:700"><?= $inv['nb_affiche'] ?></td>
           <td style="text-align:center;font-weight:700;color:<?= ($inv['nb_trouves']??0)>0?'var(--success-d)':'var(--muted)' ?>">
             <?= ($inv['nb_trouves']??0)>0 ? $inv['nb_trouves'] : '—' ?>
           </td>

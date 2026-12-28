@@ -19,6 +19,7 @@ require_once __DIR__ . '/../vendor/autoload.php';
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/session.php';
 require_once __DIR__ . '/../includes/helpers.php';
+require_once __DIR__ . '/../includes/equipements_consommables.php';
 require_once __DIR__ . '/../includes/notifications.php';
 
 require_auth();
@@ -124,7 +125,9 @@ function inv_export_details(string $type, array $ids): array {
                     FROM inventaire_details_equipements d
                     JOIN equipements e ON e.id = d.equipement_id
                     LEFT JOIN nomenclatures n ON n.id = e.nomenclature_id
-                    WHERE d.inventaire_id IN ($ph) ORDER BY n.libelle, e.numero_serie_interne";
+                    JOIN inventaires_equipements i ON i.id = d.inventaire_id
+                    WHERE d.inventaire_id IN ($ph) AND (i.statut <> 'brouillon' OR " . eqc_sql_suivi('e') . ")
+                    ORDER BY n.libelle, e.numero_serie_interne";
     }
     $res = [];
     foreach (db_fetch_all($sql, $ids) as $l) $res[(int)$l['inventaire_id']][] = $l;

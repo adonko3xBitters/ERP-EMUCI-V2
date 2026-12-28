@@ -7,6 +7,7 @@ require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/session.php';
 require_once __DIR__ . '/../includes/audit.php';
 require_once __DIR__ . '/../includes/helpers.php';
+require_once __DIR__ . '/../includes/equipements_consommables.php';
 
 require_auth();
 $type = trim($_GET['type'] ?? '');
@@ -340,7 +341,7 @@ elseif ($type==='mouvements') {
     require_permission('affectations','can_export');
     $f_site = (int)($_GET['site'] ?? 0);
     $f_type = trim($_GET['type_mouv'] ?? '');
-    $where  = ['1=1']; $params = [];
+    $where  = [eqc_sql_suivi('e')]; $params = [];
     if ($f_site) { $where[] = '(me.site_source_id=? OR me.site_dest_id=?)'; $params[] = $f_site; $params[] = $f_site; }
     if ($f_type) { $where[] = 'me.type=?'; $params[] = $f_type; }
     $rows = db_fetch_all(

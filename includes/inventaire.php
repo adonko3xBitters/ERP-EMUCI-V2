@@ -8,6 +8,7 @@
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/consommation.php';
 require_once __DIR__ . '/bobines_absentes.php';
+require_once __DIR__ . '/equipements_consommables.php';
 
 // ── Durée (en mois) de chaque type de période standard
 const INV_PERIODES = ['mensuel' => 1, 'trimestriel' => 3, 'semestriel' => 6, 'annuel' => 12];
@@ -461,7 +462,7 @@ function inv_rien_a_compter(string $type, int $site_id): bool {
         'bobines'     => "SELECT COUNT(*) FROM op_bobines b WHERE b.site_id=? AND " . INV_BOBINES_A_COMPTER,
         'rivets'      => "SELECT COUNT(*) FROM op_stock_rivets WHERE site_id=?",
         'pmma'        => "SELECT COUNT(*) FROM stock_pmma_site WHERE site_id=? AND type_pmma <> ''",
-        'equipements' => "SELECT COUNT(*) FROM equipements WHERE site_id=? AND actif=1",
+        'equipements' => "SELECT COUNT(*) FROM equipements e WHERE e.site_id=? AND e.actif=1 AND " . eqc_sql_suivi('e'),
     ][$type] ?? null;
     return $sql !== null && (int)db_fetch_value($sql, [$site_id]) === 0;
 }
@@ -520,7 +521,8 @@ function inv_creer_rivets(int $site_id, string $date, ?int $session_id, int $use
 //    quantité, donc pas de stock_systeme à figer — juste une checklist
 //    de présence à cocher (trouve NULL au départ). Périmètre calqué sur
 //    la liste principale de pages/equipements.php : tous les équipements
-//    actifs affectés au site, toutes catégories confondues.
+//    actifs affectés au site, toutes catégories confondues, sauf les types
+//    consommables (includes/equipements_consommables.php).
 function inv_creer_equipements(int $site_id, string $date, ?int $session_id, int $user_id): array {
     $exist = db_fetch_one(
         "SELECT id FROM inventaires_equipements WHERE site_id=? AND date_inventaire=? AND type_inventaire='mensuel' AND statut NOT IN ('annule','valide')",
@@ -529,7 +531,7 @@ function inv_creer_equipements(int $site_id, string $date, ?int $session_id, int
     if ($exist) throw new Exception("Un inventaire mensuel d'équipements est déjà en cours pour ce site à cette date : validez-le ou annulez-le d'abord.");
 
     $equipements = db_fetch_all(
-        "SELECT id FROM equipements WHERE site_id=? AND actif=1 ORDER BY numero_serie_interne",
+        "SELECT e.id FROM equipements e WHERE e.site_id=? AND e.actif=1 AND " . eqc_sql_suivi('e') . " ORDER BY e.numero_serie_interne",
         [$site_id]
     );
     if (empty($equipements)) throw new Exception('Aucun équipement actif sur ce site.');
@@ -921,6 +923,11 @@ function inv_valider_equipements(array $inv, int $user_id): array {
     inv_verrouiller_brouillon('inventaires_equipements', $inv_id);
     if (eqt_disponible() && ($n_att = eqt_nb_en_attente($inv_id)) > 0)
         throw new Exception("$n_att équipement(s) trouvé(s) attendent la décision du gestionnaire de stock (créer, transférer ou refuser) avant la validation.");
+    // Types passés en consommable depuis la création : masqués pendant la
+    // saisie, leurs lignes quittent l'inventaire à la validation.
+    if (eqc_disponible())
+        db_query("DELETE FROM inventaire_details_equipements WHERE inventaire_id=? AND equipement_id IN
+                    (SELECT e.id FROM equipements e JOIN nomenclatures n ON n.id=e.nomenclature_id WHERE n.consommable=1)", [$inv_id]);
     $lignes = db_fetch_all("SELECT * FROM inventaire_details_equipements WHERE inventaire_id=?", [$inv_id]);
     $manque = count(array_filter($lignes, fn($l) => $l['trouve'] === null));
     if ($manque) throw new Exception("$manque équipement(s) non pointé(s) (trouvé ou manquant) : pointez chaque ligne avant de valider.");
@@ -937,8 +944,8 @@ function inv_valider_equipements(array $inv, int $user_id): array {
                     [$inv['site_id'], $l['equipement_id'], $inv['date_inventaire'], $l['notes'] ?? '', 'inventaire', $inv_id, $user_id]);
         }
     }
-    db_query("UPDATE inventaires_equipements SET statut='valide',nb_ecarts=?,nb_trouves=?,valide_par=?,valide_at=NOW() WHERE id=?",
-        [$nb_ecarts, $nb_trouves, $user_id, $inv_id]);
+    db_query("UPDATE inventaires_equipements SET statut='valide',nb_equipements=?,nb_ecarts=?,nb_trouves=?,valide_par=?,valide_at=NOW() WHERE id=?",
+        [count($lignes), $nb_ecarts, $nb_trouves, $user_id, $inv_id]);
     return ['nb_ecarts' => $nb_ecarts, 'nb_trouves' => $nb_trouves];
 }
 

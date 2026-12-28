@@ -15,6 +15,7 @@
 //  SQL commun MySQL / PostgreSQL.
 // ============================================================
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/equipements_consommables.php';
 
 const EQT_ETATS = ['neuf' => 'Neuf', 'bon' => 'Bon', 'usage' => 'Usagé', 'endommage' => 'Endommagé', 'hs' => 'HS'];
 
@@ -79,6 +80,8 @@ function eqt_declarer(array $inv, array $d, ?string $photo, int $user_id): int {
     $nom_id = (int)($d['nomenclature_id'] ?? 0);
     if (!$nom_id || !db_fetch_value("SELECT id FROM nomenclatures WHERE id=?", [$nom_id]))
         throw new Exception("Type d'équipement obligatoire.");
+    if (eqc_type_consommable($nom_id))
+        throw new Exception("Ce type est un consommable : il n'est pas compté dans les inventaires.");
     $etat = (string)($d['etat'] ?? 'bon');
     if (!isset(EQT_ETATS[$etat])) throw new Exception('État invalide.');
     $marque = trim((string)($d['marque'] ?? ''));

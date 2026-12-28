@@ -385,7 +385,7 @@ $lignes = db_fetch_all(
      JOIN equipements e ON e.id=d.equipement_id
      LEFT JOIN nomenclatures n ON n.id=e.nomenclature_id
      LEFT JOIN users u ON u.id=e.utilisateur_id
-     WHERE d.inventaire_id=?
+     WHERE d.inventaire_id=?" . ($inv['statut'] === 'brouillon' ? ' AND ' . eqc_sql_suivi('e') : '') . "
      ORDER BY e.numero_serie_interne",
     [$inv_id]
 );
@@ -414,7 +414,7 @@ foreach ($corrections_rows as $c) {
 $trouves      = $eqt_actif ? eqt_lister($inv_id) : [];
 $nb_trouves_att = count(array_filter($trouves, fn($t)=>$t['statut']==='en_attente'));
 $nomenclatures_eqt = $peut_declarer
-    ? db_fetch_all("SELECT id, code, libelle, categorie FROM nomenclatures ORDER BY categorie, libelle")
+    ? db_fetch_all("SELECT id, code, libelle, categorie FROM nomenclatures" . (eqc_disponible() ? " WHERE consommable = 0" : "") . " ORDER BY categorie, libelle")
     : [];
 $nb_saisis    = count(array_filter($lignes, fn($l)=>$l['trouve']!==null));
 $nb_manquants = count(array_filter($lignes, fn($l)=>$l['trouve'] !== null && (int)$l['trouve']===0));

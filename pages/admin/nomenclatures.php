@@ -7,6 +7,7 @@ require_once __DIR__ . '/../../includes/session.php';
 require_once __DIR__ . '/../../includes/audit.php';
 require_once __DIR__ . '/../../includes/helpers.php';
 require_once __DIR__ . '/../../includes/notifications.php';
+require_once __DIR__ . '/../../includes/equipements_consommables.php';
 
 require_auth();
 require_permission('nomenclatures','can_read');
@@ -34,7 +35,9 @@ if ($_SERVER['REQUEST_METHOD']==='POST' && is_ajax()) {
         db_query("INSERT INTO nomenclatures (code,libelle,description,duree_vie_mois,seuil_alerte,categorie) VALUES (?,?,?,?,?,?)",
             [$code,$libelle,$desc,$duree?:null,$seuil,$categorie]);
         $id=(int)db_last_id();
-        audit_log($user['id'],'CREATE','nomenclatures',$id,"Création nomenclature $code");
+        $conso = eqc_disponible() && !empty($_POST['consommable']);
+        if ($conso) db_query("UPDATE nomenclatures SET consommable=1 WHERE id=?", [$id]);
+        audit_log($user['id'],'CREATE','nomenclatures',$id,"Création nomenclature $code" . ($conso ? ' (consommable)' : ''));
         json_response(true,'Nomenclature créée.',['id'=>$id]);
     }
 
@@ -51,7 +54,15 @@ if ($_SERVER['REQUEST_METHOD']==='POST' && is_ajax()) {
         $old=db_fetch_one("SELECT * FROM nomenclatures WHERE id=?",[$id]);
         db_query("UPDATE nomenclatures SET libelle=?,description=?,duree_vie_mois=?,seuil_alerte=?,categorie=? WHERE id=?",
             [$libelle,$desc,$duree?:null,$seuil,$categorie,$id]);
-        audit_log($user['id'],'UPDATE','nomenclatures',$id,"Modification {$old['code']}",$old);
+        $detail = '';
+        if (eqc_disponible() && isset($_POST['consommable'])) {
+            $conso = (int)$_POST['consommable'] === 1 ? 1 : 0;
+            if ($conso !== (int)$old['consommable']) {
+                db_query("UPDATE nomenclatures SET consommable=? WHERE id=?", [$conso, $id]);
+                $detail = $conso ? ' — consommable : hors inventaires et historique des mouvements' : ' — suivi dans les inventaires et l\'historique des mouvements';
+            }
+        }
+        audit_log($user['id'],'UPDATE','nomenclatures',$id,"Modification {$old['code']}$detail",$old);
         json_response(true,'Nomenclature mise à jour.');
     }
 
@@ -159,6 +170,9 @@ include __DIR__ . '/../../templates/header.php';
         <span style="font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:8px;margin-left:6px;vertical-align:middle;background:<?= $n['categorie']==='operationnel'?'#FEF3C7':'#DBEAFE' ?>;color:<?= $n['categorie']==='operationnel'?'#92400E':'#1D4ED8' ?>">
           <?= $n['categorie']==='operationnel'?'Opérationnel':'Informatique' ?>
         </span>
+        <?php if (!empty($n['consommable'])): ?>
+        <span title="Hors inventaires et hors historique des mouvements" style="font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:8px;margin-left:4px;vertical-align:middle;background:#f1f5f9;color:#475569">Consommable</span>
+        <?php endif; ?>
       </h4>
       <span><?= $n['description'] ? h(substr($n['description'],0,55)).'…' : 'Aucune description' ?></span>
     </div>
@@ -223,6 +237,16 @@ include __DIR__ . '/../../templates/header.php';
       <div class="form-group"><label>Description</label>
         <textarea class="form-control" id="nDesc" rows="3" placeholder="Description…"></textarea>
       </div>
+      <?php if (eqc_disponible()): ?>
+      <div class="form-group" style="margin-top:14px">
+        <label for="nConso" style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;margin:0">
+          <input type="checkbox" id="nConso" style="width:18px;height:18px;margin-top:1px;flex-shrink:0">
+          <span>Consommable : hors inventaire et hors historique
+            <span style="display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:2px">Ses fiches ne sont plus à pointer dans les inventaires en cours et à venir, et ses mouvements ne sont plus affichés. Les inventaires validés ne changent pas.</span>
+          </span>
+        </label>
+      </div>
+      <?php endif; ?>
     </div>
     <div class="mfoot">
       <button class="btn btn-secondary" onclick="closeMN()">Annuler</button>
@@ -251,6 +275,7 @@ function resetNF(){
   document.getElementById('nCategorie').value='informatique';
   document.getElementById('mNT').textContent='Nouvelle nomenclature';
   document.getElementById('nCode').disabled=false;
+  const c=document.getElementById('nConso'); if(c) c.checked=false;
 }
 
 function editN(id){
@@ -263,6 +288,7 @@ function editN(id){
     document.getElementById('nDuree').value=r.duree_vie_mois||''; document.getElementById('nSeuil').value=r.seuil_alerte||5;
     document.getElementById('nDesc').value=r.description||'';
     document.getElementById('nCategorie').value=r.categorie||'informatique';
+    const c=document.getElementById('nConso'); if(c) c.checked=parseInt(r.consommable)===1;
     document.getElementById('mN').classList.add('open');
   });
 }
@@ -322,6 +348,7 @@ function saveN(){
     code:document.getElementById('nCode').value,libelle:document.getElementById('nLib').value,
     duree:document.getElementById('nDuree').value,seuil:document.getElementById('nSeuil').value,
     desc:document.getElementById('nDesc').value,categorie:document.getElementById('nCategorie').value,
+    consommable:document.getElementById('nConso')?(document.getElementById('nConso').checked?1:0):undefined,
   }).then(d=>{
     btn.disabled=false; btn.textContent='💾 Enregistrer';
     if(d.success){toast(d.message,'success');closeMN();setTimeout(()=>location.reload(),800);}
