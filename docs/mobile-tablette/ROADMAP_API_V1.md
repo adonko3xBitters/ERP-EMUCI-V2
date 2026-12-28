@@ -239,6 +239,50 @@ Option : FCM, table des appareils, compte de service Google. En attendant,
 l'app interroge les notifications à l'ouverture et au retour au premier plan ;
 ses rappels locaux existent déjà.
 
+### Contrats L1 réalisés (complément du 28/12/2026)
+
+Lot L1 réalisé (MTT-059 ; API `01fe705` sur `feature/mobile-api`, non
+poussé ; contrat de référence : `api-mobile/v1/openapi.yaml` de ce commit).
+Règle de réutilisation : DEC-041 ; choix du lot : DEC-044. Les tableaux
+ci-dessus restent l'inventaire initial ; en cas d'écart, ce complément fait
+foi. 13 routes :
+
+| Méthode et chemin | Droit | Contrat réel |
+|---|---|---|
+| GET /notifications?non_lues=0\|1 | connecté | 50 dernières visibles (personnelles + diffusées) ; état de lecture **propre à l'utilisateur** (table `api_notifications_lues`) ; texte brut (balises retirées) |
+| POST /notifications/{id}/lue | connecté | marque lue pour l'utilisateur seul (corps vide accepté) ; `notif_mark_read` non utilisé (WEB-011) |
+| POST /notifications/tout-lu | connecté | marque lues, pour l'utilisateur seul, ses notifications personnelles et les diffusées de la liste (50 dernières) |
+| GET /sites/{id}/bobines | operations.read | bobines en utilisation et non réservées du site |
+| GET /sites/{id}/pmma | operations.read | stock PMMA, quantités > 0 |
+| GET /sites/{id}/rivets | operations.read | stock de rivets |
+| GET /sites/{id}/points?date=\|mois= | operations.read | `date` (un jour) **ou** `mois` (`AAAA-MM`), exclusifs ; sans paramètre : 31 derniers jours ; tri date puis type décroissants ; brouillons visibles du seul coordinateur ; sans films / PMMA / endommagements |
+| GET /points/{id} | operations.read | point complet ; brouillon = 404 hors coordinateur ; point d'un autre site = 404 pour un coordinateur |
+| GET /sites/{id}/blocage?date= | coordinateur de site seul (autres rôles 403) | voir ci-dessous |
+| GET /sites/{id}/corrections | operations.read | corrections de bobines demandées par le GSB, 200 plus récentes (copie de `get_corrections_coord`) |
+| GET /sites/{id}/reajustements | garde copiée de `validation_stock_matin.php` | stocks du matin réajustés, 60 plus récents |
+| GET /sites/{id}/receptions | receptions.read | réceptions d'équipements et consommables, 200 plus récentes |
+| GET /sites/{id}/commandes | commandes.read + règle `cmd_visible` copiée | commandes du site avec lignes, sans prix, 100 plus récentes ; commandes inter-sites fournies par le site non renvoyées (MTT-063) |
+
+Coordinateur limité à son site sur toutes les routes de site.
+
+**Contrat du blocage** (`GET /sites/{id}/blocage`, copie documentée de
+`pages/operations/point_journalier.php` l. 102-269, ordre de l'action
+`save_point` l. 413-430, `@c26ced4`) : réponse `{blocage: null}` ou
+`{blocage: {code, message, date_stock, autres, sauf_sans_production}}`,
+premier motif dans l'ordre du web : `point_a_corriger`,
+`reception_attendue`, `reajustement_attendu`, `ecart_gsb_non_valide`,
+`ecart_gsb_refuse`. `autres` : numéros de commande (réception attendue) ou
+objets `{date, ou: point|validation, bobines}` (réajustement) ; sinon vide.
+`sauf_sans_production = true` (écart GSB seulement) : le web lève ce
+blocage pour une journée déclarée sans production. `date` : aujourd'hui
+par défaut. Messages repris du web (adaptation mobile : MTT-066). Pour L2 :
+blocage recalculé côté serveur à l'écriture ; l'application ne se débloque
+pas si le blocage n'a pas pu être lu (MTT-065). Extraction proposée :
+TRV-027 ; dérive : RSK-022.
+
+Point 13 du § 6 tranché le 28/12/2026 : rotation stricte, renouvellement
+sérialisé côté application (DEC-043).
+
 ## 4. Règles transverses
 
 - **Réponses** : succès = ressource JSON sans enveloppe ; listes `{items, page,

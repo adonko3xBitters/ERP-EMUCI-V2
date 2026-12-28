@@ -1,6 +1,72 @@
 # État actuel du chantier
 
-Dernière mise à jour : 2026-12-27.
+Dernière mise à jour : 2026-12-28.
+
+## Situation au 2026-12-28 (suite) — application reliée à l'API L0, lot L1 « lecture »
+
+- **S23 déconnecté** : le chef de projet ne peut pas brancher le téléphone ;
+  on avance, les essais sur appareil sont reportés.
+- **MTT-058 Réalisé** (application ↔ API L0) : `emuci-mobile`, branche
+  locale `feature/mobile-api-l0`, commit `9a13f42`, **non poussé** ;
+  connexion / profil / déconnexion en mode serveur, renouvellement du jeton
+  sérialisé, identité d'appareil (identifiant aléatoire + modèle réel),
+  messages en français, trafic en clair seulement en débogage vers
+  `127.0.0.1` / `localhost`. Relecture FAIL HIGH (course au renouvellement)
+  → corrigée ; vérification PASS (2 LOW corrigés) ; 731 tests. Version de
+  débogage « serveur » compilée, **à installer sur le S23** (`adb reverse`,
+  port 8081).
+- **MTT-059 Réalisé** (lot L1, 13 routes) : API `01fe705` sur
+  `feature/mobile-api` (non poussé) ; application `3006732` sur
+  `feature/mobile-api-l1` (non poussé). Scénarios L1 129/0, L0 103/0 ;
+  750 tests ; QA FAIL HIGH (commandes du livreur / magasinier) → corrigé ;
+  revue PASS + MEDIUM (droit des réajustements) → corrigé ; vérification
+  PASS. **Essai sur appareil non fait.**
+- **Décisions du chef de projet** : DEC-041 (règle mixte), DEC-042 (essais
+  `adb reverse`, comptes `emu-ci.test`, migrations locales), DEC-043
+  (libellé d'appareil, rotation stricte → Q-013 point 13 répondu,
+  Partiellement répondue), DEC-044 (blocage copié + PR, 4 lectures de
+  l'accueil, historique par mois, notifications lues par utilisateur).
+- **Nouveaux suivis** : MTT-060 à MTT-066 ; MTT-023 → En cours ; TRV-027
+  (PR d'extraction à proposer, À transmettre) ; RSK-022 (dérive des
+  copies) ; WEB-012 à WEB-014 (non transmis) ; TRV-013, TRV-015, TRV-016,
+  TRV-025, WEB-011 complétés ; `ROADMAP_API_V1.md` § 3 complété.
+- **Prochaine étape** : essais sur appareil L0 + L1 dès la reconnexion du
+  S23 (voir `HANDOFF.md`).
+
+## Situation au 2026-12-28 — pushs, PR n°1 (TRV-024), APK n°10 sur S23
+
+- **Pushs** (accord du chef de projet, « Oui vas y pousse ») :
+  `emuci-mobile` `main` `373e5ae..5ea25ca` (MTT-049 à MTT-052) ; fork de
+  l'ERP, nouvelle branche `feature/mobile-api` (`98410f6`, MTT-054) ;
+  documentation `docs/mobile-tablette` `acdf005..803e66c`. Aucun nouveau
+  commit sur `upstream/main` (`c26ced4`), pas de rebase nécessaire.
+- **TRV-024 → Transmis** : correctif de `pages/admin/audit.php` (12 lignes :
+  échappement de toutes les valeurs de la liste PHP et de la fenêtre de
+  détail JavaScript, `escHtml` robuste, classe du badge limitée aux actions
+  connues, initiales `mb_*`) ; branche `fix/audit-detail-echappement` tirée
+  de `upstream/main`, commit `ed4142a` ; QA PASS (dont essai Edge sans
+  interface ; limite : lignes piégées construites en mémoire, écriture SQL
+  bloquée) ; revue de sécurité PASS ; **PR n°1 ouverte vers
+  GayeGuy/ERP-EMUCI-V2 le 2026-12-28** à la demande du chef de projet, en
+  attente de revue du mainteneur. **RSK-021 toujours Actif** tant que la PR
+  n'est ni fusionnée ni déployée. Points préexistants relevés par la revue
+  de la PR : **TRV-026** (À transmettre ; point (e), lecture du journal
+  d'audit par le rôle lecteur, à juger par le chef de projet).
+- **APK n°10** (`EMUCI-test-1.0.0-test.10.apk`, versionCode 10, empreinte
+  dans MTT-016) installée sur le S23 (débogage sans fil par Wi-Fi) à 08:31.
+  Passe 1 : FAIL de protocole (démarrage à 08:50, avant 9h ; écran en
+  veille sur batterie), aucun défaut de l'application, non-régression
+  coordinateur / magasinier / livreur PASS. Passe 2 (réouverture à 09:31,
+  sur secteur) : **PASS** — compteurs gestionnaire des opérations 3 points
+  / 40 engins, direction 40 engins ; décision mixte du GSB sur Centre
+  conforme (MTT-049) ; accueil du coordinateur normal. **MTT-049 et
+  MTT-050 : essai sur appareil PASS** (statut Réalisé inchangé). APK n°10
+  **à partager par le chef de projet** (non confirmé).
+- **Nouveaux points mineurs** : MTT-055 (message temporaire sur le bouton),
+  MTT-056 (pas de confirmation en quittant la fiche), MTT-057 (statut d'une
+  décision mixte « Écart autorisé », à confirmer avec le métier / l'ERP).
+- **Prochaine étape** : lot suivant sur le S23 — branchement de
+  l'application sur l'API mobile (cadrage en cours).
 
 ## Situation au 2026-12-27 (après-midi) — points mineurs MTT-049 à MTT-052, API L0
 

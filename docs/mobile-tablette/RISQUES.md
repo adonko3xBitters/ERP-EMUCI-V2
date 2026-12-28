@@ -27,7 +27,8 @@ mesurée). Statuts : Actif, Maîtrisé, Clos. Un identifiant n'est jamais réuti
 | RSK-018 | Dépôt `emuci-mobile` sans sauvegarde distante (aucun remote) | À évaluer | À évaluer | Chef de projet | Maîtrisé (2026-12-26 : dépôt distant privé, `main` poussée ; commits postérieurs à `d836fe5` poussés le 2026-12-26, `d836fe5..6cdea1f` ; 6 commits postérieurs poussés le 2026-12-27, `6cdea1f..94d899e`) |
 | RSK-019 | Règles décidées côté application absentes de l'ERP (ordre des créneaux, journée sans production, point rejeté = fait) | À évaluer | À évaluer | Chef de projet | Actif |
 | RSK-020 | APK de test signé avec la clé debug publique | À évaluer | À évaluer | Chef de projet | Actif (diffusion limitée au groupe IT) |
-| RSK-021 | XSS stockée sans authentification dans le détail du journal d'audit (web), aussi déclenchable par tout utilisateur authentifié via `X-Forwarded-For` (complété le 2026-12-27) ; correction prérequise avant activation de l'API mobile sur un environnement partagé | À évaluer | Élevé (sévérité haute selon la relecture) | Chef de projet | Actif |
+| RSK-021 | XSS stockée sans authentification dans le détail du journal d'audit (web), aussi déclenchable par tout utilisateur authentifié via `X-Forwarded-For` (complété le 2026-12-27) ; correction prérequise avant activation de l'API mobile sur un environnement partagé ; correctif transmis par la PR n°1 le 2026-12-28 (TRV-024), non fusionné | À évaluer | Élevé (sévérité haute selon la relecture) | Chef de projet | Actif (jusqu'à fusion et déploiement du correctif) |
+| RSK-022 | Dérive web/API des copies documentées (blocage de saisie, `cmd_visible`, garde des réajustements) après une évolution des pages du web | À évaluer | À évaluer | Chef de projet | Actif |
 
 ---
 
@@ -71,6 +72,11 @@ mesurée). Statuts : Actif, Maîtrisé, Clos. Un identifiant n'est jamais réuti
 - **Mesure** : clarifier le circuit avec le collaborateur web (Q-003) ; PR petites
   et tirées de `upstream/main` (DEC-004).
 - **Propriétaire** : Chef de projet — **Statut** : Actif
+- **Historique** : 2026-12-28 — Première PR du chantier ouverte vers
+  GayeGuy/ERP-EMUCI-V2 (PR n°1, correctif TRV-024, branche tirée de
+  `upstream/main`), à la demande du chef de projet ; en attente de revue du
+  mainteneur. Statut inchangé (Actif) : circuit de revue non encore
+  éprouvé.
 
 ## RSK-005 — Pas de CSRF et état des secrets inconnu avant ouverture terrain
 
@@ -354,6 +360,9 @@ mesurée). Statuts : Actif, Maîtrisé, Clos. Un identifiant n'est jamais réuti
   le 2026-12-27 sur `main` du dépôt distant privé : `6cdea1f..94d899e`. Plus
   aucun commit de `main` en attente de push selon le compte rendu reçu.
   Statut inchangé (Maîtrisé).
+  2026-12-28 — Push avec accord du chef de projet (« Oui vas y pousse ») de
+  `main` vers le dépôt distant privé : `373e5ae..5ea25ca` (commits de
+  MTT-049 à MTT-052). Statut inchangé (Maîtrisé).
 
 ## RSK-019 — Règles décidées côté application absentes de l'ERP
 
@@ -421,3 +430,29 @@ mesurée). Statuts : Actif, Maîtrisé, Clos. Un identifiant n'est jamais réuti
   complétée : recommandation de l'orchestrateur au chef de projet de
   transmettre TRV-024 rapidement (non transmise à ce jour). Statut
   inchangé : Actif.
+  2026-12-28 — Correctif réalisé à la demande du chef de projet
+  (`pages/admin/audit.php`, branche `fix/audit-detail-echappement` tirée de
+  `upstream/main`, commit `ed4142a` ; QA PASS, revue de sécurité PASS) et
+  transmis au mainteneur par la **PR n°1** vers GayeGuy/ERP-EMUCI-V2
+  (TRV-024 → Transmis). Le risque sera réduit si la PR est fusionnée puis
+  déployée ; il reste **entier sur le web tant qu'elle n'est ni fusionnée
+  ni déployée**. Prérequis avant activation de l'API sur un environnement
+  partagé : inchangé. Statut inchangé : Actif.
+
+## RSK-022 — Dérive web/API des copies documentées
+
+- **Description** : la règle mixte (DEC-041) fait copier dans l'API mobile
+  les règles enfermées dans des pages : blocage de saisie du coordinateur
+  (`pages/operations/point_journalier.php`), visibilité des commandes
+  `cmd_visible` (`pages/commandes.php`), garde d'accès aux réajustements
+  (`pages/validation_stock_matin.php`), chacune marquée
+  `@source fichier:ligne@commit` (`c26ced4`). Si le mainteneur de l'ERP
+  modifie l'une de ces règles sur le web, l'API peut diverger sans alerte
+  (droits ou blocage différents entre le web et l'application).
+- **Probabilité** : À évaluer — **Impact** : À évaluer
+- **Mesure** : scénarios de comparaison web/API relancés après chaque mise
+  à jour depuis `upstream` (DEC-041) ; contrôle des `@source` contre les
+  fichiers modifiés ; à terme, extraction vers `includes/` proposée au
+  mainteneur (TRV-027).
+- **Propriétaire** : Chef de projet — **Statut** : Actif
+- **Historique** : 2026-12-28 — créé (Actif), lot L1 (MTT-059).

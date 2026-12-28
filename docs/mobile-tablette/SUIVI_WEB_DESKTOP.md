@@ -28,6 +28,9 @@ confirmation du chef de projet ; aucun secret ni donnée personnelle.
 | WEB-009 | Commandes | `commandes.php` : page plus haute que la fenêtre de 5 px (défilement vertical résiduel) | Anomalie possible (à qualifier) | À définir | À qualifier | Non attribué | 2026-12-25 |
 | WEB-010 | Commandes / Règle métier | `magasinier_entrepot` voit désormais 6 commandes (datées de juin) sur `commandes.php` au lieu de « Aucune commande » | Changement de règle de visibilité (à qualifier) | À définir | À qualifier | Non attribué | 2026-12-25 |
 | WEB-011 | Notifications | `notif_mark_read` (`includes/notifications.php:20`) marque lue pour tous les utilisateurs une notification diffusée à tous (`user_id` NULL) | Anomalie (constatée en lecture de code) | À définir | Identifié | Non attribué | 2026-12-26 |
+| WEB-012 | Points journaliers / Habilitations | `point_journalier.php` : actions AJAX `get_bobines_site`, `get_stock_pmma`, `get_stock_rivets` sans contrôle du site (un coordinateur peut lire le stock d'un autre site) | Anomalie (constatée en lecture de code) | À définir | Identifié | Non attribué | 2026-12-28 |
+| WEB-013 | Points journaliers / Habilitations | `point_journalier.php` : action AJAX `get_corrections_coord` sans contrôle du site | Anomalie (constatée en lecture de code) | À définir | Identifié | Non attribué | 2026-12-28 |
+| WEB-014 | Réceptions | `reception_site.php` l. 231-233 : entier casté interpolé dans le SQL au lieu d'un paramètre (convention) | Dette technique (convention) | À définir | Identifié | Non attribué | 2026-12-28 |
 
 ---
 
@@ -531,6 +534,122 @@ confirmation du chef de projet ; aucun secret ni donnée personnelle.
 - **Statut** : Identifié (non corrigé, non transmis)
 - **Historique des actions** : 2026-12-26 — Identifié (constat en lecture de
   code lors de la feuille de route de l'API).
+  2026-12-28 — L'API mobile (lot L1, MTT-059) ne réutilise pas
+  `notif_mark_read` : état de lecture par utilisateur dans la table
+  `api_notifications_lues` (DEC-044, migration locale seulement). Le web
+  est inchangé : le défaut subsiste côté web. Statut inchangé : Identifié
+  (non corrigé, non transmis).
 - **Référence commit / PR** : aucune.
 - **Résultat des vérifications** : lecture du code uniquement ; aucun test
   d'exécution.
+
+## WEB-012 — Stock d'un autre site lisible par un coordinateur (actions AJAX de `point_journalier.php`)
+
+- **Identifiant** : WEB-012
+- **Titre** : actions AJAX `get_bobines_site`, `get_stock_pmma`,
+  `get_stock_rivets` de `pages/operations/point_journalier.php` sans
+  contrôle du site
+- **Date d'identification** : 2026-12-28 (lot L1 de l'API mobile, MTT-059)
+- **Module concerné** : points journaliers
+- **Écran ou fonctionnalité** : saisie du point journalier (chargement du
+  stock du site)
+- **Nature** : anomalie d'habilitation constatée en lecture de code (non
+  reproduite en exécution sur le web)
+- **Description du constat** : les actions `get_bobines_site`
+  (l. 864-884), `get_stock_pmma` (l. 888-895) et `get_stock_rivets`
+  (l. 923-928) reçoivent un `site_id` sans vérifier qu'il s'agit du site du
+  coordinateur : un coordinateur peut lire le stock d'un autre site.
+- **Comportement actuel** : d'après le code, stock de n'importe quel site
+  renvoyé.
+- **Comportement attendu** : À qualifier par le mainteneur de l'ERP
+  (coordinateur limité à son site, probablement, comme dans l'API).
+- **Étapes de reproduction** : non exécutées (constat en lecture seule).
+- **Fichiers et fonctions concernés** : `pages/operations/point_journalier.php`
+  l. 864-884, 888-895, 923-928 (`upstream/main` `c26ced4`).
+- **Éléments de preuve** : lecture du code ; numéros de ligne vérifiés sur
+  la branche `docs/mobile-tablette` le 2026-12-28.
+- **Impact fonctionnel** : lecture de données d'un autre site.
+- **Impact technique** : à qualifier.
+- **Impact mobile et tablette** : aucun ; l'API mobile limite le
+  coordinateur à son site (MTT-059).
+- **Gravité** : à qualifier
+- **Priorité** : À définir
+- **Recommandation** : signaler au mainteneur de l'ERP via le chef de
+  projet ; ne rien modifier dans le chantier.
+- **Dépendances éventuelles** : WEB-013 (même défaut) ; DEC-040.
+- **Responsable pressenti** : Non attribué
+- **Statut** : Identifié (non corrigé, non transmis)
+- **Historique des actions** : 2026-12-28 — Identifié (lot L1 de l'API).
+- **Référence commit / PR** : aucune.
+- **Résultat des vérifications** : lecture du code uniquement ; aucun test
+  d'exécution sur le web.
+
+## WEB-013 — Corrections d'un autre site lisibles par un coordinateur (`get_corrections_coord`)
+
+- **Identifiant** : WEB-013
+- **Titre** : action AJAX `get_corrections_coord` de
+  `pages/operations/point_journalier.php` sans contrôle du site
+- **Date d'identification** : 2026-12-28 (lot L1 de l'API mobile, MTT-059)
+- **Module concerné** : points journaliers / corrections de bobines
+- **Écran ou fonctionnalité** : corrections demandées par le GSB, côté
+  coordinateur
+- **Nature** : anomalie d'habilitation constatée en lecture de code (non
+  reproduite en exécution sur le web)
+- **Description du constat** : l'action `get_corrections_coord`
+  (l. 1247-1261) présente le même défaut que WEB-012 : pas de contrôle que
+  le site demandé est celui du coordinateur.
+- **Comportement actuel** : d'après le code, corrections de n'importe quel
+  site renvoyées.
+- **Comportement attendu** : À qualifier par le mainteneur de l'ERP.
+- **Étapes de reproduction** : non exécutées (constat en lecture seule).
+- **Fichiers et fonctions concernés** : `pages/operations/point_journalier.php`
+  l. 1247-1261 (`upstream/main` `c26ced4`).
+- **Éléments de preuve** : lecture du code ; ligne vérifiée sur la branche
+  `docs/mobile-tablette` le 2026-12-28. L'API copie cette lecture avec
+  contrôle du site (`@source pages/operations/point_journalier.php:1247-1261@c26ced4`).
+- **Impact fonctionnel** : lecture de données d'un autre site.
+- **Impact technique** : à qualifier.
+- **Impact mobile et tablette** : aucun (API limitée au site du
+  coordinateur).
+- **Gravité** : à qualifier
+- **Priorité** : À définir
+- **Recommandation** : signaler au mainteneur via le chef de projet.
+- **Dépendances éventuelles** : WEB-012.
+- **Responsable pressenti** : Non attribué
+- **Statut** : Identifié (non corrigé, non transmis)
+- **Historique des actions** : 2026-12-28 — Identifié (lot L1 de l'API).
+- **Référence commit / PR** : aucune.
+- **Résultat des vérifications** : lecture du code uniquement.
+
+## WEB-014 — `reception_site.php` : entier interpolé dans le SQL
+
+- **Identifiant** : WEB-014
+- **Titre** : `pages/reception_site.php` l. 231-233 : `$f_site` (entier
+  casté) interpolé dans les requêtes des indicateurs
+- **Date d'identification** : 2026-12-28 (lot L1 de l'API mobile, MTT-059)
+- **Module concerné** : réceptions
+- **Écran ou fonctionnalité** : indicateurs (en attente, réceptionnées,
+  litiges)
+- **Nature** : dette technique (convention : requêtes paramétrées)
+- **Description du constat** : trois requêtes `COUNT(*)` concatènent
+  `site_id=$f_site` au lieu de passer un paramètre. La valeur est un entier
+  casté : écart de convention, sans injection identifiée.
+- **Comportement actuel** : fonctionnel.
+- **Comportement attendu** : requêtes paramétrées (convention).
+- **Étapes de reproduction** : sans objet.
+- **Fichiers et fonctions concernés** : `pages/reception_site.php`
+  l. 231-233.
+- **Éléments de preuve** : lecture du code, lignes vérifiées sur la branche
+  `docs/mobile-tablette` le 2026-12-28.
+- **Impact fonctionnel** : aucun.
+- **Impact technique** : cohérence des conventions.
+- **Impact mobile et tablette** : aucun.
+- **Gravité** : faible
+- **Priorité** : À définir
+- **Recommandation** : signaler au mainteneur via le chef de projet.
+- **Dépendances éventuelles** : aucune.
+- **Responsable pressenti** : Non attribué
+- **Statut** : Identifié (non corrigé, non transmis)
+- **Historique des actions** : 2026-12-28 — Identifié (lot L1 de l'API).
+- **Référence commit / PR** : aucune.
+- **Résultat des vérifications** : lecture du code uniquement.

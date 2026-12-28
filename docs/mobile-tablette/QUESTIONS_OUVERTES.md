@@ -25,7 +25,7 @@ listées dans la fiche.
 | Q-010 | Rôle de GayeGuy dans l'extraction des services et l'API `/api/v1` | Chef de projet / collaborateur web | Ouverte | 2026-12-25 |
 | Q-011 | Budget de l'application native | Chef de projet / donneur d'ordre | Ouverte | 2026-12-25 |
 | Q-012 | Ordre 9h → 13h → 18h imposé dans la saisie du point du jour ? | Chef de projet | Répondue (2026-12-26, DEC-035 ; côté serveur : Q-013) | 2026-12-26 |
-| Q-013 | API `/api/v1` : décisions de la feuille de route `ROADMAP_API_V1.md` (§ 6) | Chef de projet / mainteneur de l'ERP | Ouverte (complétée le 2026-12-27 : points 11, 12 et 13) | 2026-12-26 |
+| Q-013 | API `/api/v1` : décisions de la feuille de route `ROADMAP_API_V1.md` (§ 6) | Chef de projet / mainteneur de l'ERP | Partiellement répondue (complétée le 2026-12-27 : points 11, 12 et 13 ; point 13 répondu le 2026-12-28, DEC-043) | 2026-12-26 |
 | Q-014 | Profils supplémentaires de l'application : confirmer D3 (DEC-039), les arbitrages de l'orchestrateur (DEC-038) et les écarts de libellé | Chef de projet | Partiellement répondue (2026-12-27 : points 1 et 3 ; points 2 et 4 ouverts) | 2026-12-27 |
 
 ---
@@ -284,7 +284,7 @@ listées dans la fiche.
 - **Impact sur le chantier** : démarrage du lot L0 (décisions 1 à 5) et du lot
   L2 (décisions 6 et 7) de la feuille de route ; TRV-015 ; règles métier
   partagées web/app ; Q-010 (rôle du mainteneur), Q-012, Q-001.
-- **Statut** : Ouverte
+- **Statut** : Partiellement répondue (point 13 répondu le 2026-12-28, DEC-043)
 - **Historique** : 2026-12-26 — créée à partir du § 6 de `ROADMAP_API_V1.md`
   (architect : STATUS READY) ; non transmise.
   2026-12-27 — Complétée (§ 6 de la feuille de route) : point 9 à revoir,
@@ -298,6 +298,11 @@ listées dans la fiche.
   rafraîchissement rejoué ; aujourd'hui toute la session est révoquée, et
   l'application devra sérialiser ses rafraîchissements
   (`ROADMAP_API_V1.md` § 6 point 13). Statut inchangé : Ouverte.
+  2026-12-28 — **Point 13 répondu** par le chef de projet : rotation
+  stricte (pas de fenêtre de grâce), application prudente (une seule
+  requête de renouvellement à la fois) — DEC-043 ; implémenté côté
+  application (MTT-058). Autres points : inchangés. Statut : Ouverte →
+  Partiellement répondue.
 
 ## Q-014 — Profils supplémentaires : confirmations attendues du chef de projet
 

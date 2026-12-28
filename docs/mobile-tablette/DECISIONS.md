@@ -48,6 +48,10 @@ fichier avec le statut « Remplacée » et un renvoi vers la nouvelle.
 | DEC-038 | Application : six profils supplémentaires (superviseur d'opération, GSB, gestionnaire d'opération, gestionnaire de stock, superviseur achat, lecteur/PDG) et leurs fonctions ; « aucune régression » | Validée (demande et arbitrages du chef de projet ; arbitrages d'implémentation de l'orchestrateur signalés comme tels) | 2026-12-26/27 | Chef de projet (arbitrages d'implémentation : orchestrateur) |
 | DEC-039 | Application (D3, alignement ERP) : point 18h sans écart validé et stock déduit une fois ; avec écart, attente du superviseur sans déduction ; la validation du superviseur déduit | Validée (2026-12-27, confirmée par le chef de projet, Q-014 ; Proposée auparavant) | 2026-12-27 | Chef de projet |
 | DEC-040 | API mobile dans `api-mobile/v1/` sans modifier le code existant : réutilisation de `can()`, `current_user()`, `auth_login()` derrière une session en mémoire sans cookie ; API éteinte par défaut (`API_MOBILE_ENABLED=1`) ; Docker local + tables `api_tokens` et `api_idempotence` (PostgreSQL seulement) ; écritures L2+ par PR d'extraction proposée au mainteneur ; faiblesses du code existant consignées comme propositions d'amélioration | Validée | 2026-12-27 | Chef de projet (branche : voir fiche) |
+| DEC-041 | API mobile : règle mixte de réutilisation — fonctions existantes de `includes/` appelées pour les règles sensibles, requêtes propres pour les lectures simples, copie documentée (`@source fichier:ligne@commit`) quand la règle est enfermée dans une page, scénarios de comparaison web/API relancés après chaque mise à jour depuis `upstream` | Validée | 2026-12-28 | Chef de projet |
+| DEC-042 | Essais de l'API mobile : appareil relié à l'API locale par `adb reverse` ; comptes de test locaux sur le domaine `emu-ci.test` ; migrations manquantes appliquées à la base Docker locale | Validée | 2026-12-28 | Chef de projet |
+| DEC-043 | Application ↔ API : libellé d'appareil = modèle réel ; rotation stricte des jetons sans fenêtre de grâce, renouvellement sérialisé côté application (réponse à Q-013 point 13) | Validée | 2026-12-28 | Chef de projet |
+| DEC-044 | API mobile, lot L1 : blocage de saisie par copie documentée + PR d'extraction à proposer au mainteneur ; 4 lectures de l'accueil coordinateur ajoutées ; historique des points par mois ; notifications lues par utilisateur (`api_notifications_lues`), web inchangé | Validée | 2026-12-28 | Chef de projet |
 
 ---
 
@@ -835,3 +839,89 @@ fichier avec le statut « Remplacée » et un renvoi vers la nouvelle.
   d'écriture). Rien n'est transmis au mainteneur à cette date.
 - **Historique** : 2026-12-27 — **Validée** par le chef de projet (outil de
   questions interactives et consigne écrite du même jour).
+  2026-12-28 — Point 2 précisé et étendu aux lectures par DEC-041 (règle
+  mixte) ; point 5 appliqué au blocage de saisie par DEC-044.
+
+## DEC-041 — API mobile : règle mixte de réutilisation des fonctions existantes
+
+- **Contexte** : avant le lot L1, le chef de projet demande s'il vaut mieux
+  recréer des fonctions propres à l'API en s'inspirant de l'existant plutôt
+  que d'appeler les fonctions du mainteneur de l'ERP. Question posée par
+  l'outil de questions interactives (DEC-006) le 2026-12-28.
+- **Décision** (chef de projet, 2026-12-28, réponse « Mixte ») :
+  1. l'API **appelle les fonctions existantes** pour les règles sensibles
+     (droits, connexion, calculs de stock, d'écart et de blocage) quand
+     elles sont dans `includes/` ;
+  2. l'API **écrit ses propres requêtes** pour les lectures simples ;
+  3. quand la règle est enfermée dans une page (non appelable), **copie
+     documentée** dans `api-mobile/v1/` avec la mention
+     `@source fichier:ligne@commit` ;
+  4. les **scénarios de comparaison web/API** sont relancés à chaque mise à
+     jour depuis `upstream`.
+- **Alternatives écartées** : tout recréer ; tout appeler (impossible pour
+  les règles écrites dans les pages). Libellés exacts des options : non
+  consignés dans le brief reçu.
+- **Conséquences** : copies documentées du lot L1 (blocage de saisie,
+  `cmd_visible`, garde des réajustements, corrections) ; risque de dérive
+  RSK-022 ; proposition d'extraction TRV-027 ; complète DEC-040 point 2.
+- **Historique** : 2026-12-28 — **Validée** par le chef de projet.
+
+## DEC-042 — Essais de l'API mobile : `adb reverse`, comptes de test, migrations locales
+
+- **Contexte** : branchement de l'application sur l'API locale (MTT-058,
+  MTT-059) ; la base Docker neuve ne contient pas plusieurs migrations
+  (TRV-013).
+- **Décision** (chef de projet, 2026-12-28) :
+  1. essais sur appareil par **`adb reverse`** vers l'API locale (port
+     8081) ;
+  2. **comptes de test locaux** sur le domaine **`emu-ci.test`** (base
+     Docker locale uniquement) ;
+  3. **migrations appliquées à la base Docker locale** : livreur /
+     préparation, dépôt source (deux migrations), inter-sites, verrouillage
+     contre la force brute. Jamais sur Neon ni en production.
+- **Alternatives écartées** : non consignées dans le brief reçu.
+- **Conséquences** : `docker/initdb.sh` non modifié (fichier commun) ;
+  TRV-013 complété ; essai sur appareil en attente de la reconnexion du S23.
+- **Historique** : 2026-12-28 — **Validée** par le chef de projet.
+
+## DEC-043 — Application ↔ API : libellé d'appareil et rotation stricte des jetons
+
+- **Contexte** : lot « App ↔ API L0 » (MTT-058) ; question M-1 de la
+  relecture de sécurité L0 (Q-013 point 13 : fenêtre de grâce pour un
+  rafraîchissement rejoué).
+- **Décision** (chef de projet, 2026-12-28) :
+  1. le **libellé d'appareil** envoyé à l'API est le **modèle réel** du
+     téléphone (avec un identifiant aléatoire conservé par l'application) ;
+  2. **rotation stricte** des jetons (pas de fenêtre de grâce : un jeton de
+     rafraîchissement rejoué révoque la session), **application prudente** :
+     une seule requête de renouvellement à la fois côté application.
+- **Alternatives écartées** : fenêtre de grâce de 10 à 30 s
+  (`ROADMAP_API_V1.md` § 6 point 13).
+- **Conséquences** : Q-013 point 13 répondu ; implémenté dans MTT-058.
+- **Historique** : 2026-12-28 — **Validée** par le chef de projet.
+
+## DEC-044 — API mobile, lot L1 : blocage, accueil coordinateur, historique par mois, notifications lues par utilisateur
+
+- **Contexte** : cadrage du lot L1 (lecture) le 2026-12-28, questions posées
+  par l'outil de questions interactives (DEC-006).
+- **Décision** (chef de projet, 2026-12-28) :
+  1. **blocage de saisie du coordinateur** (point à corriger, réception
+     attendue, réajustement, écart GSB), règle écrite dans
+     `pages/operations/point_journalier.php` : **copie documentée** dans
+     l'API + **PR d'extraction à proposer au mainteneur de l'ERP** (à faire,
+     TRV-027). Réponse : « Copier + PR » ;
+  2. le lot L1 **inclut les 4 lectures de l'accueil du coordinateur**
+     (corrections, réajustements, réceptions, commandes livrées), sans
+     lesquelles l'accueil tomberait en erreur en mode serveur. Réponse :
+     « Ajouter les 4 lectures » ;
+  3. **historique des points par mois** (paramètre `mois`, un mois à la
+     fois). Réponse : « Oui, par mois » ;
+  4. **notifications lues par utilisateur** dans l'API, via la table
+     `api_notifications_lues` (migration dans `api-mobile/v1/sql`, appliquée
+     en local seulement) ; le web est inchangé (WEB-011 subsiste côté web).
+     Réponse : « Lecture par utilisateur ».
+- **Alternatives écartées** : non consignées dans le brief reçu (hors
+  options recommandées citées).
+- **Conséquences** : MTT-059 ; TRV-027 ; RSK-022 ; WEB-011 complété ;
+  `ROADMAP_API_V1.md` § 3 complété.
+- **Historique** : 2026-12-28 — **Validée** par le chef de projet.

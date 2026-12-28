@@ -1,6 +1,68 @@
 # Passation (handoff)
 
-Dernière mise à jour : 2026-12-27.
+Dernière mise à jour : 2026-12-28.
+
+## À lire d'abord (situation au 2026-12-28, suite) — API L0 dans l'application, lot L1
+
+- **Rien de neuf n'est poussé** : `emuci-mobile` `feature/mobile-api-l0`
+  (`9a13f42`, MTT-058) et `feature/mobile-api-l1` (`3006732`, MTT-059),
+  branches locales ; fork ERP `feature/mobile-api` (`01fe705`, lot L1) en
+  avance sur la branche poussée (`98410f6`). Documentation du jour non
+  commitée au moment de l'écriture.
+- **Essais sur appareil non faits** (S23 déconnecté) pour L0 et L1.
+- **Règles** : DEC-041 (règle mixte : fonctions de `includes/` pour les
+  règles sensibles, requêtes propres pour les lectures simples, copie
+  `@source` sinon, scénarios de comparaison après chaque mise à jour depuis
+  `upstream`) ; DEC-042 à DEC-044. Base Docker locale : migrations
+  manquantes appliquées (TRV-013), table `api_notifications_lues` en local
+  seulement.
+
+### Prochaines étapes
+
+1. Reconnecter le S23 ; installer la version de débogage « serveur »
+   (`adb reverse`, port 8081, vers l'API locale) ; essais sur appareil L0 +
+   L1 avec les comptes de test `emu-ci.test` ; puis **réinstaller l'APK de
+   démonstration n°10**.
+2. Pousser `feature/mobile-api` et les branches de l'application **avec
+   l'accord du chef de projet**.
+3. Proposer au mainteneur de l'ERP la PR d'extraction (TRV-027 : blocage,
+   `cmd_visible`, garde des réajustements) — accord du chef de projet.
+4. Lot L2 : écriture du point journalier (MTT-065 : blocage recalculé côté
+   serveur, pas de déblocage si le blocage n'a pas pu être lu).
+5. Suivis mineurs : MTT-060 à MTT-064, MTT-066 ; constats web WEB-012 à
+   WEB-014 à transmettre (décision du chef de projet).
+
+## À lire d'abord (situation au 2026-12-28) — pushs, PR n°1, APK n°10
+
+- **Tout est poussé** (accord du chef de projet) : `emuci-mobile` `main`
+  `373e5ae..5ea25ca` ; fork ERP `feature/mobile-api` (`98410f6`, nouvelle
+  branche) ; `docs/mobile-tablette` `acdf005..803e66c`. `upstream/main`
+  inchangé (`c26ced4`). Les mentions « non poussé » de la section du
+  2026-12-27 ci-dessous sont périmées sur ce point.
+- **TRV-024 Transmis** : PR n°1 vers GayeGuy/ERP-EMUCI-V2 (branche
+  `fix/audit-detail-echappement`, commit `ed4142a`, QA PASS, revue de
+  sécurité PASS), ouverte le 2026-12-28 à la demande du chef de projet ; en
+  attente de revue du mainteneur. RSK-021 reste Actif jusqu'à fusion et
+  déploiement. Nouveaux points préexistants : TRV-026 (À transmettre).
+- **APK n°10** installée sur le S23 ; essai PASS en passe 2 (MTT-049,
+  MTT-050). À partager par le chef de projet (non confirmé). Nouveaux
+  points mineurs : MTT-055, MTT-056, MTT-057.
+- **Règle pratique pour les essais sur appareil (données de démonstration)** :
+  après `adb install -r`, l'heure de référence des données de démonstration
+  est celle du **premier démarrage de Flutter** (MTT-045). Pour tester les
+  compteurs, **faire fermer puis rouvrir l'application par le chef de
+  projet après l'heure voulue** (par exemple après 9h). Garder le
+  **téléphone sur secteur** pour que « Rester activé » empêche la mise en
+  veille de l'écran.
+
+### Prochaines étapes
+
+1. Lot suivant sur le S23 : branchement de l'application sur l'API mobile
+   (cadrage en cours).
+2. Suivi de la PR n°1 (revue du mainteneur) ; RSK-021.
+3. Partage de l'APK n°10 par le chef de projet (MTT-016), à confirmer.
+4. Décision du chef de projet sur M-1 (Q-013 point 13) et sur TRV-026
+   point (e).
 
 ## À lire d'abord (situation au 2026-12-27, après-midi) — MTT-049 à MTT-052, API L0
 

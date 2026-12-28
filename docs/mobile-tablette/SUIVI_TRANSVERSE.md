@@ -39,8 +39,10 @@ Les secrets ne sont jamais recopiés dans ce registre.
 | TRV-021 | Proposition : mode sans session ni redirection dans `includes/session.php` pour les API | Authentification / composant partagé | Non fixée (à arbitrer) | À transmettre | 2026-12-27 |
 | TRV-022 | Proposition : `php -S` sert toute la racine de l'image (document root non restreint, sans script de routage) | Sécurité / infrastructure | Non fixée (à arbitrer) | À transmettre | 2026-12-27 |
 | TRV-023 | Proposition : publication automatique de `main` sur Render sans étape de recette | Déploiement / infrastructure | Non fixée (à arbitrer) | À transmettre | 2026-12-27 |
-| TRV-024 | Proposition : XSS stockée sans authentification dans le détail du journal d'audit (`pages/admin/audit.php`, `viewLog`) — sévérité haute | Sécurité | Non fixée (à arbitrer par le chef de projet) | À transmettre | 2026-12-27 |
+| TRV-024 | Proposition : XSS stockée sans authentification dans le détail du journal d'audit (`pages/admin/audit.php`, `viewLog`) — sévérité haute | Sécurité | Non fixée (correction demandée par le chef de projet le 2026-12-28) | Transmis (PR n°1 vers GayeGuy/ERP-EMUCI-V2, 2026-12-28 ; en attente de revue du mainteneur) | 2026-12-27 |
 | TRV-025 | Proposition : sortie non échappée dans `pages/admin/reglages.php` et contrôle d'échappement aveugle aux gabarits `innerHTML` | Sécurité / CI / qualité | Non fixée (à arbitrer) | À transmettre | 2026-12-27 |
+| TRV-026 | Proposition : robustesse du journal d'audit (`h()` sur NULL, « Système » jamais affiché, JSON du détail sans substitution UTF-8 ni `.catch`, dates de filtre non validées) et lecture du journal par le rôle lecteur | Audit / sécurité / habilitations | Non fixée (à arbitrer) | À transmettre | 2026-12-28 |
+| TRV-027 | Proposition : extraire vers `includes/` le blocage de saisie de `point_journalier.php` (`includes/point_blocage.php`), la règle `cmd_visible` et la garde de `validation_stock_matin.php` (PR d'extraction au mainteneur) | Règles métier / composant partagé | Non fixée (à arbitrer) | À transmettre | 2026-12-28 |
 
 ---
 
@@ -325,6 +327,11 @@ Les secrets ne sont jamais recopiés dans ce registre.
   Proposition au mainteneur de l'ERP : ajouter cette migration à
   `docker/initdb.sh` (dans le cadre du choix (a) ou (b) ci-dessus). Non
   transmise (DEC-040). Statut et priorité inchangés.
+  2026-12-28 — Constat des lots API L0/L1 : une base Docker fraîche ne
+  contient pas plusieurs migrations nécessaires — livreur / préparation,
+  dépôt source (deux migrations), inter-sites, verrouillage contre la force
+  brute. Appliquées à la base Docker locale seulement (DEC-042) ;
+  `docker/initdb.sh` non modifié. Statut et priorité inchangés.
 
 ## TRV-014 — Nombre de tables : cahier des charges contre base locale
 
@@ -469,6 +476,17 @@ Les secrets ne sont jamais recopiés dans ce registre.
   sur le code existant complétés : TRV-018 et TRV-024 (second vecteur de
   la XSS d'audit, RSK-021). DEC-040 inchangée. Statut et priorité
   inchangés : Identifié, non fixée.
+  2026-12-28 — Application reliée à l'API L0 (MTT-058 : connexion,
+  profil, déconnexion, renouvellement sérialisé ; `emuci-mobile`
+  `feature/mobile-api-l0` `9a13f42`, non poussé). Lot L1 « lecture »
+  réalisé (MTT-059 : 13 routes ; API `01fe705` sur `feature/mobile-api`,
+  application `3006732` sur `feature/mobile-api-l1`, non poussés ;
+  scénarios L1 129/0, L0 103/0 ; QA, revue et vérification PASS après
+  corrections). Essais sur appareil non faits (S23 déconnecté). Décisions
+  DEC-041 (règle mixte), DEC-042, DEC-043 (Q-013 point 13), DEC-044 ;
+  nouvelle table `api_notifications_lues` (Docker local seulement) ;
+  proposition TRV-027 ; risque RSK-022 ; constats web WEB-012 à WEB-014.
+  Statut et priorité inchangés : Identifié, non fixée.
 
 ## TRV-016 — Proposition : échec de connexion à la base affiché en HTML avec le message PDO
 
@@ -507,6 +525,10 @@ Les secrets ne sont jamais recopiés dans ce registre.
 - **Priorité** : non fixée (à arbitrer) — **Statut** : À transmettre —
   **Historique** : 2026-12-27 — Consignée comme proposition d'amélioration
   (DEC-040), non appliquée.
+  2026-12-28 — Constat confirmé lors du lot L1 de l'API :
+  `includes/db.php` l. 129 (`die()`) renvoie en HTML le message PDO (nom
+  d'hôte compris) en cas d'échec de connexion. Statut inchangé : À
+  transmettre.
 
 ## TRV-017 — Proposition : `audit_log()` ne renseigne pas `user_agent`
 
@@ -863,6 +885,22 @@ Les secrets ne sont jamais recopiés dans ce registre.
   TRV-024 rapidement au mainteneur de l'ERP.** Décision du chef de projet :
   non consignée. Statut inchangé : À transmettre (aucune transmission
   confirmée).
+  2026-12-28 — **Correction réalisée et transmise à la demande du chef de
+  projet** : correctif dans `pages/admin/audit.php`
+  (12 lignes) — échappement de toutes les valeurs de la liste PHP et de la
+  fenêtre de détail JavaScript, `escHtml` rendue robuste, classe du badge
+  limitée aux actions connues, initiales calculées avec les fonctions
+  `mb_*`. Branche `fix/audit-detail-echappement` tirée de `upstream/main`
+  (DEC-004), commit `ed4142a`. QA PASS (dont essai dans Edge sans
+  interface ; limite : lignes d'audit piégées construites en mémoire,
+  l'écriture SQL étant bloquée) ; revue de sécurité PASS. **PR n°1 ouverte
+  vers GayeGuy/ERP-EMUCI-V2 le 2026-12-28** à la demande du chef de projet.
+  Statut : À transmettre → **Transmis** (PR n°1, en attente de revue du
+  mainteneur ; non fusionnée, non déployée). Points préexistants relevés
+  par la revue de la PR, hors correctif : TRV-026. Risque : RSK-021
+  (toujours actif tant que la PR n'est pas fusionnée et déployée).
+- **Statut de coordination (2026-12-28)** : transmis au mainteneur par la
+  PR n°1 ; en attente de sa revue.
 
 ## TRV-025 — Proposition : sortie non échappée dans `reglages.php` et contrôle d'échappement aveugle aux gabarits `innerHTML`
 
@@ -899,3 +937,106 @@ Les secrets ne sont jamais recopiés dans ce registre.
 - **Priorité** : non fixée (à arbitrer) — **Statut** : À transmettre —
   **Historique** : 2026-12-27 — Consignée comme proposition d'amélioration
   (DEC-040), non appliquée.
+  2026-12-28 — Constat renouvelé lors du lot L1 de l'API :
+  `tools/controle_echappement.php` échoue toujours sur
+  `pages/admin/reglages.php` l. 864 (préexistant). Statut inchangé : À
+  transmettre.
+
+## TRV-026 — Proposition : robustesse du journal d'audit et lecture du journal par le rôle lecteur
+
+- **Pourquoi** (constats de la revue de la PR n°1 de TRV-024, 2026-12-28,
+  sur du code **préexistant**, hors du correctif) :
+  - (a) `pages/admin/audit.php` l. 302 (et l. 299) : `h()` reçoit NULL
+    quand `ip_address` ou `description` vaut NULL → `TypeError` fatale
+    possible ; piste : `h($x ?? '')` ;
+  - (b) l. 25 et l. 99 : `CONCAT(u.prenom, ' ', u.nom)` renvoie `' '` en
+    l'absence d'utilisateur → le libellé « Système » n'est jamais affiché ;
+  - (c) `includes/session.php` l. 424 : `json_encode` sans
+    `JSON_INVALID_UTF8_SUBSTITUTE` → réponse vide si une valeur contient de
+    l'UTF-8 invalide, et fenêtre de détail bloquée sur « Chargement… »
+    (pas de `.catch` côté JavaScript) ;
+  - (d) l. 87-88 : `date_from` et `date_to` non validées → erreur SQL sur
+    une valeur mal formée ;
+  - (e) le rôle lecteur peut lire le journal d'audit en local (adresses
+    e-mail comprises) : réglage de permissions **à juger par le chef de
+    projet** (habilitations).
+- **Modules concernés** : `pages/admin/audit.php` (l. 25, 87-88, 99, 299,
+  302) ; `includes/session.php` (l. 424, composant partagé) ; table
+  `permissions` (rôle lecteur, module du journal d'audit). Numéros de ligne
+  tels que relevés par la revue de la PR (version de référence non
+  précisée dans le compte rendu).
+- **Parcours impactés** : administration (journal d'audit : liste, filtres,
+  fenêtre de détail) ; toute réponse JSON passant par `includes/session.php`
+  l. 424 (étendue à vérifier).
+- **Risques de régression** : (a), (b), (d) faibles ; (c) touche un
+  composant partagé (TRV-021) ; (e) retrait d'un droit de lecture : à
+  vérifier pour tous les rôles (les modifications de permissions peuvent
+  créer des régressions silencieuses : 403, blocs du tableau de bord
+  disparus).
+- **Alternatives étudiées** : pistes de la revue ci-dessus ; autres : À
+  étudier.
+- **Stratégie de compatibilité** : sans migration pour (a) à (d) ; (e) :
+  modification de données de permissions, à décider.
+- **Stratégie de tests** : À étudier (non exécuté à la date de la fiche).
+- **Stratégie de déploiement** : proposition au mainteneur de l'ERP.
+- **Stratégie de retour arrière** : retour au code et aux permissions
+  actuels.
+- **Effort** : À estimer.
+- **Lien avec l'API mobile** : indirect (l'API alimente le même journal par
+  `auth_login()`, DEC-040). Lien avec TRV-024 (même page), TRV-021
+  (`includes/session.php`).
+- **Arbitrages nécessaires** : (e) décision du chef de projet sur les
+  habilitations ; accord du mainteneur de l'ERP pour l'ensemble.
+- **Statut de coordination** : non engagé ; proposition non transmise.
+- **Priorité** : non fixée (à arbitrer) — **Statut** : À transmettre —
+  **Historique** : 2026-12-28 — Créée à partir des constats de la revue de
+  la PR n°1 (TRV-024) ; non appliquée.
+
+## TRV-027 — Proposition : extraire vers `includes/` le blocage de saisie, `cmd_visible` et la garde des réajustements
+
+- **Pourquoi** (lot L1 de l'API mobile, 2026-12-28 ; DEC-041, DEC-044) :
+  trois règles sensibles sont écrites dans des pages et ne peuvent pas être
+  appelées par l'API ; celle-ci en garde des **copies documentées**
+  (`@source fichier:ligne@commit`) :
+  - blocage de saisie du coordinateur (point à corriger, réception
+    attendue, réajustement à traiter, écart GSB) :
+    `pages/operations/point_journalier.php` (`_pj_point_a_corriger`,
+    `_pj_commande_a_receptionner`, `_pj_reajustement_a_traiter`,
+    `_site_bloque_ecart` et messages, l. 102-269 ; ordre de l'action
+    `save_point` l. 413-430, `upstream/main` `c26ced4`) ;
+  - visibilité des commandes `cmd_visible` : `pages/commandes.php`
+    l. 97-112 (`c26ced4`) ;
+  - garde d'accès aux réajustements : `pages/validation_stock_matin.php`
+    l. 25-31 (`c26ced4`).
+- **Proposition** : extraire le blocage vers `includes/point_blocage.php`,
+  et extraire de même `cmd_visible` et la garde de
+  `validation_stock_matin.php`, pour que le web et l'API appellent la même
+  fonction ; PR d'extraction à proposer au mainteneur de l'ERP (DEC-040
+  point 5, DEC-044 point 1). La page web garde ses messages et son format.
+- **Modules concernés** : fichiers ci-dessus ; `includes/` (nouveau
+  fichier).
+- **Parcours impactés** : saisie du point journalier, commandes,
+  validation du stock du matin (web) ; API mobile (lots L1 et L2).
+- **Risques de régression** : modification de pages communes (règles
+  métier, habilitations) ; à couvrir par les scénarios de comparaison
+  web/API.
+- **Alternatives étudiées** : garder les copies documentées (dérive,
+  RSK-022) ; tout réécrire côté API (écarté, DEC-041).
+- **Stratégie de compatibilité** : comportement web inchangé (extraction à
+  l'identique).
+- **Stratégie de tests** : scénarios de comparaison web/API relancés avant
+  et après extraction (DEC-041). Non exécuté à la date de la fiche.
+- **Stratégie de déploiement** : PR au mainteneur de l'ERP, branche tirée
+  de `upstream/main` (DEC-004).
+- **Stratégie de retour arrière** : retour au code actuel.
+- **Effort** : À estimer.
+- **Lien avec l'API mobile** : supprime les copies de `api-mobile/v1/src/`
+  (`blocage.php`, `acces.php`, `accueil_routes.php`) ; critère du lot L2
+  (MTT-065 : blocage recalculé côté serveur à l'écriture). Lien avec
+  ARCH-001.
+- **Arbitrages nécessaires** : accord du mainteneur de l'ERP ; push et PR
+  avec accord du chef de projet.
+- **Statut de coordination** : non engagé ; PR à proposer (à faire).
+- **Priorité** : non fixée (à arbitrer) — **Statut** : À transmettre —
+  **Historique** : 2026-12-28 — Créée (DEC-044 point 1) ; non appliquée,
+  non transmise.

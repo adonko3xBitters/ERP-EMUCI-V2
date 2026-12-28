@@ -27,14 +27,14 @@ sans contrôle par un tiers).
 | MTT-013 | Écrans du livreur et du magasinier (préparation, expédition, livraison) | App V1 | À fixer | MTT-009, MTT-010, MTT-011 | Réalisé (QA PASS, simulation ; appareil réel non essayé) |
 | MTT-014 | Scan (bobines, préparation, livraison) | App V1 | À fixer | MTT-013 | À tester (implémenté ; essai sur appareil réel requis) |
 | MTT-015 | Hors ligne niveau 1 et brouillon local | App V1 | À fixer | MTT-011, MTT-012 ; Q-009 | En cours (brouillon local du point du jour réalisé) |
-| MTT-016 | Production de l'APK Android | App V1 | À fixer | MTT-008 ; RSK-016 | À tester (APK v1 à v6 et APK de test produits ; essais sur téléphone réel PASS v6 et APK de test le 2026-12-26 ; APK test.7 et test.8 PASS sur téléphone réel le 2026-12-27 ; points non vérifiés, tablette non essayée ; test.8 à partager au groupe IT par le chef de projet, non confirmé ; APK test.9 PASS sur téléphone réel le 2026-12-27, à partager par le chef de projet à la place de test.8, non confirmé) |
+| MTT-016 | Production de l'APK Android | App V1 | À fixer | MTT-008 ; RSK-016 | À tester (APK v1 à v6 et APK de test produits ; essais sur téléphone réel PASS v6 et APK de test le 2026-12-26 ; APK test.7 et test.8 PASS sur téléphone réel le 2026-12-27 ; points non vérifiés, tablette non essayée ; test.8 à partager au groupe IT par le chef de projet, non confirmé ; APK test.9 PASS sur téléphone réel le 2026-12-27, à partager par le chef de projet à la place de test.8, non confirmé ; APK test.10 installée sur le S23 le 2026-12-28, essai sur appareil PASS en passe 2, à partager par le chef de projet, non confirmé) |
 | MTT-017 | Écart app/ERP — enlèvement : autorisation N+1, photos des bons de sortie, contrôle du scan côté serveur | App V1 / API | À fixer | TRV-015 | À faire |
 | MTT-018 | Écart app/ERP — observations de livraison non enregistrées par l'action `livrer` de l'ERP | App V1 / API | À fixer | TRV-015 | À faire |
 | MTT-019 | Écart app/ERP — « Signaler » une bobine non attendue : local seulement | App V1 / API | À fixer | TRV-015 | À faire |
 | MTT-020 | Écart app/ERP — préparation partielle (préparer par ligne) non gérée | App V1 / API | À fixer | TRV-015 | À faire |
 | MTT-021 | Écart app/ERP — endommagements simplifiés dans le point du jour | App V1 / API | À fixer | TRV-015 | À faire |
 | MTT-022 | Écart app/ERP — prise en charge (PEC) non traitée | App V1 / API | À fixer | TRV-015 ; DEC-023 (périmètre) | À faire |
-| MTT-023 | Branchement de l'application sur `/api/v1` (`HttpRepository` non implémenté) | App V1 / API | À fixer | TRV-015, MTT-011 | À faire |
+| MTT-023 | Branchement de l'application sur `/api/v1` (`HttpRepository` non implémenté) | App V1 / API | À fixer | TRV-015, MTT-011 | En cours (2026-12-28 : L0 MTT-058 et L1 MTT-059 réalisés, non essayés sur appareil ; écritures L2+ à faire) |
 | MTT-024 | Vérification tablette sur émulateur Android | App V1 | À fixer | MTT-016 ; licence éventuelle à accepter par le chef de projet | À faire |
 | MTT-025 | Clé de signature de publication de l'APK | App V1 | À fixer | MTT-016 ; RSK-020 ; décision du chef de projet | À faire |
 | MTT-026 | Son, vibration et bip au scan à vérifier à l'oreille sur appareil réel | App V1 | À fixer | MTT-014 ; DEC-032 | À faire |
@@ -60,12 +60,24 @@ sans contrôle par un tiers).
 | MTT-046 | Libellé FEB « Visa Direction Générale » (application) contre « Visa PDG » (ERP) — à vérifier | App V1 | À fixer | MTT-033 ; Q-014 | À faire |
 | MTT-047 | Achats : section « En validation » limitée à l'acheteur (ERP : admin) | App V1 / API | À fixer | MTT-033 | À faire |
 | MTT-048 | Date du point 18h : synthèse des sites (dernier point envoyé avant la date) contre fiche du stock du matin (veille) | App V1 / API | À fixer | MTT-036 ; TRV-015 | À faire |
-| MTT-049 | Commentaire du GSB vide après enregistrement (aide « Obligatoire… ») : ressaisie en cas de révision — à confirmer | App V1 | À fixer | MTT-038 | Réalisé (2026-12-27, commits locaux `b9b5ecd` et `5ea25ca` non poussés, 685 tests verts, QA PASS, revue PASS ; essai sur appareil non fait) |
-| MTT-050 | Accueil des profils de consultation : « Points du jour : 0 » et « Engins aujourd'hui : 0 » sur l'appareil, valeurs non nulles en tests simulés — à investiguer | App V1 | À fixer | MTT-033 | Réalisé (2026-12-27, commits locaux `b9b5ecd` et `5ea25ca` non poussés, 685 tests verts, QA PASS, revue PASS ; essai sur appareil non fait) |
-| MTT-051 | Tests à ajouter : écran Sites à 200 % avec « Action impossible » ; couleur de l'encadré « Décision enregistrée » | App V1 | À fixer (sévérité basse) | MTT-036 ; MTT-040 | Réalisé (2026-12-27, commits locaux `b9b5ecd` et `5ea25ca` non poussés, 685 tests verts, QA PASS, revue PASS) |
-| MTT-052 | Rangement : import mutuel entre l'écran Sites et l'écran de synthèse d'un site ; style du texte de raison | App V1 | À fixer (sévérité basse) | MTT-036 | Réalisé (2026-12-27, commits locaux `b9b5ecd` et `5ea25ca` non poussés, 685 tests verts, QA PASS, revue PASS) |
+| MTT-049 | Commentaire du GSB vide après enregistrement (aide « Obligatoire… ») : ressaisie en cas de révision — à confirmer | App V1 | À fixer | MTT-038 | Réalisé (2026-12-27, commits `b9b5ecd` et `5ea25ca` poussés le 2026-12-28, 685 tests verts, QA PASS, revue PASS ; essai sur appareil PASS le 2026-12-28, APK n°10) |
+| MTT-050 | Accueil des profils de consultation : « Points du jour : 0 » et « Engins aujourd'hui : 0 » sur l'appareil, valeurs non nulles en tests simulés — à investiguer | App V1 | À fixer | MTT-033 | Réalisé (2026-12-27, commits `b9b5ecd` et `5ea25ca` poussés le 2026-12-28, 685 tests verts, QA PASS, revue PASS ; essai sur appareil PASS le 2026-12-28, APK n°10) |
+| MTT-051 | Tests à ajouter : écran Sites à 200 % avec « Action impossible » ; couleur de l'encadré « Décision enregistrée » | App V1 | À fixer (sévérité basse) | MTT-036 ; MTT-040 | Réalisé (2026-12-27, commits `b9b5ecd` et `5ea25ca` poussés le 2026-12-28, 685 tests verts, QA PASS, revue PASS) |
+| MTT-052 | Rangement : import mutuel entre l'écran Sites et l'écran de synthèse d'un site ; style du texte de raison | App V1 | À fixer (sévérité basse) | MTT-036 | Réalisé (2026-12-27, commits `b9b5ecd` et `5ea25ca` poussés le 2026-12-28, 685 tests verts, QA PASS, revue PASS) |
 | MTT-053 | Garde anti-double envoi du GSB levée à tort si la relecture renvoie une copie de cache antérieure à la décision | App V1 (lot HTTP) | À fixer (sévérité basse) | MTT-049 ; MTT-023 | À faire |
-| MTT-054 | API mobile v1 — L0 socle + authentification (`api-mobile/v1/`, branche `feature/mobile-api`) | API | À fixer | TRV-015 ; DEC-040 ; Q-013 | Réalisé (2026-12-27 ; QA PASS 17 critères ; revue de vérification du cycle 2 PASS, aucun constat sur le périmètre ; M-A et L-A corrigés ; scénarios 103/0 ; commit local `98410f6` non poussé) |
+| MTT-054 | API mobile v1 — L0 socle + authentification (`api-mobile/v1/`, branche `feature/mobile-api`) | API | À fixer | TRV-015 ; DEC-040 ; Q-013 | Réalisé (2026-12-27 ; QA PASS 17 critères ; revue de vérification du cycle 2 PASS, aucun constat sur le périmètre ; M-A et L-A corrigés ; scénarios 103/0 ; commit `98410f6` poussé le 2026-12-28 sur le fork, nouvelle branche `feature/mobile-api`) |
+| MTT-055 | Message temporaire « Décision enregistrée… » recouvrant brièvement le bouton du GSB | App V1 | À fixer (sévérité basse) | MTT-049 | À faire |
+| MTT-056 | Quitter la fiche du stock du matin avec un commentaire modifié non enregistré : aucune demande de confirmation | App V1 | À fixer (sévérité basse) | MTT-049 | À faire |
+| MTT-057 | Statut d'une décision mixte du GSB = « Écart autorisé » (priorité du simulateur refuse > autorise_ecart > reajuste) — à confirmer avec le métier / l'ERP | App V1 / API | À fixer | MTT-034 ; TRV-015 | À faire |
+| MTT-058 | Application ↔ API L0 : connexion, profil, déconnexion en mode serveur ; renouvellement du jeton sérialisé ; identité d'appareil | App V1 / API | À fixer | MTT-054 ; MTT-023 ; DEC-042 ; DEC-043 | Réalisé (2026-12-28, commit local `9a13f42` sur `feature/mobile-api-l0`, non poussé ; 731 tests ; relecture FAIL HIGH corrigée, vérification PASS ; **essai sur appareil non fait**, S23 déconnecté) |
+| MTT-059 | API L1 « lecture » (13 routes) et branchement de l'application | API / App V1 | À fixer | MTT-054 ; MTT-058 ; DEC-041 ; DEC-044 | Réalisé (2026-12-28, API `01fe705` sur `feature/mobile-api` et application `3006732` sur `feature/mobile-api-l1`, non poussés ; scénarios L1 129/0, L0 103/0 ; 750 tests ; QA FAIL HIGH corrigé, revue PASS + MEDIUM corrigé, vérification PASS ; **essai sur appareil non fait**) |
+| MTT-060 | Pastille des notifications pouvant rester allumée au-delà de 50 notifications | App V1 / API | À fixer (LOW, à arbitrer) | MTT-059 | À faire |
+| MTT-061 | `TypePoint` sans valeur « historique » (affiché « Point ») | App V1 | À fixer | MTT-059 | À faire |
+| MTT-062 | `StatutCorrection` ne connaît pas `coord_repond`, `valide`, `annule` | App V1 | À fixer | MTT-059 (liste complète des corrections, L4) | À faire |
+| MTT-063 | Commandes inter-sites fournies par le site du coordinateur non renvoyées par l'API (moins que le web) | API | À fixer | MTT-059 | À faire (écart documenté) |
+| MTT-064 | Fichiers `fichier_fiche` et `photo_livraison` non téléchargeables par l'application (route protégée par jeton à prévoir) | API / App V1 | À fixer | MTT-059 | À faire |
+| MTT-065 | Lot L2 : écriture du point journalier (critère : blocage recalculé côté serveur ; l'application ne se débloque pas si le blocage n'a pas pu être lu) | API / App V1 | À fixer | MTT-059 ; TRV-027 ; DEC-041 | À faire |
+| MTT-066 | Messages de blocage repris du web (« sur cette page », « menu Commandes ») à adapter au mobile | API / App V1 | À fixer | MTT-059 | À faire |
 
 Références transverses utiles à la phase 1 : TRV-011 (zones de conflit),
 TRV-006 (aucun test automatisé), TRV-013 (`docker/initdb.sh` non à jour),
@@ -194,6 +206,15 @@ commit local `98410f6` sur `feature/mobile-api` (seuls des fichiers sous
 `api-mobile/v1/`), non poussé. Commits de MTT-049 à MTT-052 : `b9b5ecd` =
 MTT-049 (préremplissage initial), MTT-050, MTT-051, MTT-052 ; `5ea25ca` =
 cycle de correction de MTT-049.
+
+Mise à jour du 2026-12-28 — Pushs avec accord du chef de projet :
+`emuci-mobile` `main` `373e5ae..5ea25ca` (MTT-049 à MTT-052) ; fork de
+l'ERP, nouvelle branche `feature/mobile-api` (`98410f6`, MTT-054). APK n°10
+(`EMUCI-test-1.0.0-test.10.apk`) installée sur le S23 ; essai sur appareil
+PASS en passe 2 pour MTT-049 et MTT-050 (détail : MTT-016) ; APK n°10 à
+partager par le chef de projet (non confirmé). Nouveaux points mineurs :
+MTT-055 (message temporaire sur le bouton), MTT-056 (pas de confirmation en
+quittant la fiche), MTT-057 (statut d'une décision mixte, à confirmer).
 
 ---
 
@@ -906,6 +927,31 @@ cycle de correction de MTT-049.
   est **à partager par le chef de projet à la place de l'APK n°8** ; partage
   non confirmé (pas de « Transmis »). Tablette toujours non essayée
   (MTT-024). Statut inchangé : À tester.
+  2026-12-28 — Nouvel APK de test (corrections MTT-049 à MTT-052), dossier
+  `livrables/` hors dépôt :
+  - `EMUCI-test-1.0.0-test.10.apk` — 78 990 222 octets, versionCode 10,
+    versionName 1.0.0-test.10 — SHA-256
+    `93e9d185097e06214d188ff8c364f6e719b11d46b29ed61762ce5447b9c231af`.
+  Installée sur le Samsung S23 (débogage sans fil par Wi-Fi) le 2026-12-28
+  à 08:31. Essai sur appareil :
+  - passe 1 : **FAIL de protocole**, sans défaut de l'application —
+    application démarrée à 08:50, avant 9h, donc compteurs à 0 attendus
+    (MTT-050) ; écran passé en veille, téléphone sur batterie.
+    Non-régression coordinateur, magasinier et livreur PASS ; écran Sites,
+    « Action impossible » lisible à la taille de texte actuelle ;
+  - passe 2 : **PASS**, après fermeture et réouverture de l'application par
+    le chef de projet à 09:31, téléphone sur secteur : gestionnaire des
+    opérations, « Points du jour » 3 et « Engins » 40 (13 + 16 + 11,
+    cohérent avec les écrans Points et Sites) ; direction, « Engins » 40 ;
+    GSB, décision mixte sur Centre : encadré vert « Décision enregistrée »
+    (couleur vue sur capture), commentaire « 1 réajustée(s) · 1 écart(s)
+    autorisé(s) — essai QA », champ prérempli avec « essai QA » seul,
+    bouton inactif avec la phrase de révision, ajout de « bis » → bouton
+    actif, champ vidé → bouton inactif avec message, retour sur la fiche →
+    champ prérempli ; accueil du coordinateur normal.
+  Constats mineurs : MTT-055, MTT-056, MTT-057. L'APK n°10 est **à partager
+  par le chef de projet** ; partage non confirmé (pas de « Transmis »).
+  Tablette toujours non essayée (MTT-024). Statut inchangé : À tester.
 
 ## MTT-017 — Écart app/ERP : enlèvement (autorisation N+1, photos des bons de sortie, scan)
 
@@ -1029,10 +1075,14 @@ cycle de correction de MTT-049.
 - **Critères d'acceptation** : À compléter.
 - **Risques** : RSK-015.
 - **Complexité indicative** : À compléter.
-- **Statut** : À faire
+- **Statut** : En cours (depuis le 2026-12-28)
 - **Tests** : À compléter.
-- **Références** : TRV-015, MTT-011, RSK-015, Q-010.
+- **Références** : TRV-015, MTT-011, RSK-015, Q-010, MTT-058, MTT-059.
 - **Historique** : 2026-12-26 — créé (À faire).
+  2026-12-28 — Lot « App ↔ API L0 » (MTT-058) et lot L1 « lecture »
+  (MTT-059) réalisés sur des branches locales de `emuci-mobile`, non
+  poussées ; essai sur appareil non fait. Écritures (L2 et suivants) à
+  faire (MTT-065). Statut : À faire → En cours.
 
 ## MTT-024 — Vérification tablette sur émulateur Android
 
@@ -1634,8 +1684,9 @@ cycle de correction de MTT-049.
 - **Complexité indicative** : À compléter.
 - **Statut** : Réalisé (2026-12-27)
 - **Tests** : 685 tests verts ; QA PASS ; revue PASS (cycle de correction 1
-  puis vérification PASS). Essai sur appareil non fait (Samsung S23
-  débranché).
+  puis vérification PASS). Essai sur appareil non fait le 2026-12-27
+  (Samsung S23 débranché) ; essai sur appareil PASS le 2026-12-28 (APK
+  n°10, voir l'historique).
 - **Références** : MTT-038, MTT-016 (APK n°9), MTT-053 ; contrat
   `commentaire_saisi` (`ROADMAP_API_V1.md`, TRV-015).
 - **Historique** : 2026-12-27 — créé (À faire).
@@ -1647,6 +1698,15 @@ cycle de correction de MTT-049.
   initial (avec MTT-050, MTT-051, MTT-052) ; `5ea25ca` = cycle de correction
   de MTT-049 (garde anti-double envoi, `commentaire_saisi`, révision
   reconnue sur le commentaire).
+  2026-12-28 — Commits poussés avec accord du chef de projet
+  (`emuci-mobile` `main` `373e5ae..5ea25ca`). **Essai sur appareil PASS**
+  (Samsung S23, APK n°10, passe 2, détail : MTT-016) : décision mixte sur
+  Centre, encadré vert « Décision enregistrée », champ prérempli avec le
+  seul texte saisi (« essai QA »), bouton inactif avec la phrase de
+  révision, actif après modification du commentaire, inactif avec message
+  quand le champ est vide, préremplissage conservé au retour sur la fiche.
+  Constats mineurs : MTT-055, MTT-056, MTT-057. Statut inchangé : Réalisé
+  (aucune validation du chef de projet).
 
 ## MTT-050 — Accueil des profils de consultation : compteurs à 0 sur l'appareil
 
@@ -1675,7 +1735,8 @@ cycle de correction de MTT-049.
 - **Statut** : Réalisé (2026-12-27)
 - **Tests** : `accueil_compteurs_horloge_test` (8 tests) ; 685 tests verts ;
   QA PASS ; revue PASS (cycle de correction 1 puis vérification PASS). Essai
-  sur appareil non fait (Samsung S23 débranché).
+  sur appareil non fait le 2026-12-27 (Samsung S23 débranché) ; essai sur
+  appareil PASS le 2026-12-28 (APK n°10, voir l'historique).
 - **Références** : MTT-033, MTT-016, MTT-045.
 - **Historique** : 2026-12-27 — créé (À faire).
   2026-12-27 — Cause établie et corrigée dans `emuci-mobile` (commits
@@ -1684,6 +1745,15 @@ cycle de correction de MTT-049.
   aucune validation du chef de projet).
   2026-12-27 — Précision sur les commits : MTT-050 est dans `b9b5ecd` ;
   `5ea25ca` est le cycle de correction de MTT-049.
+  2026-12-28 — Commits poussés avec accord du chef de projet
+  (`emuci-mobile` `main` `373e5ae..5ea25ca`). **Essai sur appareil PASS**
+  (Samsung S23, APK n°10, détail : MTT-016) : passe 1 à 08:50 avec
+  compteurs à 0, attendu avant 9h (FAIL de protocole, pas un défaut) ;
+  passe 2 après fermeture et réouverture à 09:31 : gestionnaire des
+  opérations « Points du jour » 3 et « Engins » 40 (13 + 16 + 11, cohérent
+  avec Points et Sites), direction « Engins » 40. Limite connue rappelée :
+  données figées à l'heure du premier démarrage de l'application (MTT-045).
+  Statut inchangé : Réalisé (aucune validation du chef de projet).
 
 ## MTT-051 — Tests à ajouter : Sites à 200 % et couleur de l'encadré
 
@@ -1809,3 +1879,214 @@ cycle de correction de MTT-049.
   périmètre) ; M-A et L-A corrigés ; scénarios 103/0 ; commit local
   `98410f6` sur `feature/mobile-api` (seuls des fichiers sous
   `api-mobile/v1/`), non poussé.
+  2026-12-28 — Poussé avec accord du chef de projet (« Oui vas y pousse »)
+  sur le fork de l'ERP : nouvelle branche `feature/mobile-api` (`98410f6`).
+  Aucun nouveau commit sur `upstream/main` (`c26ced4`), pas de rebase
+  nécessaire. Aucune PR. Activation sur un environnement partagé toujours
+  subordonnée à TRV-024 (PR n°1 transmise, non fusionnée ; RSK-021).
+  Statut inchangé : Réalisé.
+
+## MTT-055 — Message temporaire « Décision enregistrée… » recouvrant le bouton
+
+- **Objectif** : éviter que le message temporaire de confirmation masque le
+  bouton de la décision du GSB.
+- **Contexte** : relevé le 2026-12-28 lors de l'essai sur appareil de l'APK
+  n°10 (Samsung S23, MTT-016) : le message temporaire « Décision
+  enregistrée… » recouvre brièvement le bouton.
+- **Périmètre** : écran Stock matin du GSB (application).
+- **Priorité** : À fixer (sévérité basse)
+- **Dépendances** : MTT-049.
+- **Critères d'acceptation** : À compléter.
+- **Risques** : action masquée quelques instants après l'enregistrement.
+- **Complexité indicative** : À compléter.
+- **Statut** : À faire
+- **Tests** : À compléter.
+- **Références** : MTT-049, MTT-016 (APK n°10).
+- **Historique** : 2026-12-28 — créé (À faire).
+
+## MTT-056 — Aucune confirmation en quittant la fiche avec un commentaire modifié non enregistré
+
+- **Objectif** : décider s'il faut prévenir le GSB qui quitte la fiche du
+  stock du matin avec un commentaire modifié non enregistré.
+- **Contexte** : relevé le 2026-12-28 lors de l'essai sur appareil de l'APK
+  n°10 (MTT-016) : quitter la fiche avec un commentaire modifié non
+  enregistré ne demande pas de confirmation.
+- **Périmètre** : écran Stock matin du GSB (application).
+- **Priorité** : À fixer (sévérité basse)
+- **Dépendances** : MTT-049.
+- **Critères d'acceptation** : À compléter (comportement à décider).
+- **Risques** : perte possible d'une saisie non enregistrée (à vérifier).
+- **Complexité indicative** : À compléter.
+- **Statut** : À faire
+- **Tests** : À compléter.
+- **Références** : MTT-049, MTT-016 (APK n°10).
+- **Historique** : 2026-12-28 — créé (À faire).
+
+## MTT-057 — Statut d'une décision mixte du GSB : « Écart autorisé » à confirmer
+
+- **Objectif** : confirmer le statut affiché pour une décision mixte du GSB
+  (lignes réajustées et écarts autorisés dans la même décision).
+- **Contexte** : relevé le 2026-12-28 lors de l'essai sur appareil de l'APK
+  n°10 (MTT-016) : une décision mixte sur Centre (1 réajustée, 1 écart
+  autorisé) prend le statut « Écart autorisé ». Dans le simulateur, la
+  priorité est refuse > autorise_ecart > reajuste. Règle à confirmer avec
+  le métier et avec le comportement de l'ERP.
+- **Périmètre** : simulateur de l'application ; contrat `/api/v1`
+  (TRV-015).
+- **Priorité** : À fixer
+- **Dépendances** : MTT-034 ; TRV-015.
+- **Critères d'acceptation** : règle confirmée (métier / ERP) et appliquée
+  au simulateur et au contrat.
+- **Risques** : statut différent entre l'application et l'ERP.
+- **Complexité indicative** : À compléter.
+- **Statut** : À faire
+- **Tests** : À compléter.
+- **Références** : MTT-034, MTT-049, MTT-016, `ROADMAP_API_V1.md`, TRV-015.
+- **Historique** : 2026-12-28 — créé (À faire).
+
+## MTT-058 — Application ↔ API L0 : connexion, profil, déconnexion en mode serveur
+
+- **Objectif** : brancher l'authentification de l'application sur l'API
+  mobile L0 (MTT-054).
+- **Contexte** : dépôt `emuci-mobile`, branche locale
+  `feature/mobile-api-l0`, commit `9a13f42` (2026-12-28, non poussé).
+  Décisions : DEC-042, DEC-043.
+- **Périmètre** : connexion, profil et déconnexion en mode serveur ;
+  renouvellement du jeton **sérialisé** (une seule requête de renouvellement
+  à la fois, compteur de génération de session) ; identité d'appareil
+  (identifiant aléatoire conservé + modèle réel) ; messages d'erreur en
+  français ; trafic en clair autorisé **seulement en version de débogage**
+  vers `127.0.0.1` / `localhost`.
+- **Priorité** : À fixer
+- **Dépendances** : MTT-054, MTT-023, DEC-042, DEC-043.
+- **Critères d'acceptation** : À compléter (non fournis dans le brief).
+- **Risques** : RSK-017 (pas d'essai sur appareil de ce lot).
+- **Complexité indicative** : À compléter.
+- **Statut** : Réalisé (2026-12-28 ; essai sur appareil **non fait**, S23
+  déconnecté)
+- **Tests** : relecture FAIL HIGH (course pendant le renouvellement du
+  jeton) → corrigée ; vérification PASS avec 2 LOW corrigés ; 731 tests.
+  Une version de débogage « serveur » est compilée, à installer sur le S23
+  dès sa reconnexion (`adb reverse`, port `tcp:8081`, vers l'API locale,
+  DEC-042).
+- **Restes** : essai sur appareil L0 avec les comptes de test ; puis
+  réinstaller l'APK de démonstration n°10 (MTT-016) ; push de la branche
+  avec accord du chef de projet.
+- **Références** : MTT-054, MTT-023, MTT-059, DEC-042, DEC-043, Q-013.
+- **Historique** : 2026-12-28 — créé (Réalisé, non poussé, appareil non
+  testé).
+
+## MTT-059 — API L1 « lecture » et branchement de l'application
+
+- **Objectif** : réaliser le lot L1 (lecture seule) de l'API mobile et le
+  brancher dans l'application.
+- **Contexte** : API, commit `01fe705` sur `feature/mobile-api` du fork de
+  l'ERP (non poussé ; seuls des fichiers sous `api-mobile/v1/`) ;
+  application, commit `3006732` sur la branche locale
+  `feature/mobile-api-l1` de `emuci-mobile` (non poussé). Décisions :
+  DEC-041, DEC-044.
+- **Périmètre** : 13 routes — notifications (liste, lue, tout-lu ; état de
+  lecture par utilisateur, table `api_notifications_lues`, migration dans
+  `api-mobile/v1/sql/` appliquée en local seulement ; texte brut, balises
+  retirées) ; stock du site (bobines, PMMA, rivets) ; points (liste avec
+  `date` ou `mois`, détail) ; blocage de saisie ; accueil du coordinateur
+  (corrections, réajustements, réceptions, commandes). Droits alignés sur le
+  web : commandes selon la règle `cmd_visible` copiée
+  (`pages/commandes.php`) ; réajustements selon la garde copiée de
+  `pages/validation_stock_matin.php` ; coordinateur limité à son site ;
+  point d'un autre site → 404. Contrats : `ROADMAP_API_V1.md` § 3.
+- **Priorité** : À fixer
+- **Dépendances** : MTT-054, MTT-058, DEC-041, DEC-044, TRV-027.
+- **Critères d'acceptation** : À compléter (non fournis dans le brief).
+- **Risques** : RSK-022 (dérive des copies documentées) ; RSK-021
+  (activation sur un environnement partagé).
+- **Complexité indicative** : À compléter.
+- **Statut** : Réalisé (2026-12-28 ; essai sur appareil **non fait**)
+- **Tests** : scénarios L1 129/0, L0 103/0 ; application 750 tests.
+  Cycles : QA FAIL HIGH (livreur et magasinier voyaient toutes les
+  commandes) → corrigé ; revue PASS + MEDIUM (droit des réajustements) →
+  corrigé ; vérification PASS.
+- **Restes** : MTT-060 à MTT-066 ; PR d'extraction à proposer au
+  mainteneur (TRV-027) ; push avec accord du chef de projet ; essai sur
+  appareil.
+- **Références** : TRV-015, DEC-041, DEC-044, WEB-011, WEB-012, WEB-013,
+  TRV-027, RSK-022, `ROADMAP_API_V1.md`.
+- **Historique** : 2026-12-28 — créé (Réalisé, non poussé, appareil non
+  testé).
+
+## MTT-060 — Pastille des notifications au-delà de 50 notifications
+
+- **Objectif** : éviter une pastille de notifications non lues qui reste
+  allumée.
+- **Contexte** : relevé lors du lot L1 (2026-12-28) : `GET /notifications`
+  renvoie les 50 dernières ; au-delà, la pastille peut rester allumée.
+- **Priorité** : À fixer (LOW, à arbitrer) — **Dépendances** : MTT-059.
+- **Critères d'acceptation** : À compléter.
+- **Statut** : À faire — **Références** : MTT-059, DEC-044.
+- **Historique** : 2026-12-28 — créé (À faire).
+
+## MTT-061 — `TypePoint` sans valeur « historique »
+
+- **Objectif** : afficher correctement un point de type « historique ».
+- **Contexte** : relevé lors du lot L1 (2026-12-28) : l'énumération
+  `TypePoint` de l'application n'a pas de valeur « historique » ; un tel
+  point s'affiche « Point ».
+- **Priorité** : À fixer — **Dépendances** : MTT-059.
+- **Critères d'acceptation** : À compléter.
+- **Statut** : À faire — **Références** : MTT-059.
+- **Historique** : 2026-12-28 — créé (À faire).
+
+## MTT-062 — `StatutCorrection` incomplet
+
+- **Objectif** : prendre en charge les statuts `coord_repond`, `valide` et
+  `annule` des corrections de bobines.
+- **Contexte** : relevé lors du lot L1 (2026-12-28) ; à traiter quand la
+  liste complète des corrections sera reliée.
+- **Priorité** : À fixer — **Dépendances** : MTT-059.
+- **Critères d'acceptation** : À compléter.
+- **Statut** : À faire — **Références** : MTT-059.
+- **Historique** : 2026-12-28 — créé (À faire).
+
+## MTT-063 — Commandes inter-sites fournies par le site du coordinateur non renvoyées
+
+- **Objectif** : décider s'il faut renvoyer au coordinateur les commandes
+  inter-sites que son site fournit.
+- **Contexte** : lot L1 (2026-12-28) : l'API en renvoie moins que le web ;
+  écart documenté.
+- **Priorité** : À fixer — **Dépendances** : MTT-059.
+- **Critères d'acceptation** : À compléter.
+- **Statut** : À faire — **Références** : MTT-059.
+- **Historique** : 2026-12-28 — créé (À faire).
+
+## MTT-064 — Fichiers `fichier_fiche` et `photo_livraison` non téléchargeables
+
+- **Objectif** : permettre à l'application d'ouvrir ces fichiers.
+- **Contexte** : lot L1 (2026-12-28) : fichiers non téléchargeables par
+  l'application ; route protégée par jeton à prévoir.
+- **Priorité** : À fixer — **Dépendances** : MTT-059.
+- **Critères d'acceptation** : À compléter.
+- **Statut** : À faire — **Références** : MTT-059.
+- **Historique** : 2026-12-28 — créé (À faire).
+
+## MTT-065 — Lot L2 : écriture du point journalier
+
+- **Objectif** : réaliser l'écriture du point journalier par l'API et
+  l'application.
+- **Contexte** : suite du lot L1 (MTT-059) ; règle mixte DEC-041.
+- **Critères d'acceptation** (relevés lors du lot L1, 2026-12-28) : la route
+  d'écriture d'un point **recalcule le blocage côté serveur** ;
+  l'application **ne se débloque pas** si le blocage n'a pas pu être lu.
+  Autres : À compléter.
+- **Priorité** : À fixer — **Dépendances** : MTT-059, TRV-027, DEC-041.
+- **Statut** : À faire — **Références** : `ROADMAP_API_V1.md` § 3 et § 5.
+- **Historique** : 2026-12-28 — créé (À faire).
+
+## MTT-066 — Messages de blocage à adapter au mobile
+
+- **Objectif** : adapter les messages de blocage repris du web
+  (« sur cette page », « menu Commandes ») au contexte de l'application.
+- **Contexte** : lot L1 (2026-12-28) : messages copiés du web (DEC-044).
+- **Priorité** : À fixer (plus tard) — **Dépendances** : MTT-059.
+- **Critères d'acceptation** : À compléter.
+- **Statut** : À faire — **Références** : MTT-059, DEC-044.
+- **Historique** : 2026-12-28 — créé (À faire).

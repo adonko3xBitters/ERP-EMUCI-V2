@@ -4,6 +4,102 @@ Entrées datées, de la plus récente à la plus ancienne.
 
 ---
 
+## 2026-12-28 (suite) — Application reliée à l'API L0, lot L1 « lecture »
+
+### Objectif
+
+Le S23 ne pouvant pas être branché, avancer sans essai sur appareil :
+relier l'application à l'API L0, puis réaliser le lot L1 (lecture).
+
+### Réalisé
+
+- Décisions du chef de projet (outil de questions interactives) :
+  DEC-041 (règle mixte de réutilisation), DEC-042 (essais `adb reverse`,
+  comptes de test `emu-ci.test`, migrations appliquées à la base Docker
+  locale), DEC-043 (libellé d'appareil = modèle réel ; rotation stricte,
+  application prudente → Q-013 point 13 répondu), DEC-044 (blocage copié +
+  PR d'extraction, 4 lectures de l'accueil coordinateur, historique par
+  mois, notifications lues par utilisateur).
+- MTT-058 : `emuci-mobile` `feature/mobile-api-l0`, commit `9a13f42`
+  (local, non poussé).
+- MTT-059 : API `01fe705` (`feature/mobile-api`, non poussé), 13 routes,
+  migration `api_notifications_lues` dans `api-mobile/v1/sql/` (Docker
+  local seulement) ; application `3006732` (`feature/mobile-api-l1`, non
+  poussé).
+- Registres : MTT-060 à MTT-066 créés, MTT-023 → En cours ; WEB-012 à
+  WEB-014 créés, WEB-011 complété ; TRV-027 créé ; TRV-013, TRV-015,
+  TRV-016, TRV-025 complétés ; RSK-022 créé ; `ROADMAP_API_V1.md` § 3
+  complété (contrats L1 réels, contrat du blocage, `?mois=`).
+
+### Tests
+
+- MTT-058 : relecture FAIL HIGH (course pendant le renouvellement du
+  jeton) → corrigée ; vérification PASS avec 2 LOW corrigés ; 731 tests.
+- MTT-059 : scénarios L1 129/0 et L0 103/0 ; application 750 tests ; QA
+  FAIL HIGH (livreur et magasinier voyaient toutes les commandes) →
+  corrigé ; revue PASS + MEDIUM (droit des réajustements) → corrigé ;
+  vérification PASS.
+- Essai sur appareil : **non exécuté** (S23 déconnecté) ; version de
+  débogage « serveur » compilée, non installée.
+
+### Suites
+
+- Essais sur appareil L0 + L1, puis réinstallation de l'APK n°10 ; pushs
+  avec accord ; PR d'extraction (TRV-027) ; lot L2 (MTT-065).
+
+---
+
+## 2026-12-28 — Pushs, correctif d'audit (PR n°1), APK n°10 sur S23
+
+### Objectif
+
+Pousser les travaux du 2026-12-27, corriger la faille du journal d'audit
+(TRV-024) par une PR dédiée vers le dépôt de référence, puis essayer l'APK
+n°10 sur le S23 en débogage sans fil.
+
+### Réalisé
+
+- Pushs avec accord du chef de projet (« Oui vas y pousse ») :
+  `emuci-mobile` `main` `373e5ae..5ea25ca` ; fork ERP, nouvelle branche
+  `feature/mobile-api` (`98410f6`) ; `docs/mobile-tablette`
+  `acdf005..803e66c`. Aucun nouveau commit sur `upstream/main` (`c26ced4`),
+  pas de rebase.
+- TRV-024 : correctif de `pages/admin/audit.php` (12 lignes), branche
+  `fix/audit-detail-echappement` tirée de `upstream/main`, commit
+  `ed4142a` ; PR n°1 ouverte vers GayeGuy/ERP-EMUCI-V2 à la demande du chef
+  de projet → TRV-024 Transmis ; RSK-021 complété (toujours Actif).
+  Constats préexistants de la revue de la PR → TRV-026 (À transmettre).
+  RSK-004 et RSK-018 complétés.
+- APK n°10 (`EMUCI-test-1.0.0-test.10.apk`, 78 990 222 octets, versionCode
+  10) installée sur le S23 par Wi-Fi à 08:31 ; empreinte dans MTT-016.
+- Nouveaux points mineurs : MTT-055, MTT-056, MTT-057. Règle pratique
+  d'essai consignée dans `HANDOFF.md`.
+- Documentation : `SUIVI_TRANSVERSE.md`, `RISQUES.md`, `BACKLOG.md`,
+  `ETAT_ACTUEL.md`, `HANDOFF.md`.
+
+### Tests
+
+- Correctif d'audit : QA PASS (dont essai Edge sans interface ; limite :
+  lignes piégées construites en mémoire, écriture SQL bloquée) ; revue de
+  sécurité PASS.
+- APK n°10 sur S23 : passe 1 FAIL de protocole (démarrage à 08:50, avant
+  9h, compteurs à 0 attendus ; écran en veille sur batterie), aucun défaut
+  de l'application ; non-régression coordinateur / magasinier / livreur
+  PASS ; Sites « Action impossible » lisible. Passe 2 PASS (réouverture à
+  09:31 par le chef de projet, sur secteur) : gestionnaire des opérations
+  3 points / 40 engins (13 + 16 + 11), direction 40 engins ; décision mixte
+  du GSB sur Centre conforme ; accueil du coordinateur normal. MTT-049 et
+  MTT-050 : essai sur appareil PASS.
+
+### Suites
+
+- Lot suivant sur le S23 : branchement de l'application sur l'API mobile
+  (cadrage en cours).
+- Revue de la PR n°1 par le mainteneur ; partage de l'APK n°10 par le chef
+  de projet ; décisions M-1 et TRV-026 point (e).
+
+---
+
 ## 2026-12-27 (après-midi) — Points mineurs MTT-049 à MTT-052, API mobile L0
 
 ### Objectif
